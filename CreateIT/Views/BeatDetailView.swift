@@ -59,13 +59,6 @@ struct BeatDetailView: View {
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(Capsule().fill(Color.purple.opacity(0.15)))
-
-                        Button("Mark as mine") {
-                            ai.unmarkAIWritten(beat.key)
-                        }
-                        .font(.system(size: settings.scaled(9)))
-                        .buttonStyle(.borderless)
-                        .foregroundStyle(.secondary)
                     }
 
                     Spacer()
@@ -78,12 +71,9 @@ struct BeatDetailView: View {
                         ? .system(size: settings.scaled(13)).italic()
                         : .system(size: settings.scaled(13)))
                     .foregroundStyle(ai.isAIWritten(beat.key) ? Color.purple.opacity(0.85) : Color.primary)
-                    .onChange(of: beatText) { _, newValue in
-                        // If the writer edits AI-written text by hand, drop the mark.
-                        if ai.isAIWritten(beat.key), !newValue.isEmpty {
-                            // Keep the mark until they explicitly clear it or regenerate;
-                            // no-op here — explicit "Mark as mine" button handles clearing.
-                        }
+                    .onChange(of: beatText) { _, _ in
+                        // Any manual edit rewrites the content — it's no longer AI-written.
+                        ai.unmarkAIWritten(beat.key)
                     }
             }
             

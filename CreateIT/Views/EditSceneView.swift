@@ -78,13 +78,6 @@ struct EditSceneView: View {
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(Capsule().fill(Color.purple.opacity(0.15)))
-
-                        Button("Mark as mine") {
-                            ai.unmarkAIWritten("scene:\(scene.id.uuidString)")
-                        }
-                        .font(.system(size: settings.scaled(9)))
-                        .buttonStyle(.borderless)
-                        .foregroundStyle(.secondary)
                     }
 
                     Spacer()
@@ -97,6 +90,10 @@ struct EditSceneView: View {
                         ? .system(size: settings.scaled(13)).italic()
                         : .system(size: settings.scaled(13)))
                     .foregroundStyle(ai.isAIWritten("scene:\(scene.id.uuidString)") ? Color.purple.opacity(0.85) : Color.primary)
+                    .onChange(of: summary) { _, _ in
+                        // Any manual edit rewrites the content — it's no longer AI-written.
+                        ai.unmarkAIWritten("scene:\(scene.id.uuidString)")
+                    }
             }
             
             // AI Assistant section
