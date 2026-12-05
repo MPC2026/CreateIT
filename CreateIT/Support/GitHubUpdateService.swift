@@ -317,14 +317,18 @@ final class GitHubUpdateService: ObservableObject {
             attributes[.posixPermissions] = 0o755
             try fileManager.setAttributes(attributes, ofItemAtPath: scriptURL.path)
             
-            // Run the installation script in background
+            // Run the installation script in background. Detach so it survives app quit.
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/bin/zsh")
             process.arguments = [scriptURL.path]
             try process.run()
-            
-            // Wait a moment then quit the app to allow installation
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+
+            // Show a clear "installing" state, then quit the app so the script
+            // can replace the bundle. The script force-kills us if we linger,
+            // and relaunches the updated app when done.
+            state = .installing
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 NSApplication.shared.terminate(nil)
             }
         } catch {
@@ -354,8 +358,20 @@ final class GitHubUpdateService: ObservableObject {
         rm -rf "$MOUNT_POINT"
         mkdir -p "$MOUNT_POINT"
 
+        # Give the app up to 15 seconds to quit on its own, then force-kill it.
+        # Without this timeout a stuck process would hang the script forever.
+        WAITED=0
         while pgrep -x CreateIT >/dev/null 2>&1; do
             sleep 1
+            WAITED=$((WAITED + 1))
+            if [ "$WAITED" -ge 5 ]; then
+                pkill -x CreateIT 2>/dev/null || true
+            fi
+            if [ "$WAITED" -ge 15 ]; then
+                pkill -9 -x CreateIT 2>/dev/null || true
+                sleep 1
+                break
+            fi
         done
 
         hdiutil attach "$DMG_PATH" -nobrowse -quiet -mountpoint "$MOUNT_POINT"
