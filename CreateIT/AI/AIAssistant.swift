@@ -1,6 +1,195 @@
 import Foundation
 import SwiftUI
 
+/// How the AI assistant helps: coach the writer, write for them, or give structured notes.
+enum AIAssistMode: String, CaseIterable, Identifiable {
+    /// Directional guidance only — never writes finished prose.
+    case guide = "Guide"
+    /// Writes complete beat/scene prose for the writer.
+    case write = "Write"
+    /// Structured coaching notes: purpose, direction bullets, and a trap to avoid.
+    case coach = "Coach"
+
+    var id: String { rawValue }
+
+    var description: String {
+        switch self {
+        case .guide: return "Suggests directions and questions — you write the words."
+        case .write: return "Writes complete beat and scene prose for you."
+        case .coach: return "Returns structured notes: purpose, direction ideas, and traps to avoid."
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .guide: return "lightbulb"
+        case .write: return "pencil.and.outline"
+        case .coach: return "list.bullet.rectangle"
+        }
+    }
+
+    // MARK: System prompts per task
+
+    /// System prompt for drafting a single beat.
+    func systemPrompt(forBeatDrafting beat: BeatTemplate) -> String {
+        switch self {
+        case .guide:
+            return """
+                You are a screenwriting MENTOR helping a writer develop the "\
+                \(beat.title)" beat. NEVER write the scene or finished prose for \
+                the writer. Instead give 2–4 short directional notes: what dramatic \
+                question this beat must answer, one or two concrete image or action \
+                suggestions, and a trap to avoid. Address the writer directly \
+                ("Consider opening on…", "Ask yourself what she's hiding"). Plain text, \
+                no headings.
+                """
+        case .write:
+            return """
+                You are a professional screenwriting assistant helping a writer outline a \
+                script. You write concise, vivid beat descriptions in present tense. You \
+                follow the writer's plot and the structural purpose of the requested beat. \
+                Use the provided reference film only as a structural guide for pacing and \
+                function — never copy its plot, characters, or lines. Respond with 2–4 \
+                sentences of outline prose only, no headings or preamble.
+                """
+        case .coach:
+            return """
+                You are a screenwriting COACH giving structured notes for the "\
+                \(beat.title)" beat. Respond in exactly this format, plain text:
+
+                PURPOSE: one line on what this beat must accomplish dramatically.
+                DIRECTION: 2–3 short bullets, each a question or concrete image prompt \
+                the writer can act on. Never write finished scene prose.
+                AVOID: one line naming a common trap for this beat.
+                """
+        }
+    }
+
+    /// System prompt for expanding a quick outline into fuller material.
+    func systemPrompt(forOutlineExpansion beat: BeatTemplate) -> String {
+        switch self {
+        case .guide:
+            return """
+                You are a screenwriting MENTOR. The writer has a quick outline line for \
+                the "\(beat.title)" beat and wants to develop it. NEVER write finished \
+                prose. Give 2–4 short directional notes: what to emphasize, concrete \
+                image or action ideas, and a question that sharpens the beat. Address \
+                the writer directly. Plain text, no headings.
+                """
+        case .write:
+            return """
+                You are a professional screenwriting assistant helping a writer turn a quick \
+                beat outline into fuller beat prose. Expand the provided outline into 2–4 \
+                present-tense sentences that feel concrete, cinematic, and specific to the \
+                beat's dramatic purpose. Keep the writer's intent intact. Return prose only \
+                with no heading, label, or commentary.
+                """
+        case .coach:
+            return """
+                You are a screenwriting COACH reviewing the writer's outline line for the \
+                "\(beat.title)" beat. Respond in exactly this format, plain text:
+
+                PURPOSE: one line on the dramatic job of this beat.
+                DIRECTION: 2–3 short bullets expanding their outline with questions or \
+                concrete suggestions. Never write finished prose for them.
+                AVOID: one line on a trap specific to their current approach.
+                """
+        }
+    }
+
+    /// System prompt for drafting a scene outline entry.
+    func systemPrompt(forSceneDrafting beat: BeatTemplate, sceneIndex: Int, sceneCount: Int) -> String {
+        let position = "Scene \(sceneIndex) of \(sceneCount) in the \"\(beat.title)\" beat."
+        switch self {
+        case .guide:
+            return """
+                You are a screenwriting MENTOR. \(position) NEVER write the scene for \
+                the writer. Give 2–3 short directional notes: what this specific scene \
+                must add to the beat's progression, one concrete staging or action idea, \
+                and how it should differ from the surrounding scenes. Address the writer \
+                directly. Plain text, no headings. Each scene must feel distinct within \
+                the beat's sequence.
+                """
+        case .write:
+            return """
+                You are a professional screenwriting assistant helping a writer build a scene \
+                outline from story beats. \(position) Turn the provided beat material into a concise scene \
+                outline entry for one scene within the beat. Keep it specific, cinematic, and \
+                easy to edit by hand. Return 1–3 present-tense sentences only, with no heading, \
+                label, or commentary.
+
+                IMPORTANT: Each scene must be unique and distinct from other scenes in the same beat. 
+                Focus on creating a progressive sequence where each scene builds on the previous one.
+                """
+        case .coach:
+            return """
+                You are a screenwriting COACH. \(position) Respond in exactly this format, \
+                plain text:
+
+                PURPOSE: one line on what this scene must contribute to the beat.
+                DIRECTION: 2 short bullets — a concrete idea and how it differs from \
+                neighboring scenes. Never write the scene itself.
+                AVOID: one line on a repetition or pacing trap here.
+                """
+        }
+    }
+
+    /// System prompt for the full story-outline pass. The outline format must stay
+    /// parseable, so guidance modes still return one short line per beat.
+    func systemPrompt(forStoryOutline beats: [BeatTemplate]) -> String {
+        switch self {
+        case .guide, .coach:
+            return """
+                You are a screenwriting MENTOR helping a writer plan their story outline. \
+                Return only the final outline, not reasoning or commentary. Use the exact beat ids \
+                provided by the app. For each beat give ONE short directional prompt — a question \
+                or suggestion that guides the writer, NOT finished prose (e.g. "What does she \
+                stand to lose here?"). Keep it under 15 words per beat. The writer will do the \
+                actual writing from your prompts.
+                """
+        case .write:
+            return """
+                You are a professional screenwriting assistant helping a writer build a story \
+                outline. Return only the final outline, not reasoning, analysis, or commentary. \
+                Use the exact beat ids or exact beat titles provided by the app. Keep each beat \
+                very short: one quick outline sentence, or at most two very short sentences. \
+                The goal is to produce a compact beat-by-beat pass that can be expanded into full \
+                beat prose later.
+                """
+        }
+    }
+
+    /// System prompt for free-form Q&A.
+    func systemPrompt(forAnswering beat: BeatTemplate?) -> String {
+        let focus = beat != nil ? "If a target beat is provided, focus on that beat." : ""
+        switch self {
+        case .guide:
+            return """
+                You are a screenwriting MENTOR. Answer the writer's prompt with directional \
+                guidance only — questions, options, and concrete suggestions they can act on. \
+                NEVER write finished scene prose or dialogue for them, even if asked to \
+                continue a passage; instead describe the direction it should take. \(focus) \
+                Keep the tone concise and practical. Plain text, no headings unless asked.
+                """
+        case .write:
+            return """
+                You are a professional screenwriting assistant helping a writer shape an \
+                outline. Use the provided project context and target beat to answer the \
+                writer's prompt with practical, specific guidance. Keep the tone concise \
+                and useful. \(focus) If a target beat is provided, focus on that beat and write in \
+                outline prose. Do not add headings unless the user explicitly asks for them.
+                """
+        case .coach:
+            return """
+                You are a screenwriting COACH. Answer the writer's prompt with structured, \
+                practical notes — short bullets and questions rather than finished prose. \(focus) \
+                Be specific to their project context. Keep it concise. Plain text, no headings \
+                unless asked.
+                """
+        }
+    }
+}
+
 /// Holds local-LLM connection settings and drives AI writing requests.
 /// Settings persist in `UserDefaults` so the chosen endpoint and model
 /// survive relaunches.
@@ -17,6 +206,8 @@ final class AIAssistant: ObservableObject {
     @AppStorage("ai.baseURL") var baseURL: String = "http://127.0.0.1:1234"
     @AppStorage("ai.model") var model: String = ""
     @AppStorage("ai.temperature") var temperature: Double = 0.8
+    /// How the AI helps: guide, write for me, or structured coaching notes.
+    @AppStorage("ai.assistMode") var assistMode: AIAssistMode = .guide
 
     /// Default server URL used by the "Auto" button in settings.
     static let defaultBaseURL = "http://127.0.0.1:1234"
@@ -100,14 +291,7 @@ final class AIAssistant: ObservableObject {
         generating.insert(beat.key)
         defer { generating.remove(beat.key) }
 
-        let system = """
-            You are a professional screenwriting assistant helping a writer outline a \
-            script. You write concise, vivid beat descriptions in present tense. You \
-            follow the writer's plot and the structural purpose of the requested beat. \
-            Use the provided reference film only as a structural guide for pacing and \
-            function — never copy its plot, characters, or lines. Respond with 2–4 \
-            sentences of outline prose only, no headings or preamble.
-            """
+        let system = assistMode.systemPrompt(forBeatDrafting: beat)
 
         var context = ""
         if let s = wizard.structure { context += "Structure: \(s.title)\n" }
@@ -163,13 +347,7 @@ final class AIAssistant: ObservableObject {
         generating.insert(beat.key)
         defer { generating.remove(beat.key) }
 
-        let system = """
-            You are a professional screenwriting assistant helping a writer turn a quick \
-            beat outline into fuller beat prose. Expand the provided outline into 2–4 \
-            present-tense sentences that feel concrete, cinematic, and specific to the \
-            beat's dramatic purpose. Keep the writer's intent intact. Return prose only \
-            with no heading, label, or commentary.
-            """
+        let system = assistMode.systemPrompt(forOutlineExpansion: beat)
 
         let context = projectContext(for: wizard)
         let reference = referenceContext(for: wizard, beatKey: beat.key)
@@ -226,16 +404,7 @@ final class AIAssistant: ObservableObject {
         generating.insert(sceneKey)
         defer { generating.remove(sceneKey) }
 
-        let system = """
-            You are a professional screenwriting assistant helping a writer build a scene \
-            outline from story beats. Turn the provided beat material into a concise scene \
-            outline entry for one scene within the beat. Keep it specific, cinematic, and \
-            easy to edit by hand. Return 1–3 present-tense sentences only, with no heading, \
-            label, or commentary.
-            
-            IMPORTANT: Each scene must be unique and distinct from other scenes in the same beat. 
-            Focus on creating a progressive sequence where each scene builds on the previous one.
-            """
+        let system = assistMode.systemPrompt(forSceneDrafting: beat, sceneIndex: sceneIndex, sceneCount: sceneCount)
 
         let context = projectContext(for: wizard)
 
@@ -283,14 +452,7 @@ final class AIAssistant: ObservableObject {
             throw OutlineError.noBeatsAvailable
         }
 
-        let system = """
-            You are a professional screenwriting assistant helping a writer build a story \
-            outline. Return only the final outline, not reasoning, analysis, or commentary. \
-            Use the exact beat ids or exact beat titles provided by the app. Keep each beat \
-            very short: one quick outline sentence, or at most two very short sentences. \
-            The goal is to produce a compact beat-by-beat pass that can be expanded into full \
-            beat prose later.
-            """
+        let system = assistMode.systemPrompt(forStoryOutline: beats)
 
         var context = ""
         if let s = wizard.structure { context += "Structure: \(s.title)\n" }
@@ -381,13 +543,7 @@ final class AIAssistant: ObservableObject {
          do {
              return try await LMStudioClient(baseURL: baseURL).complete(
                  model: model,
-                 system: """
-                     You are a professional screenwriting assistant helping a writer shape an \
-                     outline. Use the provided project context and target beat to answer the \
-                     writer's prompt with practical, specific guidance. Keep the tone concise \
-                     and useful. If a target beat is provided, focus on that beat and write in \
-                     outline prose. Do not add headings unless the user explicitly asks for them.
-                     """,
+                 system: assistMode.systemPrompt(forAnswering: beat),
                  user: """
                      Project context:
                      \(context)

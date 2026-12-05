@@ -101,6 +101,22 @@ struct AISettingsView: View {
                 }
             }
             
+            // Assist mode picker
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Assist Mode").font(.system(size: settings.scaled(13)))
+
+                Picker("Assist Mode", selection: $ai.assistMode) {
+                    ForEach(AIAssistMode.allCases) { mode in
+                        Label(mode.rawValue, systemImage: mode.symbol).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                Text(ai.assistMode.description)
+                    .font(.system(size: settings.scaled(10)))
+                    .foregroundStyle(.secondary)
+            }
+
             // Temperature control
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
