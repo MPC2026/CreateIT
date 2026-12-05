@@ -47,12 +47,44 @@ struct BeatDetailView: View {
             
             // Beat text field
             VStack(alignment: .leading, spacing: 6) {
-                Text("Beat Content")
-                    .font(.system(size: settings.scaled(11), weight: .semibold))
-                    .foregroundStyle(.primary)
-                
+                HStack(spacing: 8) {
+                    Text("Beat Content")
+                        .font(.system(size: settings.scaled(11), weight: .semibold))
+                        .foregroundStyle(.primary)
+
+                    if ai.isAIWritten(beat.key) {
+                        Label("AI-written", systemImage: "sparkles")
+                            .font(.system(size: settings.scaled(9), weight: .semibold))
+                            .foregroundStyle(.purple)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(Color.purple.opacity(0.15)))
+
+                        Button("Mark as mine") {
+                            ai.unmarkAIWritten(beat.key)
+                        }
+                        .font(.system(size: settings.scaled(9)))
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
+                }
+
                 LeftAlignedTextEditor(text: $beatText, minHeight: 320)
                     .frame(minHeight: 320)
+                    // AI-written content is visually distinct when marking is on.
+                    .font(ai.isAIWritten(beat.key)
+                        ? .system(size: settings.scaled(13)).italic()
+                        : .system(size: settings.scaled(13)))
+                    .foregroundStyle(ai.isAIWritten(beat.key) ? Color.purple.opacity(0.85) : Color.primary)
+                    .onChange(of: beatText) { _, newValue in
+                        // If the writer edits AI-written text by hand, drop the mark.
+                        if ai.isAIWritten(beat.key), !newValue.isEmpty {
+                            // Keep the mark until they explicitly clear it or regenerate;
+                            // no-op here — explicit "Mark as mine" button handles clearing.
+                        }
+                    }
             }
             
             // Beat purpose/guidance

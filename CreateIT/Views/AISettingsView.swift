@@ -106,7 +106,7 @@ struct AISettingsView: View {
                 Text("Assist Mode").font(.system(size: settings.scaled(13)))
 
                 Picker("Assist Mode", selection: $ai.assistMode) {
-                    ForEach(AIAssistMode.allCases) { mode in
+                    ForEach(AIAssistMode.orderedCases) { mode in
                         Label(mode.rawValue, systemImage: mode.symbol).tag(mode)
                     }
                 }
@@ -115,6 +115,18 @@ struct AISettingsView: View {
                 Text(ai.assistMode.description)
                     .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
+
+                // AI content marking toggle (relevant for Write mode).
+                Toggle(isOn: $ai.markAIContent) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Mark AI-written content")
+                            .font(.system(size: settings.scaled(12)))
+                        Text("Show text generated in Write mode in italics with a distinct font, so writers know what the AI wrote.")
+                            .font(.system(size: settings.scaled(10)))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .toggleStyle(.checkbox)
             }
 
             // Temperature control

@@ -1174,6 +1174,7 @@ private struct BeatAIDraftSheetView: View {
 struct BeatListView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
+    @EnvironmentObject private var ai: AIAssistant
     let beat: BeatTemplate
     let text: String
     let isSelected: Bool
@@ -1192,6 +1193,14 @@ struct BeatListView: View {
                         .background(Capsule().fill(Color.accentColor.opacity(0.14)))
                         .foregroundStyle(.tint)
                 }
+                if ai.isAIWritten(beat.key), !text.isEmpty {
+                    Label("AI", systemImage: "sparkles")
+                        .font(.system(size: settings.scaled(9), weight: .semibold))
+                        .foregroundStyle(.purple)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(Color.purple.opacity(0.15)))
+                }
                 Spacer()
                 if let runtime = wizard.runtime {
                     Text(beat.timing(for: runtime))
@@ -1209,9 +1218,12 @@ struct BeatListView: View {
                     .foregroundStyle(.secondary)
                     .italic()
             } else {
+                // AI-written content is visually distinct when marking is on.
                 Text(text)
-                    .font(.system(size: settings.scaled(12)))
-                    .foregroundStyle(.primary)
+                    .font(ai.isAIWritten(beat.key)
+                        ? .system(size: settings.scaled(12)).italic()
+                        : .system(size: settings.scaled(12)))
+                    .foregroundStyle(ai.isAIWritten(beat.key) ? Color.purple.opacity(0.85) : .primary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 

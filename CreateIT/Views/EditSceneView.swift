@@ -66,12 +66,37 @@ struct EditSceneView: View {
             
             // Summary field
             VStack(alignment: .leading, spacing: 6) {
-                Text("Summary")
-                    .font(.system(size: settings.scaled(11), weight: .semibold))
-                    .foregroundStyle(.primary)
-                
+                HStack(spacing: 8) {
+                    Text("Summary")
+                        .font(.system(size: settings.scaled(11), weight: .semibold))
+                        .foregroundStyle(.primary)
+
+                    if ai.isAIWritten("scene:\(scene.id.uuidString)") {
+                        Label("AI-written", systemImage: "sparkles")
+                            .font(.system(size: settings.scaled(9), weight: .semibold))
+                            .foregroundStyle(.purple)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(Color.purple.opacity(0.15)))
+
+                        Button("Mark as mine") {
+                            ai.unmarkAIWritten("scene:\(scene.id.uuidString)")
+                        }
+                        .font(.system(size: settings.scaled(9)))
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
+                }
+
                 LeftAlignedTextEditor(text: $summary, minHeight: 320)
                     .frame(minHeight: 320)
+                    // AI-written content is visually distinct when marking is on.
+                    .font(ai.isAIWritten("scene:\(scene.id.uuidString)")
+                        ? .system(size: settings.scaled(13)).italic()
+                        : .system(size: settings.scaled(13)))
+                    .foregroundStyle(ai.isAIWritten("scene:\(scene.id.uuidString)") ? Color.purple.opacity(0.85) : Color.primary)
             }
             
             // AI Assistant section
