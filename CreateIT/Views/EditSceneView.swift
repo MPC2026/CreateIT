@@ -13,6 +13,8 @@ struct EditSceneView: View {
     @State private var summary: String
     @State private var isDraftingWithAI = false
     @State private var draftStatus: String?
+    /// Suppresses the onChange unmark while we programmatically set AI-generated text.
+    @State private var suppressUnmark = false
     
     init(scene: SceneOutlineScene, onSave: @escaping (SceneOutlineScene) -> Void) {
         self.scene = scene
@@ -91,7 +93,8 @@ struct EditSceneView: View {
                         : .system(size: settings.scaled(13)))
                     .foregroundStyle(ai.isAIWritten("scene:\(scene.id.uuidString)") ? Color.purple.opacity(0.85) : Color.primary)
                     .onChange(of: summary) { _, _ in
-                        // Any manual edit rewrites the content — it's no longer AI-written.
+                        // Only clear the AI mark on MANUAL edits, not when we set it programmatically.
+                        guard !suppressUnmark else { return }
                         ai.unmarkAIWritten("scene:\(scene.id.uuidString)")
                     }
             }
@@ -207,7 +210,13 @@ struct EditSceneView: View {
                 )
                 
                 if let cleaned = draft?.trimmingCharacters(in: .whitespacesAndNewlines), !cleaned.isEmpty {
+                    suppressUnmark = true
                     summary = cleaned
+                    // Re-apply the mark after onChange has had a chance to fire.
+                    DispatchQueue.main.async {
+                        ai.markAIWritten("scene:\(scene.id.uuidString)")
+                        suppressUnmark = false
+                    }
                     draftStatus = "Scene summary updated with AI assistance"
                 } else {
                     draftStatus = "AI could not generate scene content"

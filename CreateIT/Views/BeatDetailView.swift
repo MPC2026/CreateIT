@@ -12,6 +12,8 @@ struct BeatDetailView: View {
     
     @State private var isDraftingWithAI = false
     @State private var draftStatus: String?
+    /// Suppresses the onChange unmark while we programmatically set AI-generated text.
+    @State private var suppressUnmark = false
     
     init(beat: BeatTemplate, beatText: Binding<String>, onSave: @escaping () -> Void) {
         self.beat = beat
@@ -72,7 +74,8 @@ struct BeatDetailView: View {
                         : .system(size: settings.scaled(13)))
                     .foregroundStyle(ai.isAIWritten(beat.key) ? Color.purple.opacity(0.85) : Color.primary)
                     .onChange(of: beatText) { _, _ in
-                        // Any manual edit rewrites the content — it's no longer AI-written.
+                        // Only clear the AI mark on MANUAL edits, not when we set it programmatically.
+                        guard !suppressUnmark else { return }
                         ai.unmarkAIWritten(beat.key)
                     }
             }
@@ -186,7 +189,13 @@ struct BeatDetailView: View {
                 let draft = await ai.draftBeat(beat, wizard: wizard)
                 
                 if let cleaned = draft?.trimmingCharacters(in: .whitespacesAndNewlines), !cleaned.isEmpty {
+                    suppressUnmark = true
                     beatText = cleaned
+                    // Re-apply the mark after onChange has had a chance to fire.
+                    DispatchQueue.main.async {
+                        ai.markAIWritten(beat.key)
+                        suppressUnmark = false
+                    }
                     draftStatus = "Beat content updated with AI assistance"
                 } else {
                     draftStatus = "AI could not generate beat content"
