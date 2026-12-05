@@ -81,6 +81,7 @@ struct PlotStepView: View {
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
+                    .disabled(!ai.isConfigured)
                 }
                 TextField("One sentence: who wants what, and what's in the way?", text: $wizard.logline)
                     .textFieldStyle(.roundedBorder)
