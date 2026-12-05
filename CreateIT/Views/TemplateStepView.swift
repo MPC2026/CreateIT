@@ -76,6 +76,7 @@ struct TemplateStepView: View {
                 beatText: Binding(get: { wizard.entries[beat.key] ?? "" }, set: { wizard.entries[beat.key] = $0 }),
                 onSave: {}
             )
+            .frame(minWidth: 900, idealWidth: 1000, minHeight: 680, idealHeight: 750)
         }
         // Note: Sample Beat References alert removed in v3.0b24 - no sample selection step
     }

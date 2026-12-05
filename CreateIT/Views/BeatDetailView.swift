@@ -51,8 +51,8 @@ struct BeatDetailView: View {
                     .font(.system(size: settings.scaled(11), weight: .semibold))
                     .foregroundStyle(.primary)
                 
-                LeftAlignedTextEditor(text: $beatText, minHeight: 200)
-                    .frame(minHeight: 200)
+                LeftAlignedTextEditor(text: $beatText, minHeight: 320)
+                    .frame(minHeight: 320)
             }
             
             // Beat purpose/guidance
@@ -134,7 +134,7 @@ struct BeatDetailView: View {
             .frame(maxWidth: .infinity)
         }
         .padding(24)
-        .frame(minWidth: 600, minHeight: 500)
+        .frame(minWidth: 860, idealWidth: 960, minHeight: 640, idealHeight: 710)
     }
     
     private func laneColor(for act: Int) -> Color {

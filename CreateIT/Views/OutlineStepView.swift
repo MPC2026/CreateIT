@@ -124,6 +124,7 @@ struct OutlineStepView: View {
                     wizard.scenes[index] = updatedScene
                 }
             }
+            .frame(minWidth: 900, idealWidth: 1000, minHeight: 680, idealHeight: 750)
         }
     }
 

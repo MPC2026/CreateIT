@@ -70,8 +70,8 @@ struct EditSceneView: View {
                     .font(.system(size: settings.scaled(11), weight: .semibold))
                     .foregroundStyle(.primary)
                 
-                LeftAlignedTextEditor(text: $summary, minHeight: 120)
-                    .frame(minHeight: 120)
+                LeftAlignedTextEditor(text: $summary, minHeight: 320)
+                    .frame(minHeight: 320)
             }
             
             // AI Assistant section
@@ -137,7 +137,7 @@ struct EditSceneView: View {
             .frame(maxWidth: .infinity)
         }
         .padding(24)
-        .frame(minWidth: 500, minHeight: 400)
+        .frame(minWidth: 860, idealWidth: 960, minHeight: 640, idealHeight: 710)
     }
     
     private func laneColor(for act: Int) -> Color {
