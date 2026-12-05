@@ -122,6 +122,17 @@ struct ContentView: View {
                 showUnsavedChangesAlert = true
             }
         }
+        // Intercept step navigation — prompt to save if there are unsaved changes.
+        .onChange(of: wizard.step) { oldValue, newValue in
+            guard oldValue != newValue else { return }
+            // The step already changed; if there are unsaved changes, show the alert.
+            // We use a small delay so the view settles before presenting the sheet.
+            if wizard.hasUnsavedChanges {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    showUnsavedChangesAlert = true
+                }
+            }
+        }
     }
 
     private var topNavigationHeader: some View {
