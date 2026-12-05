@@ -32,6 +32,8 @@ struct ContentView: View {
     @State private var showProjectLoadedPulse = false
     @State private var outlineScrollTargetBeatKey: String?
     @State private var showUnsavedChangesAlert = false
+    /// Temporarily suppresses the unsaved-changes alert while a project is loading.
+    @State private var suppressUnsavedAlert = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -89,6 +91,8 @@ struct ContentView: View {
         .onChange(of: templateLibrary.projectOpenToken) { _, _ in
             guard let template = templateLibrary.selectedTemplate else { return }
             loadedProjectTitle = template.displayTitle
+            // Suppress the unsaved-changes alert briefly while a project loads.
+            suppressUnsavedAlert = true
             withAnimation(.easeInOut(duration: 0.2)) {
                 showProjectLoadedToast = true
                 showProjectLoadedPulse = true
@@ -98,6 +102,9 @@ struct ContentView: View {
                     showProjectLoadedToast = false
                     showProjectLoadedPulse = false
                 }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                suppressUnsavedAlert = false
             }
         }
         // Watch all wizard fields for changes and trigger unsaved-changes detection.
@@ -125,11 +132,15 @@ struct ContentView: View {
         // Intercept step navigation — prompt to save if there are unsaved changes.
         .onChange(of: wizard.step) { oldValue, newValue in
             guard oldValue != newValue else { return }
+            // Skip the alert if a project was just opened or we're in the suppression window.
+            guard !suppressUnsavedAlert else { return }
             // The step already changed; if there are unsaved changes, show the alert.
             // We use a small delay so the view settles before presenting the sheet.
             if wizard.hasUnsavedChanges {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    showUnsavedChangesAlert = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                    if !suppressUnsavedAlert {
+                        showUnsavedChangesAlert = true
+                    }
                 }
             }
         }
