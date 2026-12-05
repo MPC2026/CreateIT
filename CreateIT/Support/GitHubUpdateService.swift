@@ -294,9 +294,7 @@ final class GitHubUpdateService: ObservableObject {
             state = .failed("No downloaded DMG found")
             return
         }
-        
-        state = .installing
-        
+
         do {
             // Get the target app path
             let fileManager = FileManager.default
@@ -305,36 +303,35 @@ final class GitHubUpdateService: ObservableObject {
                 state = .failed("Could not determine app location")
                 return
             }
-            
+
             // Get the parent directory of the app bundle (contains the app)
             let targetDirectory = appURL.deletingLastPathComponent()
-            
-            // Create the installation script
+
+            // Create the installation script (runs in its own Terminal window)
             let installScript = updateScript(dmgPath: dmgPath, targetAppPath: appURL.path, targetDirectoryPath: targetDirectory.path)
-            
+
             // Write script to temporary file
             let scriptURL = FileManager.default.temporaryDirectory.appendingPathComponent("install_update.sh")
             try installScript.write(to: scriptURL, atomically: true, encoding: String.Encoding.utf8)
-            
-            // Make script executable using FileAttributeKey
+
+            // Make script executable
             var attributes = try fileManager.attributesOfItem(atPath: scriptURL.path)
             attributes[.posixPermissions] = 0o755
             try fileManager.setAttributes(attributes, ofItemAtPath: scriptURL.path)
-            
-            // Run the installation script in background. Detach so it survives app quit.
+
+            // Launch the installer in its OWN Terminal window so progress is visible
+            // and it fully survives this app quitting. The script quits CreateIT,
+            // installs the DMG, relaunches the app, and closes itself.
             let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/bin/zsh")
-            process.arguments = [scriptURL.path]
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+            let scriptPath = scriptURL.path
+            process.arguments = [
+                "-e",
+                "tell application \"Terminal\"\nactivate\ndo script \"\(scriptPath)\"\nend tell",
+            ]
             try process.run()
 
-            // Show a clear "installing" state, then quit the app so the script
-            // can replace the bundle. The script force-kills us if we linger,
-            // and relaunches the updated app when done.
             state = .installing
-
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                NSApplication.shared.terminate(nil)
-            }
         } catch {
             state = .failed(error.localizedDescription)
         }
@@ -359,11 +356,15 @@ final class GitHubUpdateService: ObservableObject {
         TARGET_DIR=\(targetDirectory)
         MOUNT_POINT=\(mountPoint)
 
-        rm -rf "$MOUNT_POINT"
-        mkdir -p "$MOUNT_POINT"
+        echo "🔄 CreateIT Update"
+        echo "=================="
+        echo ""
+        echo "Closing CreateIT..."
 
-        # Give the app up to 15 seconds to quit on its own, then force-kill it.
-        # Without this timeout a stuck process would hang the script forever.
+        # Ask the app to quit gracefully first.
+        osascript -e 'tell application "CreateIT" to quit' 2>/dev/null || true
+
+        # Give it up to 10 seconds, then force-kill.
         WAITED=0
         while pgrep -x CreateIT >/dev/null 2>&1; do
             sleep 1
@@ -371,17 +372,24 @@ final class GitHubUpdateService: ObservableObject {
             if [ "$WAITED" -ge 5 ]; then
                 pkill -x CreateIT 2>/dev/null || true
             fi
-            if [ "$WAITED" -ge 15 ]; then
+            if [ "$WAITED" -ge 10 ]; then
                 pkill -9 -x CreateIT 2>/dev/null || true
                 sleep 1
                 break
             fi
         done
 
+        echo "✅ CreateIT closed"
+        echo ""
+        echo "📦 Installing update..."
+
+        rm -rf "$MOUNT_POINT"
+        mkdir -p "$MOUNT_POINT"
         hdiutil attach "$DMG_PATH" -nobrowse -quiet -mountpoint "$MOUNT_POINT"
 
         APP_SOURCE=$(find "$MOUNT_POINT" -maxdepth 1 -name "*.app" -print -quit)
         if [ -z "$APP_SOURCE" ]; then
+            echo "❌ Could not find app in DMG"
             hdiutil detach "$MOUNT_POINT" -quiet || true
             exit 1
         fi
@@ -393,8 +401,21 @@ final class GitHubUpdateService: ObservableObject {
         ditto "$APP_SOURCE" "$TMP_APP"
         mv "$TMP_APP" "$UPDATED_APP"
         hdiutil detach "$MOUNT_POINT" -quiet || true
+
+        echo "✅ Update installed"
+        echo ""
+        echo "🚀 Relaunching CreateIT..."
+
+        # Clear quarantine so Gatekeeper doesn't block the fresh copy.
+        xattr -dr com.apple.quarantine "$UPDATED_APP" 2>/dev/null || true
+
         open "$UPDATED_APP"
-        rm -rf "$DMG_PATH" "$MOUNT_POINT" "$0"
+        rm -rf "$DMG_PATH" "$MOUNT_POINT"
+
+        echo ""
+        echo "✨ Done! You can close this window."
+        sleep 3
+        exit 0
         """
     }
 
