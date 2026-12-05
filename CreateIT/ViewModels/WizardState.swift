@@ -118,7 +118,7 @@ final class WizardState: ObservableObject {
 
     /// Compares two state snapshots for equality — deep comparison of all fields.
     private func statesEqual(_ a: StateData, _ b: StateData) -> Bool {
-        // Compare scalar fields — EXCLUDE step from comparison since navigating steps is not a content change.
+        // Compare ALL content fields — step is excluded since navigating steps is not a content change.
         guard a.structure?.rawValue == b.structure?.rawValue,
               a.medium?.rawValue == b.medium?.rawValue,
               a.runtime?.label == b.runtime?.label,
