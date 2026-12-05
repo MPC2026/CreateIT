@@ -1,0 +1,184 @@
+import SwiftUI
+
+struct BeatDetailView: View {
+    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var ai: AIAssistant
+    @EnvironmentObject private var wizard: WizardState
+    
+    let beat: BeatTemplate
+    @Binding var beatText: String
+    let onSave: () -> Void
+    
+    @State private var isDraftingWithAI = false
+    @State private var draftStatus: String?
+    
+    init(beat: BeatTemplate, beatText: Binding<String>, onSave: @escaping () -> Void) {
+        self.beat = beat
+        _beatText = beatText
+        self.onSave = onSave
+    }
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            // Beat header
+            HStack(alignment: .top, spacing: 12) {
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    .fill(laneColor(for: beat.act))
+                    .frame(width: 6, height: 48)
+                
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(beat.title)
+                        .font(.title3.weight(.bold))
+                    
+                    if let runtime = wizard.runtime {
+                        Text(beat.timing(for: runtime))
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    }
+                    
+                    Text("Act \(beat.act)")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            
+            Divider()
+            
+            // Beat text field
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Beat Content")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                
+                LeftAlignedTextEditor(text: $beatText, minHeight: 200)
+                    .frame(minHeight: 200)
+            }
+            
+            // Beat purpose/guidance
+            if !beat.purpose.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Divider()
+                    
+                    HStack(spacing: 8) {
+                        Image(systemName: "info.circle")
+                            .foregroundStyle(.tint)
+                        Text(beat.purpose)
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            
+            // AI Assistant section
+            if ai.isConfigured {
+                VStack(alignment: .leading, spacing: 8) {
+                    Divider()
+                    
+                    HStack(spacing: 10) {
+                        Button {
+                            draftBeatWithAI()
+                        } label: {
+                            if isDraftingWithAI {
+                                HStack(spacing: 6) {
+                                    ProgressView().controlSize(.small)
+                                    Text("Drafting with AI...")
+                                }
+                            } else {
+                                Label("Draft Beat with AI", systemImage: "sparkles")
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(isDraftingWithAI || !ai.isConfigured)
+                        
+                        Spacer()
+                    }
+                    
+                    if let draftStatus {
+                        Text(draftStatus)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 6) {
+                    Divider()
+                    
+                    HStack(spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle")
+                            .foregroundStyle(.orange)
+                        Text("Connect a local LLM in the AI menu to use AI assistance")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            
+            Spacer()
+            
+            // Action buttons
+            HStack {
+                Button("Cancel") {
+                    dismiss()
+                }
+                .buttonStyle(.bordered)
+                
+                Spacer()
+                
+                Button("Save Beat") {
+                    save()
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .padding(24)
+        .frame(minWidth: 600, minHeight: 500)
+    }
+    
+    private func laneColor(for act: Int) -> Color {
+        switch act {
+        case 1: return .blue
+        case 2: return .orange
+        case 3: return .green
+        default: return .purple
+        }
+    }
+    
+    private func save() {
+        // Trim whitespace and newlines
+        beatText = beatText.trimmingCharacters(in: .whitespacesAndNewlines)
+        onSave()
+        dismiss()
+    }
+    
+    private func draftBeatWithAI() {
+        isDraftingWithAI = true
+        draftStatus = "Drafting beat with AI..."
+        
+        Task { @MainActor in
+            defer { isDraftingWithAI = false }
+            
+            do {
+                let draft = await ai.draftBeat(beat, wizard: wizard)
+                
+                if let cleaned = draft?.trimmingCharacters(in: .whitespacesAndNewlines), !cleaned.isEmpty {
+                    beatText = cleaned
+                    draftStatus = "Beat content updated with AI assistance"
+                } else {
+                    draftStatus = "AI could not generate beat content"
+                }
+            } catch {
+                draftStatus = "Error drafting with AI: \(error.localizedDescription)"
+            }
+        }
+    }
+}
+
+#Preview {
+    BeatDetailView(
+        beat: BeatTemplate(key: "test", act: 1, actLabel: "Act I", title: "Test Beat", purpose: "Test purpose", placeholder: "Type here...", startPct: 0, endPct: 30),
+        beatText: .constant(""),
+        onSave: {}
+    )
+}

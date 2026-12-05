@@ -196,7 +196,7 @@ struct EditSceneView: View {
     }
 }
 
-private struct LeftAlignedTextEditor: NSViewRepresentable {
+struct LeftAlignedTextEditor: NSViewRepresentable {
     @Binding var text: String
     var minHeight: CGFloat
     

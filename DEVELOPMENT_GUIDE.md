@@ -24,17 +24,15 @@ CreateIT/
 ## Key Features
 
 ### AI Integration
-- **LM Studio Support**: Connect to local LM Studio instance (default: http://127.0.0.1:1234)
-- **Ollama Support**: Connect to Ollama server (default: http://127.0.0.1:11434)
-- **OpenAI-compatible API**: Works with any OpenAI-compatible local server
+- **OpenAI-compatible API**: Works with any OpenAI-compatible local server (LM Studio, Ollama, llama.cpp, Jan, LocalAI…)
+- **Default URL**: http://127.0.0.1:1234 (LM Studio); Ollama uses http://127.0.0.1:11434
+- **Auto-detection**: Tries `/v1` first, falls back to LM Studio's native `/api/v1`
 
-### Server Selection
-The app supports switching between LM Studio and Ollama:
+### Server Configuration
+The app uses a single unified client — no provider picker. Users enter any server URL in Settings → Local AI Assistant:
 ```swift
-enum AIProvider: String, CaseIterable {
-    case lmStudio = "LM Studio"
-    case ollama = "Ollama"
-}
+// Single client for all OpenAI-compatible servers
+struct LMStudioClient { var baseURL: String }
 ```
 
 ### Template System

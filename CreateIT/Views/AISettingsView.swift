@@ -1,14 +1,10 @@
 import SwiftUI
 
-/// View for configuring AI server settings (LM Studio or Ollama).
+/// View for configuring the AI server. Works with any local LLM server that
+/// speaks an OpenAI-compatible API (LM Studio, Ollama, llama.cpp, Jan, etc.).
 struct AISettingsView: View {
     @EnvironmentObject private var ai: AIAssistant
     @Environment(\.dismiss) private var dismiss
-    
-    // MARK: - Provider Selection
-    
-    /// The currently selected provider.
-    @State private var selectedProvider: AIProvider = .lmStudio
     
     // MARK: - Body
     
@@ -44,30 +40,10 @@ struct AISettingsView: View {
                 .buttonStyle(.plain)
             }
             
-            Text("Select your local server provider. Supports LM Studio and Ollama.")
+            Text("Connect any local LLM server with an OpenAI-compatible API — LM Studio, Ollama, llama.cpp, Jan, and more.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            
-            // Provider picker
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Server Type")
-                    .font(.headline)
-                Picker("AI Provider", selection: $selectedProvider) {
-                    ForEach(AIProvider.allCases, id: \.self) { p in
-                        Text(p.displayName).tag(p)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .onChange(of: selectedProvider) { _, newValue in
-                    // Update the base URL and server type when switching providers
-                    ai.baseURL = newValue.defaultBaseURL
-                    ai.serverType = newValue
-                }
-                Text(selectedProvider.description)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
             
             // Server URL field
             VStack(alignment: .leading, spacing: 8) {
@@ -75,13 +51,13 @@ struct AISettingsView: View {
                     Text("Server URL")
                         .font(.headline)
                     Spacer()
-                    Button("Auto") { ai.baseURL = selectedProvider.defaultBaseURL }
+                    Button("Auto") { ai.baseURL = AIAssistant.defaultBaseURL }
                         .buttonStyle(.bordered)
                 }
                 TextField("Server URL", text: $ai.baseURL)
                     .textFieldStyle(.roundedBorder)
                     .font(.system(.body, design: .monospaced))
-                Text(defaultURLNote)
+                Text("Default: \(AIAssistant.defaultBaseURL) (LM Studio). For Ollama use http://127.0.0.1:11434.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -140,10 +116,9 @@ struct AISettingsView: View {
         }
         .padding(24)
         .onAppear {
-            // Initialize the base URL and provider from AIAssistant state
-            selectedProvider = ai.serverType
+            // Initialize the base URL if empty.
             if ai.baseURL.isEmpty {
-                ai.baseURL = selectedProvider.defaultBaseURL
+                ai.baseURL = AIAssistant.defaultBaseURL
             }
             // Load any persisted models for display
             ai.loadPersistedModels()
@@ -164,15 +139,6 @@ struct AISettingsView: View {
             case .failed(let msg):
                 Text("Failed: \(msg)").foregroundColor(.red)
             }
-        }
-    }
-    
-    private var defaultURLNote: String {
-        switch selectedProvider {
-        case .lmStudio:
-            return "Default LM Studio URL (\(selectedProvider.defaultBaseURL))"
-        case .ollama:
-            return "Default Ollama URL (\(selectedProvider.defaultBaseURL))"
         }
     }
     
@@ -198,31 +164,16 @@ struct AISettingsView: View {
     }
     
     private var emptyModelsMessage: String {
-        switch selectedProvider {
-        case .lmStudio:
-            return "No models loaded. Load a model in LM Studio and start the server."
-        case .ollama:
-            return "No models available. Run 'ollama pull <model>' to add models."
-        }
+        "No models found. Make sure your server is running and a model is loaded."
     }
     
     private var setupInstructions: String {
-        switch selectedProvider {
-        case .lmStudio:
-            return """
-            In LM Studio:
-             1. Load a model from the library
-             2. Click "Start Server" (Developer menu)
-             3. Ensure port \(selectedProvider.defaultBaseURL) is active
-            """
-        case .ollama:
-            return """
-            To set up Ollama:
-             1. Install from ollama.ai
-             2. Run: ollama pull llama3
-             3. Server runs on port \(selectedProvider.defaultBaseURL)
-            """
-        }
+        """
+        Examples:
+         • LM Studio — load a model, click "Start Server" (port 1234)
+         • Ollama — run `ollama pull llama3`, server on port 11434
+         • Any OpenAI-compatible server (llama.cpp, Jan, LocalAI…)
+        """
     }
 }
 

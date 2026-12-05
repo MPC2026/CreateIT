@@ -39,7 +39,7 @@ struct SelectionCard<Content: View>: View {
 struct StepHeader: View {
     let eyebrow: String
     let title: String
-    let subtitle: String
+    var subtitle: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -49,9 +49,11 @@ struct StepHeader: View {
                 .tracking(1.2)
             Text(title)
                 .font(.system(size: 30, weight: .bold, design: .rounded))
-            Text(subtitle)
-                .font(.title3)
-                .foregroundStyle(.secondary)
+            if let subtitle {
+                Text(subtitle)
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

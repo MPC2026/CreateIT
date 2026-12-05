@@ -17,7 +17,7 @@ struct TemplateStepView: View {
     @State private var activeAIActionID: UUID?
     @State private var activeAITask: Task<Void, Never>?
     @State private var selectedBeatKey: String = ""
-    @State private var activeBeatId: String?  // Track which beat is currently being edited inline
+    @State private var editingBeat: BeatTemplate?
     @State private var beatElement: BeatElement = .card
     @State private var includeGuidance = true
     @State private var storyOutline: [String: String] = [:]
@@ -46,10 +46,11 @@ struct TemplateStepView: View {
                         .foregroundStyle(.tint)
                         .padding(.top, 4)
                     ForEach(group.beats) { beat in
-                        BeatLineView(
+                        BeatListView(
                             beat: beat,
-                            isActive: activeBeatId == beat.id,
-                            onFocus: { activeBeatId = beat.id }
+                            text: wizard.entries[beat.key] ?? "",
+                            isSelected: editingBeat?.id == beat.id,
+                            onSelect: { editingBeat = beat }
                         )
                     }
                 }
@@ -68,6 +69,13 @@ struct TemplateStepView: View {
         }
         .onChange(of: wizard.beats.map(\.key)) { _, _ in syncSelectedBeat() }
         .onChange(of: selectedBeatKey) { _, _ in syncAssistantPrompt() }
+        .sheet(item: $editingBeat) { beat in
+            BeatDetailView(
+                beat: beat,
+                beatText: Binding(get: { wizard.entries[beat.key] ?? "" }, set: { wizard.entries[beat.key] = $0 }),
+                onSave: {}
+            )
+        }
         // Note: Sample Beat References alert removed in v3.0b24 - no sample selection step
     }
 
@@ -1157,27 +1165,21 @@ private struct BeatAIDraftSheetView: View {
     }
 }
 
-// MARK: - BeatLineView (Inline beat editing)
+// MARK: - BeatListView (List beat editing with popup)
 
-struct BeatLineView: View {
+struct BeatListView: View {
     @EnvironmentObject private var wizard: WizardState
     let beat: BeatTemplate
-    let isActive: Bool
-    let onFocus: () -> Void
-
-    private var binding: Binding<String> {
-        Binding(
-            get: { wizard.entries[beat.key] ?? "" },
-            set: { wizard.entries[beat.key] = $0 }
-        )
-    }
+    let text: String
+    let isSelected: Bool
+    let onSelect: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(beat.title)
                     .font(.headline.weight(.bold))
-                if isActive {
+                if isSelected {
                     Text("Editing")
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 8)
@@ -1196,35 +1198,35 @@ struct BeatLineView: View {
                 }
             }
 
-            ZStack(alignment: .topLeading) {
-                BeatDraftTextEditor(text: binding) {
-                    onFocus()
-                }
-                .frame(minHeight: 80)
-                .background(
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(isActive ? Color.accentColor.opacity(0.06) : Color(nsColor: .textBackgroundColor)))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .strokeBorder(isActive ? Color.accentColor.opacity(0.35) : Color.primary.opacity(0.12), lineWidth: isActive ? 1.5 : 1))
-                .onChange(of: binding.wrappedValue) { _, _ in onFocus() }
+            if text.isEmpty {
+                Text("Click to edit...")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .italic()
+            } else {
+                Text(text)
+                    .font(.callout)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Text(beat.purpose)
-                .font(.callout)
+                .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color(nsColor: .controlBackgroundColor)))
+                .fill(isSelected ? Color.accentColor.opacity(0.08) : Color(nsColor: .controlBackgroundColor)))
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(isActive ? Color.accentColor.opacity(0.3) : Color.primary.opacity(0.08), lineWidth: isActive ? 2 : 1))
+                .strokeBorder(isSelected ? Color.accentColor.opacity(0.4) : Color.primary.opacity(0.08), lineWidth: isSelected ? 2 : 1))
         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .onTapGesture {
-            onFocus()
+            onSelect()
         }
     }
 }
+
+// MARK: - BeatLineView (Deprecated - kept for reference)

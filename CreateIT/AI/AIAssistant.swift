@@ -14,10 +14,12 @@ final class AIAssistant: ObservableObject {
         case failed(String)
     }
 
-    @AppStorage("ai.baseURL") var baseURL: String = "http://127.0.0.1:11434"
+    @AppStorage("ai.baseURL") var baseURL: String = "http://127.0.0.1:1234"
     @AppStorage("ai.model") var model: String = ""
     @AppStorage("ai.temperature") var temperature: Double = 0.8
-    @AppStorage("ai.serverType") var serverType: AIProvider = .lmStudio
+
+    /// Default server URL used by the "Auto" button in settings.
+    static let defaultBaseURL = "http://127.0.0.1:1234"
 
     @Published var availableModels: [LMStudioClient.Model] = []
     
@@ -57,17 +59,9 @@ final class AIAssistant: ObservableObject {
     func testConnection() async {
         connection = .connecting
         do {
-            switch serverType {
-            case .lmStudio:
-                let lmModels = try await LMStudioClient(baseURL: baseURL).listModels()
-                availableModels = lmModels
-                model = lmModels.first?.id ?? ""
-            case .ollama:
-                let olModels = try await OllamaClient(baseURL: baseURL).listModels()
-                // Convert Ollama Model to LMStudio Model (they have same structure)
-                availableModels = olModels.map { LMStudioClient.Model(id: $0.id, displayName: $0.displayName) }
-                model = olModels.first?.id ?? ""
-            }
+            let models = try await LMStudioClient(baseURL: baseURL).listModels()
+            availableModels = models
+            model = models.first?.id ?? ""
             connection = .connected(modelCount: availableModels.count)
             // Persist models for future use
             savePersistedModels()
@@ -140,34 +134,17 @@ final class AIAssistant: ObservableObject {
             Return only the beat description.
             """
 
-         // Use appropriate client based on server type
-         switch serverType {
-         case .lmStudio:
-             let lmClient = LMStudioClient(baseURL: baseURL)
-             do {
-                 return try await lmClient.complete(
-                     model: model,
-                     system: system,
-                     user: user,
-                     temperature: temperature)
-             } catch {
-                 if Self.isCancellation(error) { return nil }
-                 connection = .failed(error.localizedDescription)
-                 return nil
-             }
-          case .ollama:
-              let olClient = OllamaClient(baseURL: baseURL)
-              do {
-                 return try await olClient.complete(
-                     model: model,
-                     system: system,
-                     user: user,
-                     temperature: temperature)
-             } catch {
-                 if Self.isCancellation(error) { return nil }
-                 connection = .failed(error.localizedDescription)
-                 return nil
-             }
+        // Use the unified OpenAI-compatible client.
+         do {
+             return try await LMStudioClient(baseURL: baseURL).complete(
+                 model: model,
+                 system: system,
+                 user: user,
+                 temperature: temperature)
+         } catch {
+             if Self.isCancellation(error) { return nil }
+             connection = .failed(error.localizedDescription)
+             return nil
          }
     }
 
@@ -213,36 +190,18 @@ final class AIAssistant: ObservableObject {
             Expand this into full beat prose.
             """
 
-         // Use appropriate client based on server type
-         switch serverType {
-         case .lmStudio:
-             let lmClient = LMStudioClient(baseURL: baseURL)
-             do {
-                 return try await lmClient.complete(
-                     model: model,
-                     system: system,
-                     user: user,
-                     temperature: temperature,
-                     maxTokens: 900)
-             } catch {
-                 if Self.isCancellation(error) { return nil }
-                 connection = .failed(error.localizedDescription)
-                 return nil
-             }
-          case .ollama:
-              let olClient = OllamaClient(baseURL: baseURL)
-              do {
-                  return try await olClient.complete(
-                      model: model,
-                      system: system,
-                      user: user,
-                      temperature: temperature,
-                      maxTokens: 900)
-             } catch {
-                 if Self.isCancellation(error) { return nil }
-                 connection = .failed(error.localizedDescription)
-                 return nil
-             }
+        // Use the unified OpenAI-compatible client.
+         do {
+             return try await LMStudioClient(baseURL: baseURL).complete(
+                 model: model,
+                 system: system,
+                 user: user,
+                 temperature: temperature,
+                 maxTokens: 900)
+         } catch {
+             if Self.isCancellation(error) { return nil }
+             connection = .failed(error.localizedDescription)
+             return nil
          }
     }
 
@@ -297,36 +256,18 @@ final class AIAssistant: ObservableObject {
             Make sure this scene is different from other scenes in the same beat and contributes uniquely to the beat's progression.
             """
 
-         // Use appropriate client based on server type
-         switch serverType {
-         case .lmStudio:
-             let lmClient = LMStudioClient(baseURL: baseURL)
-             do {
-                 return try await lmClient.complete(
-                     model: model,
-                     system: system,
-                     user: user,
-                     temperature: temperature,
-                     maxTokens: 500)
-             } catch {
-                 if Self.isCancellation(error) { return nil }
-                 connection = .failed(error.localizedDescription)
-                 return nil
-             }
-          case .ollama:
-              let olClient = OllamaClient(baseURL: baseURL)
-              do {
-                  return try await olClient.complete(
-                      model: model,
-                      system: system,
-                      user: user,
-                      temperature: temperature,
-                      maxTokens: 500)
-             } catch {
-                 if Self.isCancellation(error) { return nil }
-                 connection = .failed(error.localizedDescription)
-                 return nil
-             }
+        // Use the unified OpenAI-compatible client.
+         do {
+             return try await LMStudioClient(baseURL: baseURL).complete(
+                 model: model,
+                 system: system,
+                 user: user,
+                 temperature: temperature,
+                 maxTokens: 500)
+         } catch {
+             if Self.isCancellation(error) { return nil }
+             connection = .failed(error.localizedDescription)
+             return nil
          }
     }
 
@@ -387,54 +328,27 @@ final class AIAssistant: ObservableObject {
             \(beats.map { "- \($0.key): \($0.title)" }.joined(separator: "\n"))
             """
 
-         // Use appropriate client based on server type
-         switch serverType {
-         case .lmStudio:
-             let lmClient = LMStudioClient(baseURL: baseURL)
-             do {
-                 let response = try await lmClient.complete(
-                     model: model,
-                     system: system,
-                     user: user,
-                     temperature: min(temperature, 0.2),
-                     maxTokens: 4096)
-                 lastOutlineResponse = response
-                 if let outline = Self.parseOutlineResponse(
-                     response,
-                     beats: beats)
-                 {
-                     return outline
-                 }
-
-                 return Self.fallbackOutline(from: response, beats: beats)
-             } catch {
-                 if Self.isCancellation(error) { throw CancellationError() }
-                 connection = .failed(error.localizedDescription)
-                 throw error
+        // Use the unified OpenAI-compatible client.
+         do {
+             let response = try await LMStudioClient(baseURL: baseURL).complete(
+                 model: model,
+                 system: system,
+                 user: user,
+                 temperature: min(temperature, 0.2),
+                 maxTokens: 4096)
+             lastOutlineResponse = response
+             if let outline = Self.parseOutlineResponse(
+                 response,
+                 beats: beats)
+             {
+                 return outline
              }
-          case .ollama:
-              let olClient = OllamaClient(baseURL: baseURL)
-              do {
-                  let response = try await olClient.complete(
-                      model: model,
-                      system: system,
-                      user: user,
-                      temperature: min(temperature, 0.2),
-                      maxTokens: 4096)
-                 lastOutlineResponse = response
-                 if let outline = Self.parseOutlineResponse(
-                     response,
-                     beats: beats)
-                 {
-                     return outline
-                 }
 
-                 return Self.fallbackOutline(from: response, beats: beats)
-             } catch {
-                 if Self.isCancellation(error) { throw CancellationError() }
-                 connection = .failed(error.localizedDescription)
-                 throw error
-             }
+             return Self.fallbackOutline(from: response, beats: beats)
+         } catch {
+             if Self.isCancellation(error) { throw CancellationError() }
+             connection = .failed(error.localizedDescription)
+             throw error
          }
     }
 
@@ -463,70 +377,35 @@ final class AIAssistant: ObservableObject {
             beatInstructions = "Target beat: none specified."
         }
 
-         // Use appropriate client based on server type
-         switch serverType {
-         case .lmStudio:
-             let lmClient = LMStudioClient(baseURL: baseURL)
-             do {
-                 return try await lmClient.complete(
-                     model: model,
-                     system: """
-                         You are a professional screenwriting assistant helping a writer shape an \
-                         outline. Use the provided project context and target beat to answer the \
-                         writer's prompt with practical, specific guidance. Keep the tone concise \
-                         and useful. If a target beat is provided, focus on that beat and write in \
-                         outline prose. Do not add headings unless the user explicitly asks for them.
-                         """,
-                     user: """
-                         Project context:
-                         \(context)
+        // Use the unified OpenAI-compatible client.
+         do {
+             return try await LMStudioClient(baseURL: baseURL).complete(
+                 model: model,
+                 system: """
+                     You are a professional screenwriting assistant helping a writer shape an \
+                     outline. Use the provided project context and target beat to answer the \
+                     writer's prompt with practical, specific guidance. Keep the tone concise \
+                     and useful. If a target beat is provided, focus on that beat and write in \
+                     outline prose. Do not add headings unless the user explicitly asks for them.
+                     """,
+                 user: """
+                     Project context:
+                     \(context)
 
-                         \(reference)
-                         \(beatInstructions)
+                     \(reference)
+                     \(beatInstructions)
 
-                         Writer prompt:
-                         \(trimmedPrompt)
+                     Writer prompt:
+                     \(trimmedPrompt)
 
-                         Respond directly to the prompt.
-                         """,
-                     temperature: temperature,
-                     maxTokens: 600)
-             } catch {
-                 if Self.isCancellation(error) { return nil }
-                 connection = .failed(error.localizedDescription)
-                 return nil
-             }
-          case .ollama:
-              let olClient = OllamaClient(baseURL: baseURL)
-              do {
-                  return try await olClient.complete(
-                     model: model,
-                     system: """
-                         You are a professional screenwriting assistant helping a writer shape an \
-                         outline. Use the provided project context and target beat to answer the \
-                         writer's prompt with practical, specific guidance. Keep the tone concise \
-                         and useful. If a target beat is provided, focus on that beat and write in \
-                         outline prose. Do not add headings unless the user explicitly asks for them.
-                         """,
-                     user: """
-                         Project context:
-                         \(context)
-
-                         \(reference)
-                         \(beatInstructions)
-
-                         Writer prompt:
-                         \(trimmedPrompt)
-
-                         Respond directly to the prompt.
-                         """,
-                     temperature: temperature,
-                     maxTokens: 600)
-             } catch {
-                 if Self.isCancellation(error) { return nil }
-                 connection = .failed(error.localizedDescription)
-                 return nil
-             }
+                     Respond directly to the prompt.
+                     """,
+                 temperature: temperature,
+                 maxTokens: 600)
+         } catch {
+             if Self.isCancellation(error) { return nil }
+             connection = .failed(error.localizedDescription)
+             return nil
          }
     }
 

@@ -51,7 +51,11 @@ Added the following missing UI components from the "New" version:
 - Refresh button to reload available models
 - Empty state UI with helpful setup instructions
 - Model picker dropdown (uses default SwiftUI picker style)
-- Provider-aware error messages for LM Studio and Ollama
+- Clear error messages for connection failures
+
+> **Note (v3.1b17+):** The provider picker was removed — the app now uses a single
+> OpenAI-compatible client, so any local server (LM Studio, Ollama, llama.cpp, Jan…)
+> works by entering its URL. See SERVER_SELECTION_GUIDE.md.
 
 **Temperature Control Section:**
 - Slider control (0.0 - 2.0 range, 0.1 step)

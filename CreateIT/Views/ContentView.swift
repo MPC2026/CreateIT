@@ -489,17 +489,17 @@ struct ContentView: View {
     private var aiConnected: Bool { ai.isConfigured }
 
     private var aiSymbol: String {
-        if aiConnected, let serverName = AIProvider(rawValue: ai.serverType.rawValue).map({ $0.displayName }), !ai.model.isEmpty {
+        if aiConnected, !ai.model.isEmpty {
             return "brain.head.profile"
         }
         return "brain"
     }
 
     private var aiHelp: String {
-        if aiConnected, let serverName = AIProvider(rawValue: ai.serverType.rawValue).map({ $0.displayName }), !ai.model.isEmpty {
-            return "\(serverName) - \(ai.model)"
+        if aiConnected, !ai.model.isEmpty {
+            return "\(ai.baseURL) - \(ai.model)"
         }
-        return "Connect a local LLM (LM Studio)"
+        return "Connect a local LLM server"
     }
 
     // MARK: Step content

@@ -13,6 +13,8 @@ The app will be built to `./build/Release/CreateIT.app`
 
 ### 2. Set Up AI Server
 
+CreateIT works with **any local LLM server that speaks an OpenAI-compatible API** — LM Studio, Ollama, llama.cpp server, Jan, LocalAI, and more. Just point it at the URL.
+
 #### Option A: LM Studio
 1. Download and install [LM Studio](https://lmstudio.ai/)
 2. Open LM Studio and load a model (e.g., Llama-2, Mistral)
@@ -34,8 +36,8 @@ ollama pull llama2
 1. Launch CreateIT
 2. Go to Settings (gear icon or menu)
 3. Select "Local AI Assistant"
-4. Choose your server type (LM Studio or Ollama)
-5. Click "Test Connection" to verify
+4. Enter your server URL (default: `http://127.0.0.1:1234` for LM Studio, `http://127.0.0.1:11434` for Ollama)
+5. Click "Connect to AI Server" to verify and load models
 
 ### 4. Start Writing
 

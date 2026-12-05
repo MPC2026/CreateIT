@@ -2,49 +2,37 @@
 
 ## Overview
 
-CreateIT now supports multiple local AI server providers with seamless switching between LM Studio and Ollama.
+CreateIT connects to **any local LLM server that speaks an OpenAI-compatible API** — LM Studio, Ollama, llama.cpp server, Jan, LocalAI, and more. There is no provider picker; you just enter the server URL.
 
-## Provider Options
+## Supported Servers (examples)
 
 ### LM Studio
 - **Default URL**: `http://127.0.0.1:1234`
-- **API**: OpenAI-compatible
+- **API**: OpenAI-compatible (`/v1`) or LM Studio native API (`/api/v1`, auto-detected)
 - **Setup**: Install LM Studio, load a model, start local server
 
 ### Ollama
 - **Default URL**: `http://127.0.0.1:11434`
-- **API**: Native Ollama API (OpenAI-compatible)
+- **API**: OpenAI-compatible (`/v1`)
 - **Setup**: Install Ollama, pull a model (`ollama pull llama2`)
 
-## How to Switch Providers
+### Anything else
+- Any server exposing `/models` and `/chat/completions` works (llama.cpp `server`, Jan, LocalAI, etc.)
+
+## How to Configure a Server
 
 1. Open Settings from the main menu
 2. Click on "Local AI Assistant"
-3. Use the "Server Type" picker at the top
-4. The URL field automatically updates to the provider's default
-5. Test connection to verify setup
+3. Enter your server URL (or tap "Auto" for the LM Studio default)
+4. Click "Connect to AI Server" — models load automatically
 
 ## Technical Implementation
 
-### AIProvider Enum
-```swift
-public enum AIProvider: String, CaseIterable, Identifiable {
-    case lmStudio = "LM Studio"
-    case ollama = "Ollama"
-    
-    var id: String { rawValue }
-    var displayName: String { ... }
-    var defaultBaseURL: String { ... }
-    var description: String { ... }
-}
-```
-
-### Client Architecture
-Both providers use the same API structure:
-- `listModels()` - Get available models
-- `complete(...)` - Generate text
-
-The app automatically selects the appropriate client based on provider.
+### Unified Client
+A single `LMStudioClient` handles all OpenAI-compatible servers:
+- Tries `/v1/models` first (OpenAI format `{"data": [...]}`)
+- Falls back to LM Studio's native `/api/v1/models` (`{"models": [...]}` with loaded instances)
+- `complete(...)` posts to `/v1/chat/completions` and extracts text from any common response shape
 
 ## Troubleshooting
 
