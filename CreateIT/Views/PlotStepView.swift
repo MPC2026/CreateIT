@@ -33,6 +33,8 @@ struct PlotStepView: View {
         .sheet(isPresented: $showLoglineAssistant) {
             LoglineAssistantView(onAccept: { logline in
                 wizard.logline = logline
+                // Mark saved after AI writes the logline so it doesn't trigger unsaved alert.
+                wizard.markSaved()
             })
         }
     }
