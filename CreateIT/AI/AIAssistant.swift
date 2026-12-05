@@ -1182,6 +1182,19 @@ final class AIAssistant: ObservableObject {
             Use ONLY the components provided by the writer — do not invent new plot elements, characters, or conflicts. \
             Be concise (max 35 words), specific, and compelling. Use present tense. \
             Return only the logline text with no preamble or explanation.
+
+            INDUSTRY LOGLINE RULES (follow these strictly):
+            1. NEVER use proper names — replace them with descriptive traits \
+               (e.g., "a grumpy widower" not "Frank Malone", "his estranged daughter" not "Sarah"). \
+               Names waste word count and don't tell a reader WHO the character is comedically or dramatically.
+            2. Give the protagonist a specific personality flaw or comedic trait that drives their reactions \
+               (e.g., "painfully polite", "conflict-avoidant curmudgeon", "blunt idealist"). \
+               This shows HOW they generate conflict and laughs — not just WHAT happens to them.
+            3. For series loglines, clarify the ongoing engine — why can't the protagonist just leave? \
+               What forces them back into the same situation episode after episode?
+            4. Show irony or tension — the best loglines contain a central contradiction \
+               (e.g., "a hitman who must protect the witness he was hired to kill").
+            5. Use present tense, active voice. No "will be" or passive constructions.
             """
 
         do {
@@ -1257,6 +1270,15 @@ final class AIAssistant: ObservableObject {
             Each variation should take a different angle or emphasis while staying true to the writer's elements. \
             Be concise (max 35 words each), specific, and compelling. Use present tense. \
             Return exactly \(count) numbered variations with no other text.
+
+            INDUSTRY LOGLINE RULES (follow these strictly for every variation):
+            1. NEVER use proper names — replace them with descriptive traits \
+               (e.g., "a grumpy widower" not "Frank Malone", "his estranged daughter" not "Sarah").
+            2. Give the protagonist a specific personality flaw or comedic/dramatic trait that drives their reactions \
+               (e.g., "painfully polite", "conflict-avoidant curmudgeon", "blunt idealist").
+            3. For series loglines, clarify the ongoing engine — why can't the protagonist just leave?
+            4. Show irony or tension — the best loglines contain a central contradiction.
+            5. Use present tense, active voice. No "will be" or passive constructions.
             """
 
         do {
