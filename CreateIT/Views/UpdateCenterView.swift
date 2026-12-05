@@ -133,7 +133,7 @@ struct UpdateCenterView: View {
                 .buttonStyle(.bordered)
 
             Button {
-                showInstallConfirmation = true
+                startUpdateCheck()
             } label: {
                 if isChecking {
                     HStack(spacing: 6) {
@@ -145,7 +145,7 @@ struct UpdateCenterView: View {
                 }
             }
             .buttonStyle(.borderedProminent)
-            .disabled(!service.isUpdateAvailable)
+            .disabled(isChecking || !service.isUpdateAvailable)
         }
     }
 
@@ -207,7 +207,7 @@ struct UpdateCenterView: View {
                     .font(.headline)
                 Spacer()
                 Button {
-                    showInstallConfirmation = true
+                    startUpdateCheck()
                 } label: {
                     if isChecking {
                         HStack(spacing: 6) {
@@ -408,6 +408,10 @@ struct UpdateCenterView: View {
     }
 
     private func startUpdateCheck() {
-        Task { await service.checkForUpdatesAndInstall() }
+        isChecking = true
+        Task {
+            await service.checkForUpdatesAndInstall()
+            isChecking = false
+        }
     }
 }
