@@ -83,5 +83,6 @@ jobs:
           git add README.md
           if ! git diff --cached --quiet; then
             git commit -m "Update README release preview"
-            git push
+            # Push to the default branch (main) since we're on a detached HEAD from the release tag.
+            git push origin HEAD:main
           fi
