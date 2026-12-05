@@ -53,6 +53,7 @@
 		C62F9FB0F8CFA405051C028E /* BackupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 592C4C13879AEC2ECCF689FB /* BackupManager.swift */; };
 		C989FD5647194BAF9B68EC54 /* PlotAnalysisView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB8F98C746C42E82FA4B1B90 /* PlotAnalysisView.swift */; };
 		D7E2D21BB93ECEDA30DEA0DA /* BeatSheetPDFExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1B163B4281735EE3E9EB03 /* BeatSheetPDFExporter.swift */; };
+		DDF7FB0B91F0C0389B8D4764 /* LoglineAssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1DF57EA8C64E5A6AA461F26 /* LoglineAssistantView.swift */; };
 		E1D790BF729EFAE74B57E7E0 /* VersionHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 385F0A9A13E9658804CDC588 /* VersionHistoryView.swift */; };
 		E7878C8B6FAFC3176C9A6102 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF36BF2EE7E3FB08ECFA72CB /* ContentView.swift */; };
 		EB6295681F3F1B6D58ACBA74 /* GenreStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C87BE152A1F1AABB238DBE0D /* GenreStepView.swift */; };
@@ -94,6 +95,7 @@
 		A12EB497D813B9AF54052573 /* CreateIT.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CreateIT.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AB8F98C746C42E82FA4B1B90 /* PlotAnalysisView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlotAnalysisView.swift; sourceTree = "<group>"; };
 		AE15A836F41A96713260A342 /* FDXExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FDXExporter.swift; sourceTree = "<group>"; };
+		B1DF57EA8C64E5A6AA461F26 /* LoglineAssistantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoglineAssistantView.swift; sourceTree = "<group>"; };
 		B267B4607BC379F684C2A507 /* GitHubUpdateService.swift.backup2 */ = {isa = PBXFileReference; path = GitHubUpdateService.swift.backup2; sourceTree = "<group>"; };
 		C780A766B82A49B08FDBF3B6 /* WizardState.swift.bak3 */ = {isa = PBXFileReference; path = WizardState.swift.bak3; sourceTree = "<group>"; };
 		C87BE152A1F1AABB238DBE0D /* GenreStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenreStepView.swift; sourceTree = "<group>"; };
@@ -218,6 +220,7 @@
 				68F3FFD0E48453427FCDA992 /* FormatStepView.swift */,
 				6F25FBA9C4381634506D3990 /* GenreModeStepView.swift */,
 				C87BE152A1F1AABB238DBE0D /* GenreStepView.swift */,
+				B1DF57EA8C64E5A6AA461F26 /* LoglineAssistantView.swift */,
 				8F895E6B7E44A18CD2DDF28B /* OutlineStepView.swift */,
 				AB8F98C746C42E82FA4B1B90 /* PlotAnalysisView.swift */,
 				6818992677CCE804A6E70568 /* PlotStepView.swift */,
@@ -360,6 +363,7 @@
 				EB6295681F3F1B6D58ACBA74 /* GenreStepView.swift in Sources */,
 				6272FF0686B3BA4FE8334D4B /* GitHubUpdateService.swift in Sources */,
 				671B6B1856A2EA3E6D2B2D3D /* LMStudioClient.swift in Sources */,
+				DDF7FB0B91F0C0389B8D4764 /* LoglineAssistantView.swift in Sources */,
 				C2605EFF0EB9862BC540364A /* OutlineStepView.swift in Sources */,
 				C989FD5647194BAF9B68EC54 /* PlotAnalysisView.swift in Sources */,
 				7FC7916684AEEF14FD2DF72B /* PlotStepView.swift in Sources */,
@@ -416,7 +420,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -475,7 +479,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;

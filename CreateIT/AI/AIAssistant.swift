@@ -1124,4 +1124,137 @@ final class AIAssistant: ObservableObject {
             || lower.hasPrefix("below is") || lower.hasPrefix("outline:")
             || lower.hasPrefix("story outline") || lower == "json" || lower == "markdown"
     }
+
+    // MARK: - Logline Generation
+
+    /// Generates a logline using the structured parts and optional description.
+    func generateLogline(
+        character: String,
+        goal: String,
+        conflict: String,
+        stakes: String,
+        description: String,
+        wizard: WizardState
+    ) async -> String? {
+        guard !model.isEmpty else {
+            connection = .failed("Choose a model first.")
+            return nil
+        }
+
+        let context = projectContext(for: wizard)
+
+        var partsInfo = ""
+        if !character.isEmpty { partsInfo += "Character: \(character)\n" }
+        if !goal.isEmpty { partsInfo += "Goal: \(goal)\n" }
+        if !conflict.isEmpty { partsInfo += "Conflict/Antagonist: \(conflict)\n" }
+        if !stakes.isEmpty { partsInfo += "Stakes: \(stakes)\n" }
+
+        let user = """
+            Project context:
+            \(context)
+
+            Logline components:
+            \(partsInfo.isEmpty ? "No specific parts provided." : partsInfo)
+
+            Additional description:
+            \(description.isEmpty ? "None" : description)
+
+            Write a compelling logline (1-2 sentences, max 35 words).
+            Return only the logline text. No preamble or explanation.
+            """
+
+        let system = """
+            You are a screenwriting assistant helping craft loglines. A logline is 1-2 sentences \
+            that capture the essence of a story: who wants what, and what's in the way. \
+            Be concise (max 35 words), specific, and compelling. Use present tense. \
+            Return only the logline text with no preamble or explanation.
+            """
+
+        do {
+            let result = try await LMStudioClient(baseURL: baseURL).complete(
+                model: model,
+                system: system,
+                user: user,
+                temperature: min(temperature, 0.7),
+                maxTokens: 200)
+
+            let cleaned = result.trimmingCharacters(in: .whitespacesAndNewlines)
+                .replacingOccurrences(of: "\"", with: "")
+
+            return cleaned.isEmpty ? nil : cleaned
+        } catch {
+            if Self.isCancellation(error) { return nil }
+            connection = .failed(error.localizedDescription)
+            return nil
+        }
+    }
+
+    /// Generates multiple logline variations for the writer to choose from.
+    func generateLoglineVariations(
+        character: String,
+        goal: String,
+        conflict: String,
+        stakes: String,
+        description: String,
+        wizard: WizardState,
+        count: Int = 3
+    ) async -> [String] {
+        guard !model.isEmpty else { return [] }
+
+        let context = projectContext(for: wizard)
+
+        var partsInfo = ""
+        if !character.isEmpty { partsInfo += "Character: \(character)\n" }
+        if !goal.isEmpty { partsInfo += "Goal: \(goal)\n" }
+        if !conflict.isEmpty { partsInfo += "Conflict/Antagonist: \(conflict)\n" }
+        if !stakes.isEmpty { partsInfo += "Stakes: \(stakes)\n" }
+
+        let user = """
+            Project context:
+            \(context)
+
+            Logline components:
+            \(partsInfo.isEmpty ? "No specific parts provided." : partsInfo)
+
+            Additional description:
+            \(description.isEmpty ? "None" : description)
+
+            Write exactly \(count) different logline variations.
+            Each should be 1-2 sentences, max 35 words.
+            Return each on a new line starting with "1.", "2.", etc. No other text.
+            """
+
+        let system = """
+            You are a screenwriting assistant generating logline options. \
+            Each variation should take a different angle or emphasis while staying true to the story elements. \
+            Be concise (max 35 words each), specific, and compelling. Use present tense. \
+            Return exactly \(count) numbered variations with no other text.
+            """
+
+        do {
+            let result = try await LMStudioClient(baseURL: baseURL).complete(
+                model: model,
+                system: system,
+                user: user,
+                temperature: min(temperature + 0.2, 1.0),
+                maxTokens: 400)
+
+            let lines = result.components(separatedBy: .newlines)
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty && ($0.hasPrefix("1.") || $0.hasPrefix("2.") || $0.hasPrefix("3.")) }
+                .map { line -> String in
+                    var cleaned = line
+                    if let dotIndex = cleaned.firstIndex(of: ".") {
+                        cleaned = String(cleaned[cleaned.index(after: dotIndex)...]).trimmingCharacters(in: .whitespaces)
+                    }
+                    return cleaned.replacingOccurrences(of: "\"", with: "")
+                }
+
+            return Array(lines.prefix(count))
+        } catch {
+            if Self.isCancellation(error) { return [] }
+            connection = .failed(error.localizedDescription)
+            return []
+        }
+    }
 }

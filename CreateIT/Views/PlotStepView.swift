@@ -9,6 +9,7 @@ struct PlotStepView: View {
     @State private var isAnalyzingPlot = false
     @State private var plotAnalysisResult: PlotAnalysisResult?
     @State private var showPlotAnalysis = false
+    @State private var showLoglineAssistant = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -28,6 +29,11 @@ struct PlotStepView: View {
                     insertIntoPlot(insertedText)
                 }
             }
+        }
+        .sheet(isPresented: $showLoglineAssistant) {
+            LoglineAssistantView(onAccept: { logline in
+                wizard.logline = logline
+            })
         }
     }
 
@@ -66,6 +72,15 @@ struct PlotStepView: View {
                     Text("optional")
                         .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
+                    Spacer()
+                    Button {
+                        showLoglineAssistant = true
+                    } label: {
+                        Label("AI Assist", systemImage: "sparkles")
+                            .font(.system(size: settings.scaled(10)))
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
                 }
                 TextField("One sentence: who wants what, and what's in the way?", text: $wizard.logline)
                     .textFieldStyle(.roundedBorder)
