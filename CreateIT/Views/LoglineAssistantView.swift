@@ -77,7 +77,7 @@ struct LoglineAssistantView: View {
                             RoundedRectangle(cornerRadius: 8)
                                 .strokeBorder(Color.primary.opacity(0.1)))
 
-                    // Generation buttons
+                    // Generation buttons — disabled until all four fields are filled.
                     HStack(spacing: 12) {
                         Button {
                             generateSingleLogline()
@@ -92,7 +92,7 @@ struct LoglineAssistantView: View {
                             }
                         }
                         .buttonStyle(.borderedProminent)
-                        .disabled(isGeneratingSingle || isGeneratingVariations || !ai.isConfigured)
+                        .disabled(isGeneratingSingle || isGeneratingVariations || !ai.isConfigured || !allFieldsComplete)
 
                         Button {
                             generateLoglineVariations()
@@ -107,7 +107,7 @@ struct LoglineAssistantView: View {
                             }
                         }
                         .buttonStyle(.bordered)
-                        .disabled(isGeneratingSingle || isGeneratingVariations || !ai.isConfigured)
+                        .disabled(isGeneratingSingle || isGeneratingVariations || !ai.isConfigured || !allFieldsComplete)
 
                         if generatedLogline != nil || !loglineVariations.isEmpty {
                             Button {
@@ -209,6 +209,16 @@ struct LoglineAssistantView: View {
         }
         .padding(20)
         .frame(minWidth: 650, idealWidth: 750, minHeight: 550, idealHeight: 650)
+    }
+
+    // MARK: - Computed
+
+    /// All four core fields must have non-whitespace content before generation is allowed.
+    private var allFieldsComplete: Bool {
+        !character.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        !goal.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        !conflict.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        !stakes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     // MARK: - Helper Views

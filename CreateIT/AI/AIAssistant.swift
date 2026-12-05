@@ -1128,6 +1128,7 @@ final class AIAssistant: ObservableObject {
     // MARK: - Logline Generation
 
     /// Generates a logline using the structured parts and optional description.
+    /// All four core fields (character, goal, conflict, stakes) must be non-empty.
     func generateLogline(
         character: String,
         goal: String,
@@ -1141,31 +1142,44 @@ final class AIAssistant: ObservableObject {
             return nil
         }
 
-        let context = projectContext(for: wizard)
+        // Require all four core fields to be filled in.
+        let trimmedCharacter = character.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedGoal = goal.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedConflict = conflict.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedStakes = stakes.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        var partsInfo = ""
-        if !character.isEmpty { partsInfo += "Character: \(character)\n" }
-        if !goal.isEmpty { partsInfo += "Goal: \(goal)\n" }
-        if !conflict.isEmpty { partsInfo += "Conflict/Antagonist: \(conflict)\n" }
-        if !stakes.isEmpty { partsInfo += "Stakes: \(stakes)\n" }
+        guard !trimmedCharacter.isEmpty,
+              !trimmedGoal.isEmpty,
+              !trimmedConflict.isEmpty,
+              !trimmedStakes.isEmpty else {
+            connection = .failed("Please fill in all four fields: Protagonist, Goal, Conflict, and Stakes.")
+            return nil
+        }
+
+        let context = projectContext(for: wizard)
 
         let user = """
             Project context:
             \(context)
 
-            Logline components:
-            \(partsInfo.isEmpty ? "No specific parts provided." : partsInfo)
+            Logline components (all provided by the writer):
+            - Protagonist: \(trimmedCharacter)
+            - Goal: \(trimmedGoal)
+            - Conflict/Antagonist: \(trimmedConflict)
+            - Stakes: \(trimmedStakes)
 
-            Additional description:
-            \(description.isEmpty ? "None" : description)
+            Additional description from writer:
+            \(description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "None" : description)
 
-            Write a compelling logline (1-2 sentences, max 35 words).
+            Using ONLY the writer's provided components above, write a compelling logline (1-2 sentences, max 35 words).
+            Do not invent new characters, goals, or conflicts — use what the writer gave you.
             Return only the logline text. No preamble or explanation.
             """
 
         let system = """
-            You are a screenwriting assistant helping craft loglines. A logline is 1-2 sentences \
-            that capture the essence of a story: who wants what, and what's in the way. \
+            You are a screenwriting assistant helping craft loglines from the writer's own story elements. \
+            A logline is 1-2 sentences that capture the essence of a story: who wants what, and what's in the way. \
+            Use ONLY the components provided by the writer — do not invent new plot elements, characters, or conflicts. \
             Be concise (max 35 words), specific, and compelling. Use present tense. \
             Return only the logline text with no preamble or explanation.
             """
@@ -1190,6 +1204,7 @@ final class AIAssistant: ObservableObject {
     }
 
     /// Generates multiple logline variations for the writer to choose from.
+    /// All four core fields (character, goal, conflict, stakes) must be non-empty.
     func generateLoglineVariations(
         character: String,
         goal: String,
@@ -1201,32 +1216,45 @@ final class AIAssistant: ObservableObject {
     ) async -> [String] {
         guard !model.isEmpty else { return [] }
 
-        let context = projectContext(for: wizard)
+        // Require all four core fields to be filled in.
+        let trimmedCharacter = character.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedGoal = goal.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedConflict = conflict.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedStakes = stakes.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        var partsInfo = ""
-        if !character.isEmpty { partsInfo += "Character: \(character)\n" }
-        if !goal.isEmpty { partsInfo += "Goal: \(goal)\n" }
-        if !conflict.isEmpty { partsInfo += "Conflict/Antagonist: \(conflict)\n" }
-        if !stakes.isEmpty { partsInfo += "Stakes: \(stakes)\n" }
+        guard !trimmedCharacter.isEmpty,
+              !trimmedGoal.isEmpty,
+              !trimmedConflict.isEmpty,
+              !trimmedStakes.isEmpty else {
+            connection = .failed("Please fill in all four fields: Protagonist, Goal, Conflict, and Stakes.")
+            return []
+        }
+
+        let context = projectContext(for: wizard)
 
         let user = """
             Project context:
             \(context)
 
-            Logline components:
-            \(partsInfo.isEmpty ? "No specific parts provided." : partsInfo)
+            Logline components (all provided by the writer):
+            - Protagonist: \(trimmedCharacter)
+            - Goal: \(trimmedGoal)
+            - Conflict/Antagonist: \(trimmedConflict)
+            - Stakes: \(trimmedStakes)
 
-            Additional description:
-            \(description.isEmpty ? "None" : description)
+            Additional description from writer:
+            \(description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "None" : description)
 
-            Write exactly \(count) different logline variations.
+            Using ONLY the writer's provided components above, write exactly \(count) different logline variations.
+            Each should take a different angle or emphasis but use the same story elements — do not invent new ones.
             Each should be 1-2 sentences, max 35 words.
             Return each on a new line starting with "1.", "2.", etc. No other text.
             """
 
         let system = """
-            You are a screenwriting assistant generating logline options. \
-            Each variation should take a different angle or emphasis while staying true to the story elements. \
+            You are a screenwriting assistant generating logline options from the writer's own story elements. \
+            Use ONLY the components provided by the writer — do not invent new characters, goals, or conflicts. \
+            Each variation should take a different angle or emphasis while staying true to the writer's elements. \
             Be concise (max 35 words each), specific, and compelling. Use present tense. \
             Return exactly \(count) numbered variations with no other text.
             """
