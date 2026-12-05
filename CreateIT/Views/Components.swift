@@ -37,6 +37,7 @@ struct SelectionCard<Content: View>: View {
 // MARK: - Step Header
 
 struct StepHeader: View {
+    @EnvironmentObject private var settings: AppSettings
     let eyebrow: String
     let title: String
     var subtitle: String? = nil
@@ -44,14 +45,14 @@ struct StepHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(eyebrow.uppercased())
-                .font(.caption.weight(.semibold))
+                .font(.system(size: settings.scaled(10), weight: .semibold))
                 .foregroundStyle(.tint)
                 .tracking(1.2)
             Text(title)
-                .font(.system(size: 30, weight: .bold, design: .rounded))
+                .font(.system(size: settings.scaled(30), weight: .bold, design: .rounded))
             if let subtitle {
                 Text(subtitle)
-                    .font(.title3)
+                    .font(.system(size: settings.scaled(15)))
                     .foregroundStyle(.secondary)
             }
         }
@@ -62,6 +63,7 @@ struct StepHeader: View {
 // MARK: - Step Indicator
 
 struct StepIndicator: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
 
     var body: some View {
@@ -80,17 +82,17 @@ struct StepIndicator: View {
                                     .frame(width: 18, height: 18)
                                 if isDone {
                                     Image(systemName: "checkmark")
-                                        .font(.system(size: 8, weight: .bold))
+                                        .font(.system(size: settings.scaled(8), weight: .bold))
                                         .foregroundStyle(.white)
                                 } else {
                                     Text("\(item.rawValue + 1)")
-                                        .font(.system(size: 8, weight: .bold))
+                                        .font(.system(size: settings.scaled(8), weight: .bold))
                                         .foregroundStyle(isActive ? .white : .secondary)
                                 }
                             }
 
                             Text(item.title)
-                                .font(.system(size: 9, weight: isActive ? .semibold : .regular))
+                                .font(.system(size: settings.scaled(9), weight: isActive ? .semibold : .regular))
                                 .foregroundStyle(isActive ? .primary : .secondary)
                                 .multilineTextAlignment(.center)
                                 .lineLimit(1)
@@ -138,6 +140,7 @@ struct CardGrid<Data: RandomAccessCollection, Content: View>: View where Data.El
 
 /// A reusable view showing scene details in card format with act, beat, scene number, and text preview.
 struct SceneCardView: View {
+    @EnvironmentObject private var settings: AppSettings
     let scene: SceneOutlineScene
     let beat: BeatTemplate?
     let isSelected: Bool
@@ -159,29 +162,29 @@ struct SceneCardView: View {
                     // Header: Act X - Beat Name - Scene Y
                     HStack(spacing: 6) {
                         Text("ACT \(scene.act)")
-                            .font(.caption.weight(.semibold))
+                            .font(.system(size: settings.scaled(10), weight: .semibold))
                             .foregroundStyle(.secondary)
                         if let beatTitle = beat?.title {
                             Text("• \(beatTitle)")
-                                .font(.caption.weight(.regular))
+                                .font(.system(size: settings.scaled(10), weight: .regular))
                                 .foregroundStyle(.primary)
                         }
                         Text("• Scene \(scene.beatSceneNumber)")
-                            .font(.caption.weight(.semibold))
+                            .font(.system(size: settings.scaled(10), weight: .semibold))
                             .foregroundStyle(.secondary)
                     }
 
                     // Title
                     if !scene.title.isEmpty {
                         Text(scene.title)
-                            .font(.headline.weight(.semibold))
+                            .font(.system(size: settings.scaled(13), weight: .semibold))
                             .foregroundStyle(isSelected ? Color.accentColor : .primary)
                     }
 
                     // Summary preview
                     if !scene.summary.isEmpty {
                         Text(scene.summary)
-                            .font(.callout)
+                            .font(.system(size: settings.scaled(12)))
                             .foregroundStyle(.secondary)
                             .lineLimit(3)
                             .multilineTextAlignment(.leading)

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct EditSceneView: View {
+    @EnvironmentObject private var settings: AppSettings
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var ai: AIAssistant
     @EnvironmentObject private var wizard: WizardState
@@ -30,22 +31,22 @@ struct EditSceneView: View {
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Scene \(scene.beatSceneNumber)")
-                        .font(.caption.weight(.semibold))
+                        .font(.system(size: settings.scaled(10), weight: .semibold))
                         .foregroundStyle(.secondary)
                     
                     if let beatKey = scene.beatKey {
                         HStack(spacing: 4) {
                             Text("Beat:")
-                                .font(.caption.weight(.medium))
+                                .font(.system(size: settings.scaled(10), weight: .medium))
                                 .foregroundStyle(.primary)
                             Text(beatKey)
-                                .font(.caption.weight(.regular))
+                                .font(.system(size: settings.scaled(10), weight: .regular))
                                 .foregroundStyle(.secondary)
                         }
                     }
                     
                     Text("Act \(scene.act)")
-                        .font(.caption.weight(.semibold))
+                        .font(.system(size: settings.scaled(10), weight: .semibold))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -55,7 +56,7 @@ struct EditSceneView: View {
             // Title field
             VStack(alignment: .leading, spacing: 6) {
                 Text("Title")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(size: settings.scaled(11), weight: .semibold))
                     .foregroundStyle(.primary)
                 
                 TextField("Scene title", text: $title)
@@ -66,7 +67,7 @@ struct EditSceneView: View {
             // Summary field
             VStack(alignment: .leading, spacing: 6) {
                 Text("Summary")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(size: settings.scaled(11), weight: .semibold))
                     .foregroundStyle(.primary)
                 
                 LeftAlignedTextEditor(text: $summary, minHeight: 120)
@@ -99,7 +100,7 @@ struct EditSceneView: View {
                     
                     if let draftStatus {
                         Text(draftStatus)
-                            .font(.caption)
+                            .font(.system(size: settings.scaled(10)))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -111,7 +112,7 @@ struct EditSceneView: View {
                         Image(systemName: "exclamationmark.triangle")
                             .foregroundStyle(.orange)
                         Text("Connect a local LLM in the AI menu to use AI assistance")
-                            .font(.caption)
+                            .font(.system(size: settings.scaled(10)))
                             .foregroundStyle(.secondary)
                     }
                 }

@@ -14,11 +14,14 @@ enum BrandPalette {
 }
 
 struct ContentView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var ai: AIAssistant
     @EnvironmentObject private var updates: GitHubUpdateService
     @EnvironmentObject private var templateLibrary: TemplateLibraryStore
+    @EnvironmentObject private var appSettings: AppSettings
     @State private var showAISettings = false
+    @State private var showAppSettings = false
     @State private var showUpdates = false
     @State private var showBackupRestore = false
     @State private var didBootstrapUpdates = false
@@ -58,6 +61,10 @@ struct ContentView: View {
             AISettingsView()
                 .frame(minWidth: 500, minHeight: 400)
         }
+        .sheet(isPresented: $showAppSettings) {
+            AppSettingsView()
+                .environmentObject(appSettings)
+        }
         .sheet(isPresented: $showUpdates) {
             UpdateCenterView()
         }
@@ -68,7 +75,7 @@ struct ContentView: View {
         .overlay(alignment: .bottom) {
             if showProjectLoadedToast {
                 Text("Loaded \(loadedProjectTitle)")
-                    .font(.callout.weight(.medium))
+                    .font(.system(size: settings.scaled(12), weight: .medium))
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(Capsule().fill(.black.opacity(0.84)))
@@ -111,9 +118,9 @@ struct ContentView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("CreateIT")
-                        .font(.system(size: 24, weight: .heavy, design: .rounded))
+                        .font(.system(size: settings.scaled(24), weight: .heavy, design: .rounded))
                     Text("Story workspace")
-                        .font(.caption.weight(.medium))
+                        .font(.system(size: settings.scaled(10), weight: .medium))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -133,6 +140,13 @@ struct ContentView: View {
                 }
                 .help(aiHelp)
                 .tint(aiConnected ? .green : nil)
+
+                Button {
+                    showAppSettings = true
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+                .help("Settings — text size and more")
             }
             .padding(.horizontal, 6)
             .buttonStyle(.bordered)
@@ -264,7 +278,7 @@ struct ContentView: View {
                 .buttonStyle(.plain)
 
                 Text("Version \(AppInfo.displayVersion)")
-                    .font(.caption2.weight(.regular))
+                    .font(.system(size: settings.scaled(10), weight: .regular))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
@@ -297,11 +311,11 @@ struct ContentView: View {
             HStack {
                 if expanded {
                     Text("Projects")
-                        .font(.headline.weight(.semibold))
+                        .font(.system(size: settings.scaled(13), weight: .semibold))
                         .lineLimit(1)
                 } else {
                     Image(systemName: "sidebar.left")
-                        .font(.caption.weight(.semibold))
+                        .font(.system(size: settings.scaled(10), weight: .semibold))
                         .foregroundStyle(.secondary)
                         .frame(width: 18)
                 }
@@ -312,14 +326,14 @@ struct ContentView: View {
                     }
                 } label: {
                     Image(systemName: expanded ? "chevron.left" : "chevron.right")
-                        .font(.caption.weight(.bold))
+                        .font(.system(size: settings.scaled(10), weight: .bold))
                 }
                 .buttonStyle(.borderless)
             }
 
             if expanded {
                 Text("Keep saved outlines handy without giving up space.")
-                    .font(.caption)
+                    .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
             }
         }
@@ -392,20 +406,20 @@ struct ContentView: View {
 
             if compact {
                 Text(title)
-                    .font(.caption2.weight(.bold))
+                    .font(.system(size: settings.scaled(10), weight: .bold))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity)
             } else {
                 Text(title)
-                    .font(.caption2.weight(.bold))
+                    .font(.system(size: settings.scaled(10), weight: .bold))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity)
 
                 Text(subtitle)
-                    .font(.caption2)
+                    .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity)
@@ -435,7 +449,7 @@ struct ContentView: View {
                             )
 
                         Image(systemName: "clock.arrow.circlepath")
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.system(size: settings.scaled(16), weight: .semibold))
                             .foregroundStyle(updates.isUpdateAvailable ? Color.accentColor : Color.secondary)
                     }
                     .frame(width: 34, height: 34)
@@ -443,11 +457,11 @@ struct ContentView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
                             Text("Updates")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.system(size: settings.scaled(11), weight: .semibold))
                                 .foregroundStyle(.primary)
                             if updates.isUpdateAvailable {
                                 Text("NEW")
-                                    .font(.caption2.weight(.bold))
+                                    .font(.system(size: settings.scaled(10), weight: .bold))
                                     .padding(.horizontal, 6)
                                     .padding(.vertical, 2)
                                     .background(Capsule().fill(Color.orange.opacity(0.18)))
@@ -456,7 +470,7 @@ struct ContentView: View {
                         }
 
                         Text("See recent changes and release notes")
-                            .font(.caption2)
+                            .font(.system(size: settings.scaled(10)))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -464,12 +478,12 @@ struct ContentView: View {
                     Spacer(minLength: 0)
 
                     Image(systemName: "chevron.right")
-                        .font(.caption.weight(.bold))
+                        .font(.system(size: settings.scaled(10), weight: .bold))
                         .foregroundStyle(.secondary)
                 }
 
                 Text("Version \(AppInfo.displayVersion)")
-                    .font(.caption2.weight(.regular))
+                    .font(.system(size: settings.scaled(10), weight: .regular))
                     .foregroundStyle(.secondary)
             }
             .padding(.horizontal, expanded ? 14 : 10)
@@ -570,17 +584,17 @@ struct ContentView: View {
     private var footerHint: some View {
         switch wizard.step {
         case .structure where wizard.structure == nil:
-            Text("Pick a structure to begin").foregroundStyle(.secondary).font(.callout)
+            Text("Pick a structure to begin").foregroundStyle(.secondary).font(.system(size: settings.scaled(12)))
         case .format where !wizard.canAdvance:
-            Text("Choose a medium and a runtime").foregroundStyle(.secondary).font(.callout)
+            Text("Choose a medium and a runtime").foregroundStyle(.secondary).font(.system(size: settings.scaled(12)))
         case .template where wizard.beats.isEmpty:
-            Text("Create beats before moving on").foregroundStyle(.secondary).font(.callout)
+            Text("Create beats before moving on").foregroundStyle(.secondary).font(.system(size: settings.scaled(12)))
         case .template:
-            Text("Move into Scenes once the beats feel right").foregroundStyle(.secondary).font(.callout)
+            Text("Move into Scenes once the beats feel right").foregroundStyle(.secondary).font(.system(size: settings.scaled(12)))
         case .outline:
-            Text("Edit scenes, add new ones, then open Final Draft when you're ready").foregroundStyle(.secondary).font(.callout)
+            Text("Edit scenes, add new ones, then open Final Draft when you're ready").foregroundStyle(.secondary).font(.system(size: settings.scaled(12)))
         case .finalDraft:
-            Text("Export or open your Final Draft file from here").foregroundStyle(.secondary).font(.callout)
+            Text("Export or open your Final Draft file from here").foregroundStyle(.secondary).font(.system(size: settings.scaled(12)))
         default:
             EmptyView()
         }

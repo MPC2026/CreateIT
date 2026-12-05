@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct FormatStepView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
 
     var body: some View {
@@ -12,7 +13,7 @@ struct FormatStepView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 Text("Medium")
-                    .font(.headline)
+                    .font(.system(size: settings.scaled(13)))
                 CardGrid(data: Medium.allCases, columns: 2) { medium in
                     SelectionCard(
                         isSelected: wizard.medium == medium,
@@ -25,14 +26,14 @@ struct FormatStepView: View {
                     ) {
                         HStack(spacing: 14) {
                             Image(systemName: medium.symbol)
-                                .font(.system(size: 24))
+                                .font(.system(size: settings.scaled(24)))
                                 .foregroundStyle(.tint)
                                 .frame(width: 34)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(medium.rawValue)
-                                    .font(.title3.weight(.bold))
+                                    .font(.system(size: settings.scaled(15), weight: .bold))
                                 Text(medium.blurb)
-                                    .font(.callout)
+                                    .font(.system(size: settings.scaled(12)))
                                     .foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -49,10 +50,10 @@ struct FormatStepView: View {
                 let options = Runtime.options(for: medium)
                 VStack(alignment: .leading, spacing: 12) {
                     Text(medium == .movie ? "Length" : "Runtime")
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                     if medium == .movie {
                         Text("Feature films use a standard ~120-page script.")
-                            .font(.caption)
+                            .font(.system(size: settings.scaled(10)))
                             .foregroundStyle(.secondary)
                     }
                     CardGrid(data: options, columns: 2) { runtime in
@@ -67,14 +68,14 @@ struct FormatStepView: View {
                         ) {
                             HStack(spacing: 14) {
                                 Image(systemName: runtime.symbol)
-                                    .font(.system(size: 24))
+                                    .font(.system(size: settings.scaled(24)))
                                     .foregroundStyle(.tint)
                                     .frame(width: 34)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(runtime.label)
-                                        .font(.title3.weight(.bold))
+                                        .font(.system(size: settings.scaled(15), weight: .bold))
                                     Text(runtime.subtitle)
-                                        .font(.callout)
+                                        .font(.system(size: settings.scaled(12)))
                                         .foregroundStyle(.secondary)
                                 }
                                 Spacer()

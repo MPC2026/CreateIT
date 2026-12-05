@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct StructureStepView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
 
     var body: some View {
@@ -21,7 +22,7 @@ struct StructureStepView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
                             Image(systemName: structure.symbol)
-                                .font(.system(size: 26))
+                                .font(.system(size: settings.scaled(26)))
                                 .foregroundStyle(.tint)
                             Spacer()
                             if wizard.structure == structure {
@@ -30,12 +31,12 @@ struct StructureStepView: View {
                             }
                         }
                         Text(structure.title)
-                            .font(.title2.weight(.bold))
+                            .font(.system(size: settings.scaled(17), weight: .bold))
                         Text(structure.subtitle)
-                            .font(.subheadline.weight(.medium))
+                            .font(.system(size: settings.scaled(11), weight: .medium))
                             .foregroundStyle(.tint)
                         Text(structure.blurb)
-                            .font(.callout)
+                            .font(.system(size: settings.scaled(12)))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }

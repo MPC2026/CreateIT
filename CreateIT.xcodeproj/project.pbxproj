@@ -11,6 +11,7 @@
 		05E7C407821E1396279A5720 /* TemplateStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CB8A652AE2E04473D7F6AFF /* TemplateStepView.swift */; };
 		07B74D6874648FC05CA958D0 /* EditSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E220F06764E68E66B48CF10F /* EditSceneView.swift */; };
 		0A854FEB3175A9984CBFF92A /* GitHubUpdateService.swift.bak2 in Resources */ = {isa = PBXBuildFile; fileRef = 78D154A183D0D1C96A991DD8 /* GitHubUpdateService.swift.bak2 */; };
+		0DE76C09D3B0CB18E7AEB0D5 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C13878F35B232177F742DC1 /* AppSettings.swift */; };
 		102DC075DD7D19FDCD60950D /* BeatDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C7535FD11B0991BE68C99BF /* BeatDetailView.swift */; };
 		16F41834BB23FB6EB6BFBBD2 /* UpdateCenterView.swift.bak4 in Resources */ = {isa = PBXBuildFile; fileRef = 74F250393D31E48F800B57B8 /* UpdateCenterView.swift.bak4 */; };
 		1A13A2E5BED6FFBCC055B912 /* SceneOutline.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA535918C75941BECCA1E337 /* SceneOutline.swift */; };
@@ -87,6 +88,7 @@
 		8F895E6B7E44A18CD2DDF28B /* OutlineStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlineStepView.swift; sourceTree = "<group>"; };
 		95D49AD4470402A3B62488DA /* UpdateCenterView.swift.bak5 */ = {isa = PBXFileReference; path = UpdateCenterView.swift.bak5; sourceTree = "<group>"; };
 		9BF1A5F5E946DA6483686113 /* sample_List.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = sample_List.json; sourceTree = "<group>"; };
+		9C13878F35B232177F742DC1 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		A07E694AF87CEC835C6FDC62 /* ScriptModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptModels.swift; sourceTree = "<group>"; };
 		A12EB497D813B9AF54052573 /* CreateIT.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CreateIT.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AE15A836F41A96713260A342 /* FDXExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FDXExporter.swift; sourceTree = "<group>"; };
@@ -188,6 +190,7 @@
 			isa = PBXGroup;
 			children = (
 				CC164401EB304C3DC069F8C5 /* AppInfo.swift */,
+				9C13878F35B232177F742DC1 /* AppSettings.swift */,
 				592C4C13879AEC2ECCF689FB /* BackupManager.swift */,
 				DE95C45E901ADD64A7C197CA /* GitHubUpdateService.swift */,
 				B267B4607BC379F684C2A507 /* GitHubUpdateService.swift.backup2 */,
@@ -337,6 +340,7 @@
 				442137E81A4544C579D32AED /* AIAssistant.swift in Sources */,
 				9291D4A9048FBF47D4F2F697 /* AISettingsView.swift in Sources */,
 				A96E2E760370C5D31559A47C /* AppInfo.swift in Sources */,
+				0DE76C09D3B0CB18E7AEB0D5 /* AppSettings.swift in Sources */,
 				C62F9FB0F8CFA405051C028E /* BackupManager.swift in Sources */,
 				4A5A97914C8E76387661FA4C /* BackupRestoreView.swift in Sources */,
 				81DF55C65EE613E5047CE6F0 /* Beat.swift in Sources */,
@@ -408,7 +412,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -422,7 +426,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 3.2;
+				MARKETING_VERSION = 3.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = CreateIT;
@@ -467,7 +471,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -487,7 +491,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 3.2;
+				MARKETING_VERSION = 3.3;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

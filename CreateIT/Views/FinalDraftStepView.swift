@@ -3,6 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct FinalDraftStepView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     @State private var beatElement: BeatElement = .card
     @State private var includeGuidance = true
@@ -60,13 +61,13 @@ struct FinalDraftStepView: View {
             }
 
             Text("This exports beats to the beat board and scenes to the script pages, then opens the `.fdx` in the app associated with `.fdx` files.")
-                .font(.callout)
+                .font(.system(size: settings.scaled(12)))
                 .foregroundStyle(.secondary)
 
             if !wizard.scenes.isEmpty {
                 boardSummary
                 Text("Scenes stay editable in the Scenes step, so Final Draft only shows the export summary here.")
-                    .font(.callout)
+                    .font(.system(size: settings.scaled(12)))
                     .foregroundStyle(.secondary)
             } else {
                 emptyState
@@ -74,7 +75,7 @@ struct FinalDraftStepView: View {
 
             if let statusMessage {
                 Text(statusMessage)
-                    .font(.callout.weight(.medium))
+                    .font(.system(size: settings.scaled(12), weight: .medium))
                     .foregroundStyle(statusIsError ? .red : .secondary)
             }
 
@@ -104,14 +105,14 @@ struct FinalDraftStepView: View {
     private func summaryTile(title: String, subtitle: String, systemImage: String) -> some View {
         HStack(spacing: 10) {
             Image(systemName: systemImage)
-                .font(.caption.weight(.semibold))
+                .font(.system(size: settings.scaled(10), weight: .semibold))
                 .foregroundStyle(.tint)
                 .frame(width: 18)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.headline.weight(.bold))
+                    .font(.system(size: settings.scaled(13), weight: .bold))
                 Text(subtitle)
-                    .font(.caption2)
+                    .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
@@ -130,9 +131,9 @@ struct FinalDraftStepView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("No scene outline yet.")
-                .font(.headline)
+                .font(.system(size: settings.scaled(13)))
             Text("Go back to the outline step to seed scenes, then return here to preview and export the exact same editable layout.")
-                .font(.callout)
+                .font(.system(size: settings.scaled(12)))
                 .foregroundStyle(.secondary)
         }
         .padding(18)
@@ -185,7 +186,7 @@ struct FinalDraftStepView: View {
             Text("Description")
             Spacer(minLength: 0)
         }
-        .font(.caption.weight(.semibold))
+        .font(.system(size: settings.scaled(10), weight: .semibold))
         .foregroundStyle(.secondary)
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -206,16 +207,16 @@ struct FinalDraftStepView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(section.label)
-                    .font(.title3.weight(.bold))
+                    .font(.system(size: settings.scaled(15), weight: .bold))
                 Text("\(section.beats.count) beats")
-                    .font(.caption)
+                    .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
             }
 
             Spacer()
 
             Text(section.mediumLabel)
-                .font(.caption.weight(.semibold))
+                .font(.system(size: settings.scaled(10), weight: .semibold))
                 .foregroundStyle(.secondary)
         }
     }
@@ -231,11 +232,11 @@ struct FinalDraftStepView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
                         Text(beat.title)
-                            .font(.headline.weight(.bold))
+                            .font(.system(size: settings.scaled(13), weight: .bold))
                         tinyPill(beat.actLabel, tint: laneColor)
                     }
                     Text(beat.purpose)
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }
@@ -244,10 +245,10 @@ struct FinalDraftStepView: View {
 
                 VStack(alignment: .trailing, spacing: 4) {
                     Text("\(current) / \(planned)")
-                        .font(.caption.weight(.bold))
+                        .font(.system(size: settings.scaled(10), weight: .bold))
                         .foregroundStyle(laneColor)
                     Text(beat.timing(for: wizard.runtime ?? .feature))
-                        .font(.caption2)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                 }
 
@@ -287,7 +288,7 @@ struct FinalDraftStepView: View {
     private func emptyBeatPlaceholder(for beat: BeatTemplate, tint: Color) -> some View {
         HStack(spacing: 10) {
             Text("No scenes yet for this beat.")
-                .font(.caption)
+                .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
             Spacer()
             Button {
@@ -319,14 +320,14 @@ struct FinalDraftStepView: View {
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(wizard.sceneDisplayHeading(for: sceneID))
-                            .font(.headline.weight(.bold))
+                            .font(.system(size: settings.scaled(13), weight: .bold))
                             .foregroundStyle(.primary)
                             .lineLimit(1)
 
                         FinalDraftSceneTitleTextField(text: sceneTitleBinding(for: sceneID)) {
                             selectScene(scene.id)
                         }
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                         .padding(.vertical, 1)
                         .background(
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -338,7 +339,7 @@ struct FinalDraftStepView: View {
                     .frame(width: 280, alignment: .leading)
 
                     TextEditor(text: sceneSummaryBinding(for: sceneID))
-                        .font(.callout)
+                        .font(.system(size: settings.scaled(12)))
                         .frame(minHeight: 74)
                         .padding(8)
                         .background(
@@ -575,7 +576,7 @@ struct FinalDraftStepView: View {
 
     private func tinyPill(_ text: String, tint: Color) -> some View {
         Text(text)
-            .font(.caption2.weight(.bold))
+            .font(.system(size: settings.scaled(10), weight: .bold))
             .foregroundStyle(tint)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
@@ -837,6 +838,7 @@ private final class FinalDraftSceneTitleField: NSTextField {
 }
 
 private struct DraftConflictReviewView: View {
+    @EnvironmentObject private var settings: AppSettings
     let conflict: FinalDraftStepView.DraftConflict
     let onDecision: (FinalDraftStepView.ConflictResolution) -> Void
 
@@ -844,14 +846,14 @@ private struct DraftConflictReviewView: View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Same file name already exists")
-                    .font(.title2.weight(.bold))
+                    .font(.system(size: settings.scaled(17), weight: .bold))
                 Text(conflict.url.lastPathComponent)
-                    .font(.callout.weight(.medium))
+                    .font(.system(size: settings.scaled(12), weight: .medium))
                     .foregroundStyle(.secondary)
             }
 
             Text("Compare the existing Final Draft file with the new export below. Choose whether to open the current file or replace it with the newer CreateIT version.")
-                .font(.callout)
+                .font(.system(size: settings.scaled(12)))
                 .foregroundStyle(.secondary)
 
             HStack(alignment: .top, spacing: 14) {
@@ -899,9 +901,9 @@ private struct DraftConflictReviewView: View {
     private func infoCard(title: String, subtitle: String, icon: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(title, systemImage: icon)
-                .font(.headline)
+                .font(.system(size: settings.scaled(13)))
             Text(subtitle)
-                .font(.caption)
+                .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

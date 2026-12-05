@@ -3,6 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct OutlineStepView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var ai: AIAssistant
     @Binding private var scrollTargetBeatKey: String?
@@ -78,11 +79,11 @@ struct OutlineStepView: View {
 
             if let sceneDraftError {
                 Text(sceneDraftError)
-                    .font(.caption)
+                    .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.orange)
             } else if let sceneDraftStatus {
                 Text(sceneDraftStatus)
-                    .font(.caption)
+                    .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
             }
 
@@ -108,7 +109,7 @@ struct OutlineStepView: View {
         .overlay(alignment: .bottom) {
             if showCopiedToast {
                 Text("Outline copied to clipboard")
-                    .font(.callout.weight(.medium))
+                    .font(.system(size: settings.scaled(12), weight: .medium))
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(Capsule().fill(.black.opacity(0.8)))
@@ -138,7 +139,7 @@ struct OutlineStepView: View {
 
     private func chip(_ text: String, _ symbol: String) -> some View {
         Label(text, systemImage: symbol)
-            .font(.caption.weight(.medium))
+            .font(.system(size: settings.scaled(10), weight: .medium))
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .background(Capsule().fill(Color.accentColor.opacity(0.12)))
@@ -188,7 +189,7 @@ struct OutlineStepView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("\(scenesWithContentCount) of \(wizard.scenes.count) scenes drafted")
-                    .font(.caption.weight(.medium))
+                    .font(.system(size: settings.scaled(10), weight: .medium))
                     .foregroundStyle(.secondary)
                 Spacer()
             }
@@ -229,14 +230,14 @@ struct OutlineStepView: View {
     private func summaryTile(title: String, subtitle: String, systemImage: String) -> some View {
         HStack(spacing: 10) {
             Image(systemName: systemImage)
-                .font(.caption.weight(.semibold))
+                .font(.system(size: settings.scaled(10), weight: .semibold))
                 .foregroundStyle(.tint)
                 .frame(width: 18)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.headline.weight(.bold))
+                    .font(.system(size: settings.scaled(13), weight: .bold))
                 Text(subtitle)
-                    .font(.caption2)
+                    .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
@@ -255,9 +256,9 @@ struct OutlineStepView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("No scenes yet.")
-                .font(.headline)
+                .font(.system(size: settings.scaled(13)))
             Text("Use the beats to seed the scenes, then edit each scene line directly in the table or ask AI to draft them for you.")
-                .font(.callout)
+                .font(.system(size: settings.scaled(12)))
                 .foregroundStyle(.secondary)
             HStack(spacing: 10) {
                 Button("Sync from Beats") {
@@ -310,7 +311,7 @@ struct OutlineStepView: View {
             Text("Description")
             Spacer(minLength: 0)
         }
-        .font(.caption.weight(.semibold))
+        .font(.system(size: settings.scaled(10), weight: .semibold))
         .foregroundStyle(.secondary)
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -331,16 +332,16 @@ struct OutlineStepView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(section.label)
-                    .font(.title3.weight(.bold))
+                    .font(.system(size: settings.scaled(15), weight: .bold))
                 Text("\(section.beats.count) beats")
-                    .font(.caption)
+                    .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
             }
 
             Spacer()
 
             Text(section.mediumLabel)
-                .font(.caption.weight(.semibold))
+                .font(.system(size: settings.scaled(10), weight: .semibold))
                 .foregroundStyle(.secondary)
         }
     }
@@ -356,11 +357,11 @@ struct OutlineStepView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
                         Text(beat.title)
-                            .font(.headline.weight(.bold))
+                            .font(.system(size: settings.scaled(13), weight: .bold))
                         tinyPill(beat.actLabel, tint: laneColor)
                     }
                     Text(beat.purpose)
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }
@@ -369,10 +370,10 @@ struct OutlineStepView: View {
 
                 VStack(alignment: .trailing, spacing: 4) {
                     Text("\(current) / \(planned)")
-                        .font(.caption.weight(.bold))
+                        .font(.system(size: settings.scaled(10), weight: .bold))
                         .foregroundStyle(laneColor)
                     Text(beat.timing(for: wizard.runtime ?? .feature))
-                        .font(.caption2)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                 }
 
@@ -412,7 +413,7 @@ struct OutlineStepView: View {
     private func emptyBeatPlaceholder(for beat: BeatTemplate, tint: Color) -> some View {
         HStack(spacing: 10) {
             Text("No scenes yet for this beat.")
-                .font(.caption)
+                .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
             Spacer()
             Button {
@@ -444,13 +445,13 @@ struct OutlineStepView: View {
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(wizard.sceneNumberLabel(for: sceneID))
-                            .font(.headline.weight(.bold))
+                            .font(.system(size: settings.scaled(13), weight: .bold))
                             .foregroundStyle(.primary)
                             .lineLimit(1)
 
                         HStack(spacing: 8) {
                             Image(systemName: "line.3.horizontal")
-                                .font(.caption.weight(.bold))
+                                .font(.system(size: settings.scaled(10), weight: .bold))
                                 .foregroundStyle(laneColor)
                                 .onDrag {
                                     draggedSceneID = scene.id
@@ -458,7 +459,7 @@ struct OutlineStepView: View {
                                 }
 
                             Text("Drag to reorder within this beat")
-                                .font(.caption2)
+                                .font(.system(size: settings.scaled(10)))
                                 .foregroundStyle(.secondary)
 
                             Spacer(minLength: 0)
@@ -499,7 +500,7 @@ struct OutlineStepView: View {
 
                             if !ai.isConfigured {
                                 Text("Connect a local LLM in the AI menu")
-                                    .font(.caption)
+                                    .font(.system(size: settings.scaled(10)))
                                     .foregroundStyle(.secondary)
                             }
 
@@ -617,9 +618,9 @@ struct OutlineStepView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 8) {
                             Text(group.beat.title)
-                                .font(.title3.weight(.bold))
+                                .font(.system(size: settings.scaled(15), weight: .bold))
                             Text("\(group.sceneIDs.count) scenes")
-                                .font(.caption2.weight(.bold))
+                                .font(.system(size: settings.scaled(10), weight: .bold))
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
                                 .background(Capsule().fill(Color.accentColor.opacity(0.16)))
@@ -628,14 +629,14 @@ struct OutlineStepView: View {
                         HStack(spacing: 8) {
                             Text("Planned \(plannedSceneCount(for: group.beat))")
                         }
-                        .font(.caption.weight(.medium))
+                        .font(.system(size: settings.scaled(10), weight: .medium))
                         .foregroundStyle(.secondary)
 
                         beatProgress(current: current, planned: planned, tint: laneColor)
                     }
                     Spacer()
                     Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
-                        .font(.caption.weight(.bold))
+                        .font(.system(size: settings.scaled(10), weight: .bold))
                         .foregroundStyle(.secondary)
                 }
                 .contentShape(Rectangle())
@@ -645,7 +646,7 @@ struct OutlineStepView: View {
             if !isCollapsed {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(group.beat.purpose)
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
 
                     ForEach(group.sceneIDs, id: \.self) { sceneID in
@@ -664,11 +665,11 @@ struct OutlineStepView: View {
             } else {
                 HStack(spacing: 8) {
                     Text("Scenes hidden")
-                        .font(.caption2.weight(.medium))
+                        .font(.system(size: settings.scaled(10), weight: .medium))
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 0)
                     Text("\(current) / \(planned)")
-                        .font(.caption2.weight(.bold))
+                        .font(.system(size: settings.scaled(10), weight: .bold))
                         .foregroundStyle(laneColor)
                     GeometryReader { geo in
                         Capsule()
@@ -758,14 +759,14 @@ struct OutlineStepView: View {
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text(wizard.sceneNumberLabel(for: sceneID))
-                            .font(.headline.weight(.bold))
+                            .font(.system(size: settings.scaled(13), weight: .bold))
                             .foregroundStyle(.primary)
                             .lineLimit(1)
 
                         SceneTitleTextField(text: sceneTitleBinding(for: sceneID)) {
                             selectScene(scene.id)
                         }
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                         .frame(minHeight: 22)
                         .padding(.vertical, 2)
                         .background(
@@ -777,7 +778,7 @@ struct OutlineStepView: View {
 
                         HStack(spacing: 8) {
                             Image(systemName: "line.3.horizontal")
-                                .font(.caption.weight(.bold))
+                                .font(.system(size: settings.scaled(10), weight: .bold))
                                 .foregroundStyle(laneColor)
                                 .onDrag {
                                     draggedSceneID = scene.id
@@ -785,7 +786,7 @@ struct OutlineStepView: View {
                                 }
 
                             Text("Drag to reorder within this beat")
-                                .font(.caption2)
+                                .font(.system(size: settings.scaled(10)))
                                 .foregroundStyle(.secondary)
 
                             Spacer()
@@ -850,7 +851,7 @@ struct OutlineStepView: View {
                     Spacer()
 
                     Text(sceneActLabel(for: scene))
-                        .font(.caption2.weight(.bold))
+                        .font(.system(size: settings.scaled(10), weight: .bold))
                         .foregroundStyle(laneColor)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
@@ -1197,7 +1198,7 @@ struct OutlineStepView: View {
 
     private func tinyPill(_ text: String, tint: Color) -> some View {
         Text(text)
-            .font(.caption2.weight(.bold))
+            .font(.system(size: settings.scaled(10), weight: .bold))
             .foregroundStyle(tint)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
@@ -1207,7 +1208,7 @@ struct OutlineStepView: View {
     private func beatProgress(current: Int, planned: Int, tint: Color) -> some View {
         HStack(spacing: 8) {
             Text("\(current)/\(planned)")
-                .font(.caption2.weight(.bold))
+                .font(.system(size: settings.scaled(10), weight: .bold))
                 .foregroundStyle(tint)
                 .frame(width: 38, alignment: .leading)
 

@@ -3,6 +3,7 @@ import SwiftUI
 /// View for configuring the AI server. Works with any local LLM server that
 /// speaks an OpenAI-compatible API (LM Studio, Ollama, llama.cpp, Jan, etc.).
 struct AISettingsView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var ai: AIAssistant
     @Environment(\.dismiss) private var dismiss
     
@@ -12,10 +13,10 @@ struct AISettingsView: View {
         VStack(alignment: .leading, spacing: 20) {
             HStack {
                 Image(systemName: "brain.head.profile")
-                    .font(.title2)
+                    .font(.system(size: settings.scaled(17)))
                     .foregroundStyle(.tint)
                 Text("Local AI Assistant")
-                    .font(.title2.weight(.bold))
+                    .font(.system(size: settings.scaled(17), weight: .bold))
                 Spacer()
                 
                 // Close button with model selection indicator
@@ -23,11 +24,11 @@ struct AISettingsView: View {
                     HStack(spacing: 6) {
                         if !ai.model.isEmpty && ai.connection == .connected(modelCount: 0) {
                             Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 14))
+                                .font(.system(size: settings.scaled(14)))
                                 .foregroundStyle(.green)
                         }
                         Text("Select Server & Model")
-                            .font(.callout.weight(.medium))
+                            .font(.system(size: settings.scaled(12), weight: .medium))
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
@@ -41,7 +42,7 @@ struct AISettingsView: View {
             }
             
             Text("Connect any local LLM server with an OpenAI-compatible API — LM Studio, Ollama, llama.cpp, Jan, and more.")
-                .font(.callout)
+                .font(.system(size: settings.scaled(12)))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             
@@ -49,7 +50,7 @@ struct AISettingsView: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text("Server URL")
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                     Spacer()
                     Button("Auto") { ai.baseURL = AIAssistant.defaultBaseURL }
                         .buttonStyle(.bordered)
@@ -58,7 +59,7 @@ struct AISettingsView: View {
                     .textFieldStyle(.roundedBorder)
                     .font(.system(.body, design: .monospaced))
                 Text("Default: \(AIAssistant.defaultBaseURL) (LM Studio). For Ollama use http://127.0.0.1:11434.")
-                    .font(.caption)
+                    .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
             }
             
@@ -79,7 +80,7 @@ struct AISettingsView: View {
             // Model selection
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("Model").font(.headline)
+                    Text("Model").font(.system(size: settings.scaled(13)))
                     Spacer()
                     Button {
                         Task { await ai.testConnection() }
@@ -103,10 +104,10 @@ struct AISettingsView: View {
             // Temperature control
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("Temperature").font(.headline)
+                    Text("Temperature").font(.system(size: settings.scaled(13)))
                     Spacer()
                     Text(String(format: "%.2f", ai.temperature))
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                 }
                 
@@ -148,11 +149,11 @@ struct AISettingsView: View {
                 Image(systemName: "exclamationmark.triangle")
                     .foregroundStyle(.orange)
                 Text(emptyModelsMessage)
-                    .font(.callout.weight(.medium))
+                    .font(.system(size: settings.scaled(12), weight: .medium))
             }
             
             Text(setupInstructions)
-                .font(.caption)
+                .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
         }
         .padding(12)
@@ -181,12 +182,13 @@ struct AISettingsView: View {
 
 /// Simple view containing a text field for editing the base URL.
 struct ServerConfigurationView: View {
+    @EnvironmentObject private var settings: AppSettings
     @Binding var baseURL: String
     
     var body: some View {
         VStack(alignment: .leading) {
             Text("Base URL")
-                .font(.headline)
+                .font(.system(size: settings.scaled(13)))
             TextField(
                 "e.g., http://localhost:1234",
                 text: $baseURL

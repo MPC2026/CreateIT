@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct BeatDetailView: View {
+    @EnvironmentObject private var settings: AppSettings
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var ai: AIAssistant
     @EnvironmentObject private var wizard: WizardState
@@ -28,16 +29,16 @@ struct BeatDetailView: View {
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(beat.title)
-                        .font(.title3.weight(.bold))
+                        .font(.system(size: settings.scaled(15), weight: .bold))
                     
                     if let runtime = wizard.runtime {
                         Text(beat.timing(for: runtime))
-                            .font(.caption.weight(.medium))
+                            .font(.system(size: settings.scaled(10), weight: .medium))
                             .foregroundStyle(.secondary)
                     }
                     
                     Text("Act \(beat.act)")
-                        .font(.caption.weight(.semibold))
+                        .font(.system(size: settings.scaled(10), weight: .semibold))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -47,7 +48,7 @@ struct BeatDetailView: View {
             // Beat text field
             VStack(alignment: .leading, spacing: 6) {
                 Text("Beat Content")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(size: settings.scaled(11), weight: .semibold))
                     .foregroundStyle(.primary)
                 
                 LeftAlignedTextEditor(text: $beatText, minHeight: 200)
@@ -63,7 +64,7 @@ struct BeatDetailView: View {
                         Image(systemName: "info.circle")
                             .foregroundStyle(.tint)
                         Text(beat.purpose)
-                            .font(.callout)
+                            .font(.system(size: settings.scaled(12)))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -96,7 +97,7 @@ struct BeatDetailView: View {
                     
                     if let draftStatus {
                         Text(draftStatus)
-                            .font(.caption)
+                            .font(.system(size: settings.scaled(10)))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -108,7 +109,7 @@ struct BeatDetailView: View {
                         Image(systemName: "exclamationmark.triangle")
                             .foregroundStyle(.orange)
                         Text("Connect a local LLM in the AI menu to use AI assistance")
-                            .font(.caption)
+                            .font(.system(size: settings.scaled(10)))
                             .foregroundStyle(.secondary)
                     }
                 }

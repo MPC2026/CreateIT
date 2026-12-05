@@ -3,6 +3,7 @@ import AppKit
 import UniformTypeIdentifiers
 
 struct TemplateStepView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var ai: AIAssistant
     @State private var assistantPrompt = ""
@@ -42,7 +43,7 @@ struct TemplateStepView: View {
             ForEach(actGroups, id: \.act) { group in
                 VStack(alignment: .leading, spacing: 14) {
                     Text(group.label)
-                        .font(.title3.weight(.bold))
+                        .font(.system(size: settings.scaled(15), weight: .bold))
                         .foregroundStyle(.tint)
                         .padding(.top, 4)
                     ForEach(group.beats) { beat in
@@ -60,7 +61,7 @@ struct TemplateStepView: View {
 
             if let exportStatusMessage {
                 Text(exportStatusMessage)
-                    .font(.callout.weight(.medium))
+                    .font(.system(size: settings.scaled(12), weight: .medium))
                     .foregroundStyle(exportStatusIsError ? .red : .secondary)
             }
         }
@@ -85,16 +86,16 @@ struct TemplateStepView: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("YOUR TEMPLATE")
-                    .font(.caption.weight(.semibold))
+                    .font(.system(size: settings.scaled(10), weight: .semibold))
                     .foregroundStyle(.tint)
                     .tracking(1.2)
                 Text(wizard.projectTitle.isEmpty ? "Untitled" : wizard.projectTitle)
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
+                    .font(.system(size: settings.scaled(30), weight: .bold, design: .rounded))
                 metaLine
             }
             if !wizard.logline.isEmpty {
                 Text(wizard.logline)
-                    .font(.title3)
+                    .font(.system(size: settings.scaled(15)))
                     .italic()
                     .foregroundStyle(.secondary)
             }
@@ -129,7 +130,7 @@ struct TemplateStepView: View {
             }
             if !wizard.selectedGenres.isEmpty { let genreList = wizard.selectedGenres.joined(separator: ", "); Text("·"); Text(genreList) }
         }
-        .font(.callout)
+        .font(.system(size: settings.scaled(12)))
         .foregroundStyle(.secondary)
     }
 
@@ -138,15 +139,15 @@ struct TemplateStepView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("AI Assistant")
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                     Text("Choose a beat, then ask for a draft, rewrite, or notes.")
-                        .font(.callout)
+                        .font(.system(size: settings.scaled(12)))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
                 if !ai.isConfigured {
                     Text("Connect a local LLM in the AI menu")
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -154,14 +155,14 @@ struct TemplateStepView: View {
             if let beat = selectedBeat {
                 HStack(spacing: 8) {
                     Image(systemName: "target")
-                        .font(.caption.weight(.semibold))
+                        .font(.system(size: settings.scaled(10), weight: .semibold))
                     Text("Targeting")
-                        .font(.caption.weight(.semibold))
+                        .font(.system(size: settings.scaled(10), weight: .semibold))
                     Text(beat.title)
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                     Spacer()
                     Text(beat.actLabel)
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 12)
@@ -180,7 +181,7 @@ struct TemplateStepView: View {
 
             ZStack(alignment: .topLeading) {
                 TextEditor(text: $assistantPrompt)
-                    .font(.body)
+                    .font(.system(size: settings.scaled(13)))
                     .frame(minHeight: 88)
                     .padding(8)
                     .background(
@@ -250,10 +251,10 @@ struct TemplateStepView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Text("AI suggestion")
-                            .font(.headline)
+                            .font(.system(size: settings.scaled(13)))
                         Spacer()
                         Text(suggestionBeat.title)
-                            .font(.caption)
+                            .font(.system(size: settings.scaled(10)))
                             .foregroundStyle(.secondary)
                         Button {
                             copyToClipboard(assistantSuggestion)
@@ -264,7 +265,7 @@ struct TemplateStepView: View {
                     }
 
                     Text(assistantSuggestion)
-                        .font(.callout)
+                        .font(.system(size: settings.scaled(12)))
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
 
@@ -308,15 +309,15 @@ struct TemplateStepView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Story Outline")
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                     Text("Generate a full outline, then insert individual beats or apply the whole pass.")
-                        .font(.callout)
+                        .font(.system(size: settings.scaled(12)))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
                 if !ai.isConfigured {
                     Text("Connect a local LLM in the AI menu")
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -368,7 +369,7 @@ struct TemplateStepView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("\(filledCount) of \(wizard.beats.count) beats written")
-                    .font(.caption.weight(.medium))
+                    .font(.system(size: settings.scaled(10), weight: .medium))
                     .foregroundStyle(.secondary)
                 Spacer()
             }
@@ -614,13 +615,13 @@ struct TemplateStepView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Outline Draft")
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                     Text("Insert each generated piece into the matching beat, or apply all at once.")
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                     if let outlineExpansionProgress {
                         Text(outlineExpansionProgress)
-                            .font(.caption.weight(.medium))
+                            .font(.system(size: settings.scaled(10), weight: .medium))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -638,13 +639,13 @@ struct TemplateStepView: View {
 
             if let storyOutlineError {
                 Text(storyOutlineError)
-                    .font(.caption)
+                    .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.orange)
             }
 
             if storyOutline.isEmpty {
                 Text("No outline yet. Create one above to see beat-by-beat inserts here.")
-                    .font(.callout)
+                    .font(.system(size: settings.scaled(12)))
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 4)
             } else {
@@ -670,9 +671,9 @@ struct TemplateStepView: View {
     private var continueToScenesPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Ready for scenes?")
-                .font(.headline)
+                .font(.system(size: settings.scaled(13)))
             Text("Move into Scenes when the beats are set to split each beat into editable scenes.")
-                .font(.caption)
+                .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
             Button {
                 wizard.next()
@@ -733,9 +734,9 @@ struct TemplateStepView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(beat.title)
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                     Text(beat.key)
-                        .font(.caption.monospaced())
+                        .font(.system(size: settings.scaled(10)).monospaced())
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -747,7 +748,7 @@ struct TemplateStepView: View {
                 .buttonStyle(.borderedProminent)
             }
             Text(text)
-                .font(.callout)
+                .font(.system(size: settings.scaled(12)))
                 .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
@@ -817,6 +818,7 @@ struct TemplateStepView: View {
 // MARK: - Beat Card
 
 struct BeatCardView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var ai: AIAssistant
     let beat: BeatTemplate
@@ -840,7 +842,7 @@ struct BeatCardView: View {
         VStack(alignment: .leading, spacing: 12) {
             header
             Text(beat.purpose)
-                .font(.callout)
+                .font(.system(size: settings.scaled(12)))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -890,7 +892,7 @@ struct BeatCardView: View {
 
                 if !ai.isConfigured {
                     Text("Connect a local LLM in the AI menu")
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -912,10 +914,10 @@ struct BeatCardView: View {
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(beat.title)
-                .font(.title3.weight(.bold))
+                .font(.system(size: settings.scaled(15), weight: .bold))
             if isTargeted {
                 Text("AI target")
-                    .font(.caption.weight(.semibold))
+                    .font(.system(size: settings.scaled(10), weight: .semibold))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
                     .background(Capsule().fill(Color.accentColor.opacity(0.14)))
@@ -924,7 +926,7 @@ struct BeatCardView: View {
             Spacer()
             if let runtime = wizard.runtime {
                 Text(beat.timing(for: runtime))
-                    .font(.caption.weight(.medium))
+                    .font(.system(size: settings.scaled(10), weight: .medium))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -937,22 +939,22 @@ struct BeatCardView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Image(systemName: "lightbulb")
-                    .font(.caption)
+                    .font(.system(size: settings.scaled(10)))
                 Text("Reference example for this beat")
-                    .font(.caption.weight(.semibold))
+                    .font(.system(size: settings.scaled(10), weight: .semibold))
                 Spacer()
                 Button(showSample ? "Hide" : "Show") {
                     withAnimation { showSample.toggle() }
                 }
                 .buttonStyle(.plain)
-                .font(.caption)
+                .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.tint)
             }
             .foregroundStyle(.tint)
 
             if showSample {
                 Text(text)
-                    .font(.callout)
+                    .font(.system(size: settings.scaled(12)))
                     .italic()
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(.primary.opacity(0.85))
@@ -1068,6 +1070,7 @@ private final class BeatEditorTextView: NSTextView {
 }
 
 private struct BeatAIDraftSheetView: View {
+    @EnvironmentObject private var settings: AppSettings
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var ai: AIAssistant
@@ -1088,12 +1091,12 @@ private struct BeatAIDraftSheetView: View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(label)
-                    .font(.title2.weight(.bold))
+                    .font(.system(size: settings.scaled(17), weight: .bold))
                 Text(beat.title)
-                    .font(.headline)
+                    .font(.system(size: settings.scaled(13)))
                     .foregroundStyle(.secondary)
                 Text(beat.purpose)
-                    .font(.callout)
+                    .font(.system(size: settings.scaled(12)))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1103,10 +1106,10 @@ private struct BeatAIDraftSheetView: View {
             if let existing = wizard.entries[beat.key], !existing.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Current draft")
-                        .font(.caption.weight(.semibold))
+                        .font(.system(size: settings.scaled(10), weight: .semibold))
                         .foregroundStyle(.secondary)
                     Text(existing)
-                        .font(.callout)
+                        .font(.system(size: settings.scaled(12)))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(12)
@@ -1118,7 +1121,7 @@ private struct BeatAIDraftSheetView: View {
 
             if let errorMessage {
                 Text(errorMessage)
-                    .font(.caption)
+                    .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.orange)
             }
 
@@ -1168,6 +1171,7 @@ private struct BeatAIDraftSheetView: View {
 // MARK: - BeatListView (List beat editing with popup)
 
 struct BeatListView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     let beat: BeatTemplate
     let text: String
@@ -1178,10 +1182,10 @@ struct BeatListView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(beat.title)
-                    .font(.headline.weight(.bold))
+                    .font(.system(size: settings.scaled(13), weight: .bold))
                 if isSelected {
                     Text("Editing")
-                        .font(.caption.weight(.semibold))
+                        .font(.system(size: settings.scaled(10), weight: .semibold))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
                         .background(Capsule().fill(Color.accentColor.opacity(0.14)))
@@ -1190,7 +1194,7 @@ struct BeatListView: View {
                 Spacer()
                 if let runtime = wizard.runtime {
                     Text(beat.timing(for: runtime))
-                        .font(.caption.weight(.medium))
+                        .font(.system(size: settings.scaled(10), weight: .medium))
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
@@ -1200,18 +1204,18 @@ struct BeatListView: View {
 
             if text.isEmpty {
                 Text("Click to edit...")
-                    .font(.callout)
+                    .font(.system(size: settings.scaled(12)))
                     .foregroundStyle(.secondary)
                     .italic()
             } else {
                 Text(text)
-                    .font(.callout)
+                    .font(.system(size: settings.scaled(12)))
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             Text(beat.purpose)
-                .font(.caption)
+                .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }

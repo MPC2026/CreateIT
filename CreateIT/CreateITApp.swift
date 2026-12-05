@@ -7,6 +7,7 @@ struct CreateITApp: App {
     @StateObject private var ai = AIAssistant()
     @StateObject private var updates = GitHubUpdateService()
     @StateObject private var templateLibrary = TemplateLibraryStore()
+    @StateObject private var appSettings = AppSettings()
 
     var body: some Scene {
         WindowGroup {
@@ -15,6 +16,7 @@ struct CreateITApp: App {
                 .environmentObject(ai)
                 .environmentObject(updates)
                 .environmentObject(templateLibrary)
+                .environmentObject(appSettings)
         }
         .defaultSize(width: 860, height: 620)
         .commands {

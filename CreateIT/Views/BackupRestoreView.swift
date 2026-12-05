@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct BackupRestoreView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     @Environment(\.dismiss) private var dismiss
     @State private var alertMessage = ""
@@ -12,16 +13,16 @@ struct BackupRestoreView: View {
         VStack(spacing: 24) {
             VStack(spacing: 8) {
                 Image(systemName: "archivebox.fill")
-                    .font(.system(size: 48, weight: .bold))
+                    .font(.system(size: settings.scaled(48), weight: .bold))
                     .foregroundStyle(Color.accentColor)
 
                 Text("Project Backup")
-                    .font(.title.weight(.heavy))
+                    .font(.system(size: settings.scaled(22), weight: .heavy))
 
                 Text(
                     "Save your current progress to a backup file or restore from a previously saved state."
                 )
-                .font(.subheadline)
+                .font(.system(size: settings.scaled(11)))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 300)
@@ -36,7 +37,7 @@ struct BackupRestoreView: View {
                 } label: {
                     VStack(spacing: 12) {
                         Image(systemName: "arrow.down.doc.fill")
-                            .font(.title2)
+                            .font(.system(size: settings.scaled(17)))
                         Text("Save Backup")
                             .fontWeight(.semibold)
                     }
@@ -57,7 +58,7 @@ struct BackupRestoreView: View {
                 } label: {
                     VStack(spacing: 12) {
                         Image(systemName: "arrow.up.doc.fill")
-                            .font(.title2)
+                            .font(.system(size: settings.scaled(17)))
                         Text("Restore Backup")
                             .fontWeight(.semibold)
                     }

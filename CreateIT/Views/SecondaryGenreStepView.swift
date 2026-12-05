@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SecondaryGenreStepView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     
     // Get secondary genres based on primary genre selection
@@ -68,7 +69,7 @@ struct SecondaryGenreStepView: View {
                             VStack(alignment: .leading, spacing: 10) {
                                 HStack {
                                     Image(systemName: genre.symbol)
-                                        .font(.system(size: 22))
+                                        .font(.system(size: settings.scaled(22)))
                                         .foregroundStyle(.tint)
                                     Spacer()
                                     if wizard.secondaryGenreTitle == genre.title {
@@ -76,9 +77,9 @@ struct SecondaryGenreStepView: View {
                                     }
                                 }
                                 Text(genre.title)
-                                    .font(.title3.weight(.bold))
+                                    .font(.system(size: settings.scaled(15), weight: .bold))
                                 Text(genre.blurb)
-                                    .font(.caption)
+                                    .font(.system(size: settings.scaled(10)))
                                     .foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -91,12 +92,13 @@ struct SecondaryGenreStepView: View {
 }
 
 private struct ContentUnavailableMessage: View {
+    @EnvironmentObject private var settings: AppSettings
     let message: String
     
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: "questionmark.diamond")
-                .font(.largeTitle)
+                .font(.system(size: settings.scaled(26)))
                 .foregroundStyle(.secondary)
             Text(message)
                 .foregroundStyle(.secondary)

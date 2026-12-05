@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct TemplatesView: View {
+    @EnvironmentObject private var settings: AppSettings
     @State private var templates: [Template] = []
     @State private var selectedTemplate: Template?
 
@@ -15,7 +16,7 @@ struct TemplatesView: View {
             // Header with restore point button
             HStack {
                 Text("Beats")
-                    .font(.headline)
+                    .font(.system(size: settings.scaled(13)))
 
                 Spacer()
 
@@ -72,6 +73,7 @@ struct TemplatesView: View {
 }
 
 struct TemplateRowView: View {
+    @EnvironmentObject private var settings: AppSettings
     @Binding var template: Template
     let isSelected: Bool
     let onSelect: () -> Void
@@ -80,10 +82,10 @@ struct TemplateRowView: View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
                 Text(template.name)
-                    .font(.headline)
+                    .font(.system(size: settings.scaled(13)))
 
                 Text("Last edited: \(formatDate(template.lastEdited))")
-                    .font(.caption)
+                    .font(.system(size: settings.scaled(10)))
                     .foregroundColor(.secondary)
             }
 

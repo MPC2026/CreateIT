@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PlotStepView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var ai: AIAssistant
     @State private var isDraftingStoryline = false
@@ -42,18 +43,18 @@ struct PlotStepView: View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Title")
-                    .font(.headline)
+                    .font(.system(size: settings.scaled(13)))
                 TextField("Working title", text: $wizard.projectTitle)
                     .textFieldStyle(.roundedBorder)
-                    .font(.title3)
+                    .font(.system(size: settings.scaled(15)))
             }
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text("Logline")
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                     Text("optional")
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                 }
                 TextField("One sentence: who wants what, and what's in the way?", text: $wizard.logline)
@@ -63,14 +64,14 @@ struct PlotStepView: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text("Plot")
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                     Spacer()
                     Text("This seeds the guidance for each beat.")
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                 }
                 TextEditor(text: $wizard.plot)
-                    .font(.body)
+                    .font(.system(size: settings.scaled(13)))
                     .frame(minHeight: 260)
                     .padding(8)
                     .background(
@@ -103,7 +104,7 @@ struct PlotStepView: View {
     private var summaryPanel: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Project")
-                .font(.headline)
+                .font(.system(size: settings.scaled(13)))
             summaryChips
         }
         .padding(16)
@@ -118,9 +119,9 @@ struct PlotStepView: View {
     private var actionPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Next")
-                .font(.headline)
+                .font(.system(size: settings.scaled(13)))
             Text("When the plot feels ready, draft the storyline with AI or jump into beats.")
-                .font(.caption)
+                .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
 
             Button {
@@ -147,7 +148,7 @@ struct PlotStepView: View {
 
             if let storylineError {
                 Text(storylineError)
-                    .font(.caption)
+                    .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.orange)
             }
         }
@@ -182,7 +183,7 @@ struct PlotStepView: View {
 
     private func chip(_ text: String, _ symbol: String) -> some View {
         Label(text, systemImage: symbol)
-            .font(.caption.weight(.medium))
+            .font(.system(size: settings.scaled(10), weight: .medium))
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .background(Capsule().fill(Color.accentColor.opacity(0.12)))

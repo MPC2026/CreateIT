@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct GenreModeStepView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     
     var body: some View {
@@ -21,7 +22,7 @@ struct GenreModeStepView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             Image(systemName: mode.symbol)
-                                .font(.system(size: 22))
+                                .font(.system(size: settings.scaled(22)))
                                 .foregroundStyle(.tint)
                             Spacer()
                             if wizard.genreMode == mode {
@@ -29,9 +30,9 @@ struct GenreModeStepView: View {
                             }
                         }
                         Text(mode.title)
-                            .font(.title3.weight(.bold))
+                            .font(.system(size: settings.scaled(15), weight: .bold))
                         Text(mode.blurb)
-                            .font(.caption)
+                            .font(.system(size: settings.scaled(10)))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }

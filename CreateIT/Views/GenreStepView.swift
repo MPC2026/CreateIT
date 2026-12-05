@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct GenreStepView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     @State private var showingSelectionAlert = false
     
@@ -68,26 +69,26 @@ struct GenreStepView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             Image(systemName: genre.symbol)
-                                .font(.system(size: 22))
+                                .font(.system(size: settings.scaled(22)))
                                 .foregroundStyle(.tint)
                             Spacer()
                             if wizard.selectedGenres.contains(genre.title) {
                                 // Show Primary or Secondary label based on selection order
                                 if let idx = wizard.selectedGenres.firstIndex(of: genre.title), idx == 0 {
                                     Text("Primary")
-                                        .font(.caption.weight(.bold))
+                                        .font(.system(size: settings.scaled(10), weight: .bold))
                                         .foregroundStyle(.tint)
                                 } else if let idx = wizard.selectedGenres.firstIndex(of: genre.title), idx == 1 {
                                     Text("Secondary")
-                                        .font(.caption.weight(.bold))
+                                        .font(.system(size: settings.scaled(10), weight: .bold))
                                         .foregroundStyle(.secondary)
                                 }
                             }
                         }
                         Text(genre.title)
-                            .font(.title3.weight(.bold))
+                            .font(.system(size: settings.scaled(15), weight: .bold))
                         Text(genre.blurb)
-                            .font(.caption)
+                            .font(.system(size: settings.scaled(10)))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -97,13 +98,13 @@ struct GenreStepView: View {
             // Show current selection status
             VStack(alignment: .leading, spacing: 8) {
                 Text("Current Selection:")
-                    .font(.headline)
+                    .font(.system(size: settings.scaled(13)))
                 if wizard.selectedGenres.count >= 1 {
                     HStack {
                         Image(systemName: "1.circle.fill")
                             .foregroundStyle(.tint)
                         Text("Primary: \(wizard.primaryGenreTitle ?? "")")
-                            .font(.subheadline)
+                            .font(.system(size: settings.scaled(11)))
                     }
                 }
                 if wizard.selectedGenres.count >= 2 {
@@ -111,7 +112,7 @@ struct GenreStepView: View {
                         Image(systemName: "2.circle.fill")
                             .foregroundStyle(.secondary)
                         Text("Secondary: \(wizard.secondaryGenreTitle ?? "")")
-                            .font(.subheadline)
+                            .font(.system(size: settings.scaled(11)))
                     }
                 }
             }
@@ -134,7 +135,7 @@ struct GenreStepView: View {
                 }
             }) {
                 Text("Continue")
-                    .font(.headline)
+                    .font(.system(size: settings.scaled(13)))
                     .foregroundColor(.white)
                     .padding()
                     .frame(maxWidth: .infinity)

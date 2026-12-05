@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct TemplateLibrarySidebarView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var library: TemplateLibraryStore
     @State private var deleteCandidate: SavedTemplate?
@@ -29,7 +30,7 @@ struct TemplateLibrarySidebarView: View {
 
             if let selected = library.selectedTemplate {
                 Text("Current draft: \(selected.displayTitle)")
-                    .font(.caption.weight(.medium))
+                    .font(.system(size: settings.scaled(10), weight: .medium))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 2)
             }
@@ -71,7 +72,7 @@ struct TemplateLibrarySidebarView: View {
         .overlay(alignment: .bottom) {
             if showLoadedToast {
                 Text("Loaded \(loadedToastTitle)")
-                    .font(.callout.weight(.medium))
+                    .font(.system(size: settings.scaled(12), weight: .medium))
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
                     .background(Capsule().fill(.black.opacity(0.82)))
@@ -111,12 +112,12 @@ struct TemplateLibrarySidebarView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("My Projects")
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .font(.system(size: settings.scaled(18), weight: .bold, design: .rounded))
                 
                 Spacer()
                 
                 Text("\(library.templates.count)")
-                    .font(.caption2.weight(.bold))
+                    .font(.system(size: settings.scaled(10), weight: .bold))
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
                     .background(Capsule().fill(Color.accentColor.opacity(0.16)))
@@ -132,13 +133,13 @@ struct TemplateLibrarySidebarView: View {
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
-                        .font(.system(size: 14))
+                        .font(.system(size: settings.scaled(14)))
                         .foregroundStyle(.secondary)
                 }
                 .menuStyle(.borderlessButton)
             }
             Text("Save projects here, reopen them later, and remove them only when you're sure.")
-                .font(.caption)
+                .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
         }
     }
@@ -159,12 +160,12 @@ struct TemplateLibrarySidebarView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 8) {
             Image(systemName: "tray")
-                .font(.title2)
+                .font(.system(size: settings.scaled(17)))
                 .foregroundStyle(.secondary)
             Text("No saved projects yet")
-                .font(.headline)
+                .font(.system(size: settings.scaled(13)))
             Text("Work on a story, then save it here to keep it handy for later.")
-                .font(.caption)
+                .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
         }
         .padding(14)
@@ -184,12 +185,12 @@ struct TemplateLibrarySidebarView: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text(template.displayTitle)
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                         .foregroundStyle(.primary)
                     Spacer()
                     if library.selectedTemplateID == template.id {
                         Text("Open")
-                            .font(.caption2.weight(.bold))
+                            .font(.system(size: settings.scaled(10), weight: .bold))
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(Capsule().fill(Color.accentColor.opacity(0.18)))
@@ -198,7 +199,7 @@ struct TemplateLibrarySidebarView: View {
                 }
 
                 Text(template.subtitle)
-                    .font(.caption)
+                    .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
 
                 HStack {
@@ -206,7 +207,7 @@ struct TemplateLibrarySidebarView: View {
                     Spacer()
                     Text(template.updatedAt.formatted(date: .abbreviated, time: .shortened))
                 }
-                .font(.caption2)
+                .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.tertiary)
             }
             .padding(12)

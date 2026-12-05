@@ -2,6 +2,7 @@ import SwiftUI
 import AppKit
 
 struct VersionHistoryView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var service: GitHubUpdateService
     @Environment(\.dismiss) private var dismiss
 
@@ -55,9 +56,9 @@ struct VersionHistoryView: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Version History")
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .font(.system(size: settings.scaled(26), weight: .bold, design: .rounded))
                 Text("Release notes grouped by tag, synced from GitHub.")
-                    .font(.callout)
+                    .font(.system(size: settings.scaled(12)))
                     .foregroundStyle(.secondary)
             }
 
@@ -72,7 +73,7 @@ struct VersionHistoryView: View {
     private func sectionCard<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
-                .font(.headline)
+                .font(.system(size: settings.scaled(13)))
             content()
         }
         .padding(14)
@@ -86,10 +87,10 @@ struct VersionHistoryView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(release.tagName)
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                     if let name = release.name, !name.isEmpty {
                         Text(name)
-                            .font(.caption)
+                            .font(.system(size: settings.scaled(10)))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -98,7 +99,7 @@ struct VersionHistoryView: View {
 
                 if let publishedAt = release.publishedAt {
                     Text(publishedAt.formatted(date: .abbreviated, time: .omitted))
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -115,7 +116,7 @@ struct VersionHistoryView: View {
                 Label("Open release", systemImage: "arrow.up.right.square")
             }
             .buttonStyle(.borderless)
-            .font(.caption)
+            .font(.system(size: settings.scaled(10)))
         }
         .padding(12)
         .background(

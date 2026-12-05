@@ -2,6 +2,7 @@ import SwiftUI
 import AppKit
 
 struct UpdateCenterView: View {
+    @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var service: GitHubUpdateService
     @Environment(\.dismiss) private var dismiss
     @AppStorage("github.token") private var githubToken: String = ""
@@ -32,7 +33,7 @@ struct UpdateCenterView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text("What's new")
-                                .font(.headline)
+                                .font(.system(size: settings.scaled(13)))
                             Spacer()
                             Button("Version history") {
                                 showHistory = true
@@ -44,7 +45,7 @@ struct UpdateCenterView: View {
 
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Recent commits")
-                            .font(.headline)
+                            .font(.system(size: settings.scaled(13)))
 
                         if service.commits.isEmpty {
                             Text("Commit history will appear here after GitHub responds.")
@@ -60,9 +61,9 @@ struct UpdateCenterView: View {
 
                     VStack(alignment: .leading, spacing: 10) {
                         Text("GitHub access")
-                            .font(.headline)
+                            .font(.system(size: settings.scaled(13)))
                         Text("If you ever point CreateIT at a private repo again, paste a read-only GitHub token here. Public releases do not need one.")
-                            .font(.callout)
+                            .font(.system(size: settings.scaled(12)))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -106,9 +107,9 @@ struct UpdateCenterView: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Update Center")
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .font(.system(size: settings.scaled(26), weight: .bold, design: .rounded))
                 Text("\(AppInfo.displayVersion) • synced with GitHub")
-                    .font(.callout)
+                    .font(.system(size: settings.scaled(12)))
                     .foregroundStyle(.secondary)
             }
 
@@ -154,20 +155,20 @@ struct UpdateCenterView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Current build")
-                        .font(.caption.weight(.semibold))
+                        .font(.system(size: settings.scaled(10), weight: .semibold))
                         .foregroundStyle(.secondary)
                     Text(AppInfo.displayVersion)
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                 }
 
                 Spacer()
 
                 VStack(alignment: .trailing, spacing: 4) {
                     Text("Latest release")
-                        .font(.caption.weight(.semibold))
+                        .font(.system(size: settings.scaled(10), weight: .semibold))
                         .foregroundStyle(.secondary)
                     Text(service.latestRelease?.tagName ?? "Loading…")
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                 }
             }
 
@@ -180,7 +181,7 @@ struct UpdateCenterView: View {
 
                 if let checked = service.lastChecked {
                     Text("Checked \(checked.formatted(date: .abbreviated, time: .shortened))")
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                 }
 
@@ -204,7 +205,7 @@ struct UpdateCenterView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Label("New version available", systemImage: "sparkles")
-                    .font(.headline)
+                    .font(.system(size: settings.scaled(13)))
                 Spacer()
                 Button {
                     startUpdateCheck()
@@ -249,9 +250,9 @@ struct UpdateCenterView: View {
                 ProgressView().controlSize(.small)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Preparing installation")
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                     Text("CreateIT is preparing the update for installation.")
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -266,9 +267,9 @@ struct UpdateCenterView: View {
                     .foregroundStyle(.orange)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Update failed")
-                        .font(.headline)
+                        .font(.system(size: settings.scaled(13)))
                     Text(message)
-                        .font(.caption)
+                        .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -287,10 +288,10 @@ struct UpdateCenterView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("Downloading update")
-                    .font(.headline)
+                    .font(.system(size: settings.scaled(13)))
                 Spacer()
                 Text(String(format: "%.1f%%", fraction * 100))
-                    .font(.caption.weight(.semibold))
+                    .font(.system(size: settings.scaled(10), weight: .semibold))
                     .foregroundStyle(.secondary)
             }
             
@@ -300,19 +301,19 @@ struct UpdateCenterView: View {
             HStack(spacing: 20) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Downloaded")
-                        .font(.caption.weight(.semibold))
+                        .font(.system(size: settings.scaled(10), weight: .semibold))
                         .foregroundStyle(.secondary)
                     Text(formatBytes(progress.downloadedBytes))
-                        .font(.callout)
+                        .font(.system(size: settings.scaled(12)))
                 }
                 
                 if progress.totalBytes > 0 {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Total size")
-                            .font(.caption.weight(.semibold))
+                            .font(.system(size: settings.scaled(10), weight: .semibold))
                             .foregroundStyle(.secondary)
                         Text(formatBytes(progress.totalBytes))
-                            .font(.callout)
+                            .font(.system(size: settings.scaled(12)))
                     }
                 }
             }
@@ -344,7 +345,7 @@ struct UpdateCenterView: View {
             let preview = ReleasePreviewFormatter.markdown(for: release)
             VStack(alignment: .leading, spacing: 8) {
                 Text("Latest release preview")
-                    .font(.headline)
+                    .font(.system(size: settings.scaled(13)))
                 Text(.init(preview))
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
@@ -376,11 +377,11 @@ struct UpdateCenterView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
                 Text(commit.message.split(separator: "\n", maxSplits: 1).first.map(String.init) ?? commit.message)
-                    .font(.callout.weight(.medium))
+                    .font(.system(size: settings.scaled(12), weight: .medium))
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Text(commit.shortSHA)
-                    .font(.caption.monospaced())
+                    .font(.system(size: settings.scaled(10)).monospaced())
                     .foregroundStyle(.secondary)
             }
 
@@ -398,7 +399,7 @@ struct UpdateCenterView: View {
                 }
                 .buttonStyle(.borderless)
             }
-            .font(.caption)
+            .font(.system(size: settings.scaled(10)))
             .foregroundStyle(.secondary)
         }
         .padding(12)
