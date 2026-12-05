@@ -158,14 +158,20 @@ final class GitHubUpdateService: ObservableObject {
 
             // Transition to idle after download completes, then show install confirmation
             state = .idle
+            confirmInstall()
         } catch {
             state = .failed(error.localizedDescription)
         }
     }
 
-    /// Called by the UI after a successful download to prompt for installation.
+    /// Sets the flag that makes the UI show the install confirmation alert.
     func confirmInstall() {
         showInstallConfirmation = true
+    }
+
+    /// Clears the install-confirmation flag once the UI has consumed it.
+    func consumeInstallConfirmation() {
+        showInstallConfirmation = false
     }
 
     func refreshReleasesOnly() async {
@@ -270,7 +276,7 @@ final class GitHubUpdateService: ObservableObject {
             }
             
             // Store the downloaded DMG path for installation
-            self.downloadedDMGPath = targetURL.path
+            self._downloadedDMGPath = targetURL.path
             state = .idle  // Back to idle after all operations complete
             
         } catch {
@@ -445,7 +451,14 @@ final class GitHubUpdateService: ObservableObject {
     }
 
     // MARK: - Private properties for download handling
-    private var downloadedDMGPath: String?
+    /// Path to the DMG staged in Downloads after a successful download.
+    var downloadedDMGPath: String? { _downloadedDMGPath }
+    private var _downloadedDMGPath: String?
+
+    /// Clears a previously staged DMG (e.g. when starting a fresh check).
+    func clearDownloadedDMG() {
+        _downloadedDMGPath = nil
+    }
 }
 
 // MARK: - GitHubDateParser

@@ -420,13 +420,17 @@ struct UpdateCenterView: View {
         Task {
             await service.checkForUpdatesAndInstall()
             isChecking = false
-            // The service sets its own showInstallConfirmation after a successful
-            // download; mirror it into the view's local alert state.
+
+            // Observe the service's confirmation flag; it stays set until consumed.
             if service.showInstallConfirmation {
                 showInstallConfirmation = true
+                service.consumeInstallConfirmation()
             } else if case .failed(let message) = service.state {
                 installErrorMessage = message
                 showInstallError = true
+            } else if service.downloadedDMGPath != nil {
+                // Download succeeded but no confirmation flag — show the prompt anyway.
+                showInstallConfirmation = true
             }
         }
     }
