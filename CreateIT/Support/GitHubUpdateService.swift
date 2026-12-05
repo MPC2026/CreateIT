@@ -155,13 +155,17 @@ final class GitHubUpdateService: ObservableObject {
 
             // Download with progress first
             try await downloadWithProgress(asset: asset)
-            
+
             // Transition to idle after download completes, then show install confirmation
             state = .idle
-            showInstallConfirmation = true
         } catch {
             state = .failed(error.localizedDescription)
         }
+    }
+
+    /// Called by the UI after a successful download to prompt for installation.
+    func confirmInstall() {
+        showInstallConfirmation = true
     }
 
     func refreshReleasesOnly() async {

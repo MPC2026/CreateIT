@@ -10,6 +10,8 @@ struct UpdateCenterView: View {
     @State private var showHistory = false
     @State private var didLoad = false
     @State private var showInstallConfirmation = false
+    @State private var showInstallError = false
+    @State private var installErrorMessage = ""
     
 
     var body: some View {
@@ -100,6 +102,11 @@ struct UpdateCenterView: View {
             } else {
                 Text("An update is available. The app will close, install the update, and relaunch.")
             }
+        })
+        .alert("Update failed", isPresented: $showInstallError, actions: {
+            Button("OK", role: .cancel) { }
+        }, message: {
+            Text(installErrorMessage)
         })
     }
 
@@ -413,6 +420,14 @@ struct UpdateCenterView: View {
         Task {
             await service.checkForUpdatesAndInstall()
             isChecking = false
+            // The service sets its own showInstallConfirmation after a successful
+            // download; mirror it into the view's local alert state.
+            if service.showInstallConfirmation {
+                showInstallConfirmation = true
+            } else if case .failed(let message) = service.state {
+                installErrorMessage = message
+                showInstallError = true
+            }
         }
     }
 }
