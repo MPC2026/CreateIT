@@ -132,7 +132,7 @@ struct ContentView: View {
 
             Spacer(minLength: 8)
 
-            VStack(alignment: .trailing, spacing: 8) {
+            HStack(spacing: 8) {
                 Button {
                     showAISettings = true
                 } label: {
