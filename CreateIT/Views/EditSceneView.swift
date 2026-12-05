@@ -233,7 +233,7 @@ struct LeftAlignedTextEditor: NSViewRepresentable {
     var minHeight: CGFloat
     
     func makeCoordinator() -> Coordinator {
-        Coordinator()
+        Coordinator(self)
     }
     
     func makeNSView(context: Context) -> NSScrollView {
@@ -252,7 +252,8 @@ struct LeftAlignedTextEditor: NSViewRepresentable {
         textView.backgroundColor = .textBackgroundColor
         textView.font = NSFont.preferredFont(forTextStyle: .callout)
         textView.string = text
-        
+        textView.delegate = context.coordinator
+
         // Set left alignment
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .left
@@ -262,13 +263,34 @@ struct LeftAlignedTextEditor: NSViewRepresentable {
     }
     
     func updateNSView(_ nsView: NSScrollView, context: Context) {
+        context.coordinator.parent = self
         guard let textView = nsView.documentView as? NSTextView else { return }
-        if textView.string != text {
+        // Only update if the external value differs from what's displayed,
+        // and avoid clobbering while the user is actively typing.
+        if textView.string != text, !context.coordinator.isEditing {
             textView.string = text
         }
     }
     
-    final class Coordinator: NSObject {}
+    final class Coordinator: NSObject, NSTextViewDelegate {
+        var parent: LeftAlignedTextEditor
+        /// Tracks whether the user is currently editing to prevent updateNSView from clobbering.
+        var isEditing = false
+
+        init(_ parent: LeftAlignedTextEditor) {
+            self.parent = parent
+        }
+
+        func textDidChange(_ notification: Notification) {
+            guard let textView = notification.object as? NSTextView else { return }
+            isEditing = true
+            parent.text = textView.string
+        }
+
+        func textDidEndEditing(_ notification: Notification) {
+            isEditing = false
+        }
+    }
 }
 
 #Preview {
