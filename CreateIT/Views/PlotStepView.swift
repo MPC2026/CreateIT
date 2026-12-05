@@ -6,6 +6,9 @@ struct PlotStepView: View {
     @EnvironmentObject private var ai: AIAssistant
     @State private var isDraftingStoryline = false
     @State private var storylineError: String?
+    @State private var isAnalyzingPlot = false
+    @State private var plotAnalysisResult: PlotAnalysisResult?
+    @State private var showPlotAnalysis = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -17,6 +20,13 @@ struct PlotStepView: View {
             ViewThatFits(in: .horizontal) {
                 twoColumnLayout
                 oneColumnLayout
+            }
+        }
+        .sheet(isPresented: $showPlotAnalysis) {
+            if let result = plotAnalysisResult {
+                PlotAnalysisView(analysis: result) { insertedText in
+                    insertIntoPlot(insertedText)
+                }
             }
         }
     }
@@ -125,6 +135,21 @@ struct PlotStepView: View {
                 .foregroundStyle(.secondary)
 
             Button {
+                analyzePlotWithAI()
+            } label: {
+                if isAnalyzingPlot {
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.small)
+                        Text("Analyzing…")
+                    }
+                } else {
+                    Label("Analyze Plot", systemImage: "chart.bar.doc.horizontal")
+                }
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(isAnalyzingPlot || !ai.isConfigured || wizard.plot.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+            Button {
                 draftStorylineWithAI()
             } label: {
                 if isDraftingStoryline {
@@ -207,6 +232,38 @@ struct PlotStepView: View {
             }
             catch {
                 storylineError = error.localizedDescription
+            }
+        }
+    }
+
+    private func analyzePlotWithAI() {
+        isAnalyzingPlot = true
+        Task { @MainActor in
+            defer { isAnalyzingPlot = false }
+            let result = await ai.analyzePlot(wizard: wizard)
+            plotAnalysisResult = result
+            showPlotAnalysis = true
+        }
+    }
+
+    private func insertIntoPlot(_ text: String) {
+        if wizard.plot.isEmpty {
+            wizard.plot = text
+        } else {
+            wizard.plot += "\n\n" + text
+        }
+    }
+}
+
+// MARK: - Plot Analysis Sheet Wrapper
+
+extension PlotStepView {
+    /// The sheet content for displaying plot analysis results.
+    @ViewBuilder
+    private var plotAnalysisSheet: some View {
+        if let result = plotAnalysisResult {
+            PlotAnalysisView(analysis: result) { insertedText in
+                insertIntoPlot(insertedText)
             }
         }
     }

@@ -623,6 +623,124 @@ final class AIAssistant: ObservableObject {
          }
     }
 
+    /// Analyzes the user's plot and returns structured feedback: organized sections, missing details, suggestions.
+    func analyzePlot(wizard: WizardState) async -> PlotAnalysisResult {
+        guard !model.isEmpty else {
+            connection = .failed("Choose a model first.")
+            return PlotAnalysisResult()
+        }
+
+        let plotText = wizard.plot.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !plotText.isEmpty else { return PlotAnalysisResult() }
+
+        let context = projectContext(for: wizard)
+
+        let system = """
+            You are a screenwriting ANALYST reviewing a writer's plot. Your job:
+
+            1. ORGANIZE the plot into clear sections (e.g., Setup, Inciting Incident, Rising Action, Midpoint, Crisis, Climax, Resolution). Use the writer's own words where possible — do NOT rewrite or embellish. Label each section as "user" if it comes directly from their text, or "ai" only if you had to infer/add structure.
+
+            2. IDENTIFY MISSING DETAILS — plot holes, unexplained motivations, missing character arcs, unclear stakes, gaps between acts. Be specific and actionable.
+
+            3. SUGGEST IMPROVEMENTS — concrete next steps to bring the plot home or advance it.
+
+            Return your response in this EXACT format (plain text, no markdown):
+
+            SECTIONS:
+            [Section Title]|user or ai|Content from writer's plot...
+
+            MISSING:
+            - Specific missing detail #1
+            - Specific missing detail #2
+
+            SUGGESTIONS:
+            - Concrete suggestion #1
+            - Concrete suggestion #2
+
+            If a category has no items, write "NONE" after the header.
+            """
+
+        let user = """
+            Project context:
+            \(context)
+
+            Writer's plot:
+            \(plotText)
+
+            Analyze this plot according to the instructions. Use the writer's own words for sections marked "user".
+            """
+
+        do {
+            let response = try await LMStudioClient(baseURL: baseURL).complete(
+                model: model,
+                system: system,
+                user: user,
+                temperature: min(temperature, 0.4),
+                maxTokens: 2000)
+
+            return Self.parsePlotAnalysis(response)
+        } catch {
+            if Self.isCancellation(error) { return PlotAnalysisResult() }
+            connection = .failed(error.localizedDescription)
+            return PlotAnalysisResult()
+        }
+    }
+
+    /// Parses the structured plot analysis response into a PlotAnalysisResult.
+    private static func parsePlotAnalysis(_ text: String) -> PlotAnalysisResult {
+        var result = PlotAnalysisResult()
+
+        let lines = text.components(separatedBy: .newlines)
+        var currentSection = ""
+
+        for rawLine in lines {
+            let line = rawLine.trimmingCharacters(in: .whitespaces)
+            guard !line.isEmpty else { continue }
+
+            if line.hasPrefix("SECTIONS:") { currentSection = "sections"; continue }
+            if line.hasPrefix("MISSING:") { currentSection = "missing"; continue }
+            if line.hasPrefix("SUGGESTIONS:") { currentSection = "suggestions"; continue }
+
+            switch currentSection {
+            case "sections":
+                // Format: Title|user/ai|Content...
+                let parts = line.split(separator: "|", maxSplits: 2).map { $0.trimmingCharacters(in: .whitespaces) }
+                if parts.count >= 3 {
+                    let isAI = parts[1].lowercased().hasPrefix("ai")
+                    result.organizedPlot.append(PlotAnalysisSection(
+                        title: parts[0],
+                        content: parts[2],
+                        isAIWritten: isAI
+                    ))
+                } else if line != "NONE" {
+                    // Fallback: treat as a single section without explicit labeling
+                    result.organizedPlot.append(PlotAnalysisSection(
+                        title: "Plot",
+                        content: line,
+                        isAIWritten: false
+                    ))
+                }
+
+            case "missing":
+                let cleaned = line.hasPrefix("-") ? String(line.dropFirst()).trimmingCharacters(in: .whitespaces) : line
+                if cleaned != "NONE" && !cleaned.isEmpty {
+                    result.missingDetails.append(cleaned)
+                }
+
+            case "suggestions":
+                let cleaned = line.hasPrefix("-") ? String(line.dropFirst()).trimmingCharacters(in: .whitespaces) : line
+                if cleaned != "NONE" && !cleaned.isEmpty {
+                    result.suggestions.append(cleaned)
+                }
+
+            default:
+                break
+            }
+        }
+
+        return result
+    }
+
     private func projectContext(for wizard: WizardState) -> String {
         var context = ""
         if let s = wizard.structure { context += "Structure: \(s.title)\n" }
