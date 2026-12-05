@@ -80,6 +80,16 @@ struct EditSceneView: View {
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(Capsule().fill(Color.purple.opacity(0.15)))
+
+                        // Show "User" label alongside when content is mixed (AI + user edits).
+                        if hasUserEdits("scene:\(scene.id.uuidString)") {
+                            Label("User", systemImage: "pencil")
+                                .font(.system(size: settings.scaled(9), weight: .semibold))
+                                .foregroundStyle(.blue)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(Color.blue.opacity(0.15)))
+                        }
                     }
 
                     Spacer()
@@ -92,10 +102,10 @@ struct EditSceneView: View {
                         ? .system(size: settings.scaled(13)).italic()
                         : .system(size: settings.scaled(13)))
                     .foregroundStyle(ai.isAIWritten("scene:\(scene.id.uuidString)") ? Color.purple.opacity(0.85) : Color.primary)
-                    .onChange(of: summary) { _, _ in
-                        // Only clear the AI mark on MANUAL edits, not when we set it programmatically.
+                    .onChange(of: summary) { _, newText in
+                        // Only update the AI mark on MANUAL edits, not when we set it programmatically.
                         guard !suppressUnmark else { return }
-                        ai.unmarkAIWritten("scene:\(scene.id.uuidString)")
+                        ai.updateAIMark("scene:\(scene.id.uuidString)", currentText: newText)
                     }
             }
             
@@ -214,7 +224,7 @@ struct EditSceneView: View {
                     summary = cleaned
                     // Re-apply the mark after onChange has had a chance to fire.
                     DispatchQueue.main.async {
-                        ai.markAIWritten("scene:\(scene.id.uuidString)")
+                        ai.markAIWritten("scene:\(scene.id.uuidString)", text: cleaned)
                         suppressUnmark = false
                     }
                     draftStatus = "Scene summary updated with AI assistance"
@@ -225,6 +235,13 @@ struct EditSceneView: View {
                 draftStatus = "Error drafting with AI: \(error.localizedDescription)"
             }
         }
+    }
+
+    /// Checks whether the user has added their own text on top of AI content.
+    private func hasUserEdits(_ key: String) -> Bool {
+        guard ai.isAIWritten(key), let original = ai.originalAIText[key] else { return false }
+        // If current text differs from original AI text, user has edited it.
+        return summary.trimmingCharacters(in: .whitespacesAndNewlines) != original.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 
