@@ -15,6 +15,7 @@
 		102DC075DD7D19FDCD60950D /* BeatDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C7535FD11B0991BE68C99BF /* BeatDetailView.swift */; };
 		16F41834BB23FB6EB6BFBBD2 /* UpdateCenterView.swift.bak4 in Resources */ = {isa = PBXBuildFile; fileRef = 74F250393D31E48F800B57B8 /* UpdateCenterView.swift.bak4 */; };
 		1A13A2E5BED6FFBCC055B912 /* SceneOutline.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA535918C75941BECCA1E337 /* SceneOutline.swift */; };
+		229D48B24D8523496494CAF4 /* UnsavedChangesAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28F09152CA0B6A03411B318F /* UnsavedChangesAlert.swift */; };
 		2520E9AEF3907431D7290A81 /* UpdateCenterView.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = ECB8421FCC4D121E40235A6C /* UpdateCenterView.swift.bak */; };
 		2847DEF717A0C40DD3F8657F /* ReleasePreviewTemplate.md in Resources */ = {isa = PBXBuildFile; fileRef = 6E9E93BC8FE34D5146FBCE8E /* ReleasePreviewTemplate.md */; };
 		35A91EEBC289D8EE46D2A5C4 /* PlotStepView.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = 49F99CA29E57B856B6A1AD20 /* PlotStepView.swift.bak */; };
@@ -67,6 +68,7 @@
 		1C7535FD11B0991BE68C99BF /* BeatDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatDetailView.swift; sourceTree = "<group>"; };
 		20EAB205881F2C62D98C2F58 /* CreateITApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateITApp.swift; sourceTree = "<group>"; };
 		2577FA77CCFFA99F066527B7 /* LMStudioClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LMStudioClient.swift; sourceTree = "<group>"; };
+		28F09152CA0B6A03411B318F /* UnsavedChangesAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnsavedChangesAlert.swift; sourceTree = "<group>"; };
 		31812703FE0996CD40A12BEF /* StructureStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StructureStepView.swift; sourceTree = "<group>"; };
 		385F0A9A13E9658804CDC588 /* VersionHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionHistoryView.swift; sourceTree = "<group>"; };
 		3CB8A652AE2E04473D7F6AFF /* TemplateStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemplateStepView.swift; sourceTree = "<group>"; };
@@ -230,6 +232,7 @@
 				EBF1825E5B57FB2FBBD60A5F /* TemplateLibrarySidebarView.swift */,
 				3CB8A652AE2E04473D7F6AFF /* TemplateStepView.swift */,
 				E2DEA9817626DD49F2858CAF /* TemplatesView.swift */,
+				28F09152CA0B6A03411B318F /* UnsavedChangesAlert.swift */,
 				54BEB7C5FF01545507A29CEA /* UpdateCenterView.swift */,
 				ECB8421FCC4D121E40235A6C /* UpdateCenterView.swift.bak */,
 				74F250393D31E48F800B57B8 /* UpdateCenterView.swift.bak4 */,
@@ -377,6 +380,7 @@
 				EF80FC8A5CA4636AB4618185 /* TemplateLibraryStore.swift in Sources */,
 				05E7C407821E1396279A5720 /* TemplateStepView.swift in Sources */,
 				EE6E24478743D859FD193046 /* TemplatesView.swift in Sources */,
+				229D48B24D8523496494CAF4 /* UnsavedChangesAlert.swift in Sources */,
 				B216CFA9784B7F3C794C878A /* UpdateCenterView.swift in Sources */,
 				E1D790BF729EFAE74B57E7E0 /* VersionHistoryView.swift in Sources */,
 				9EAF820A6168B8CAAD512339 /* WizardState.swift in Sources */,
@@ -420,7 +424,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -479,7 +483,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;

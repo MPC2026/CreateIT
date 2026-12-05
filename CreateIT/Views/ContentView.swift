@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 enum BrandPalette {
     static let sidebarBackgroundTop = Color(red: 0.08, green: 0.10, blue: 0.14)
@@ -30,6 +31,7 @@ struct ContentView: View {
     @State private var loadedProjectTitle = ""
     @State private var showProjectLoadedPulse = false
     @State private var outlineScrollTargetBeatKey: String?
+    @State private var showUnsavedChangesAlert = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -102,6 +104,17 @@ struct ContentView: View {
             guard !didBootstrapUpdates else { return }
             didBootstrapUpdates = true
             await updates.refresh()
+        }
+        .sheet(isPresented: $showUnsavedChangesAlert) {
+            UnsavedChangesSheet(isPresented: $showUnsavedChangesAlert)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { notification in
+            guard wizard.hasUnsavedChanges else { return }
+            // Check if this is the main window closing.
+            if let window = notification.object as? NSWindow,
+               window.identifier?.rawValue.contains("main") == true || window.title.isEmpty {
+                showUnsavedChangesAlert = true
+            }
         }
     }
 

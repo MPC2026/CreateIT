@@ -66,6 +66,58 @@ final class WizardState: ObservableObject {
     /// Writer's fill-in text, keyed by beat key.
     @Published var entries: [String: String] = [:]
 
+    // MARK: - Unsaved Changes Tracking
+
+    /// Snapshot of the last saved state, used to detect unsaved changes.
+    @Published private var lastSavedSnapshot: StateData?
+
+    /// Whether there are unsaved changes compared to the last saved state.
+    @Published var hasUnsavedChanges: Bool = false
+
+    /// Marks the current state as saved (call after save operations).
+    func markSaved() {
+        lastSavedSnapshot = snapshot()
+        hasUnsavedChanges = false
+    }
+
+    /// Checks if current state differs from last saved snapshot.
+    private func checkForUnsavedChanges() {
+        guard let saved = lastSavedSnapshot else {
+            // If we've never saved, consider it unsaved if there's any content.
+            hasUnsavedChanges = !isEffectivelyEmpty()
+            return
+        }
+
+        let current = snapshot()
+        hasUnsavedChanges = !statesEqual(current, saved)
+    }
+
+    /// Whether the current state is effectively empty (no meaningful content).
+    private func isEffectivelyEmpty() -> Bool {
+        structure == nil && medium == nil && runtime == nil && genreMode == nil &&
+        selectedGenres.isEmpty && projectTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        logline.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        plot.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        scenes.isEmpty && entries.values.allSatisfy { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
+    /// Compares two state snapshots for equality.
+    private func statesEqual(_ a: StateData, _ b: StateData) -> Bool {
+        a.step == b.step &&
+        a.structure?.rawValue == b.structure?.rawValue &&
+        a.medium?.rawValue == b.medium?.rawValue &&
+        a.runtime?.label == b.runtime?.label &&
+        a.genreMode?.rawValue == b.genreMode?.rawValue &&
+        a.primaryGenreTitle == b.primaryGenreTitle &&
+        a.secondaryGenreTitle == b.secondaryGenreTitle &&
+        a.selectedGenres == b.selectedGenres &&
+        a.projectTitle == b.projectTitle &&
+        a.logline == b.logline &&
+        a.plot == b.plot &&
+        a.scenes.count == b.scenes.count &&
+        a.entries == b.entries
+    }
+
     // MARK: Derived
 
     var beats: [BeatTemplate] {
@@ -101,18 +153,21 @@ final class WizardState: ObservableObject {
         if let nextStep = WizardStep(rawValue: step.rawValue + 1) {
             withAnimation(.easeInOut(duration: 0.25)) { step = nextStep }
         }
+        checkForUnsavedChanges()
     }
 
     func forceNext() {
         if let nextStep = WizardStep(rawValue: step.rawValue + 1) {
             withAnimation(.easeInOut(duration: 0.25)) { step = nextStep }
         }
+        checkForUnsavedChanges()
     }
 
     func back() {
         if let prevStep = WizardStep(rawValue: step.rawValue - 1) {
             withAnimation(.easeInOut(duration: 0.25)) { step = prevStep }
         }
+        checkForUnsavedChanges()
     }
 
     func go(to target: WizardStep) {
@@ -120,6 +175,7 @@ final class WizardState: ObservableObject {
         let isNextStep = target.rawValue == step.rawValue + 1 && canAdvance
         guard isCurrentOrEarlier || isNextStep else { return }
         withAnimation(.easeInOut(duration: 0.25)) { step = target }
+        checkForUnsavedChanges()
     }
 
     func reset() {
@@ -138,6 +194,8 @@ final class WizardState: ObservableObject {
             scenes = []
             entries = [:]
         }
+        lastSavedSnapshot = nil
+        hasUnsavedChanges = false
     }
 
     // MARK: - Backup / Restore
@@ -176,6 +234,7 @@ final class WizardState: ObservableObject {
             self.scenes = data.scenes
             self.entries = data.entries
         }
+        markSaved()  // Loading a backup counts as "saved" state.
     }
 
     // MARK: - Genre Selection Methods
@@ -186,6 +245,7 @@ final class WizardState: ObservableObject {
         selectedGenres = []
         primaryGenreTitle = nil
         secondaryGenreTitle = nil
+        checkForUnsavedChanges()
     }
 
     /// Add a genre to the selection list
@@ -211,6 +271,7 @@ final class WizardState: ObservableObject {
         if selectedGenres.count >= 2 {
             secondaryGenreTitle = selectedGenres[1]
         }
+        checkForUnsavedChanges()
     }
 
     /// Clear genre selections
@@ -218,6 +279,7 @@ final class WizardState: ObservableObject {
         selectedGenres = []
         primaryGenreTitle = nil
         secondaryGenreTitle = nil
+        checkForUnsavedChanges()
     }
 
     // When medium changes, keep the runtime valid for that medium.
@@ -230,6 +292,7 @@ final class WizardState: ObservableObject {
         } else if let current = runtime, !options.contains(current) {
             runtime = nil
         }
+        checkForUnsavedChanges()
     }
 
     /// Seeds a scene outline from the current beats and any beat drafts.
