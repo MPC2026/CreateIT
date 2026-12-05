@@ -226,7 +226,11 @@ final class GitHubUpdateService: ObservableObject {
         state = .downloading(0.0)
         
         do {
-            let (tempURL, response) = try await URLSession.shared.download(from: downloadURL)
+            // Run the download OFF the main actor to avoid potential deadlocks
+            // when @MainActor awaits a nonisolated URLSession completion.
+            let (tempURL, response) = try await Task.detached(priority: .userInitiated) {
+                try await URLSession.shared.download(from: downloadURL)
+            }.value
             
             guard let httpResponse = response as? HTTPURLResponse else {
                 throw URLError(.badServerResponse)
