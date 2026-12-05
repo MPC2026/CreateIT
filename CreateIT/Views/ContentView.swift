@@ -100,6 +100,12 @@ struct ContentView: View {
                 }
             }
         }
+        // Watch all wizard fields for changes and trigger unsaved-changes detection.
+        .onChange(of: wizard.projectTitle) { _, _ in wizard.scheduleChangeDetection() }
+        .onChange(of: wizard.logline) { _, _ in wizard.scheduleChangeDetection() }
+        .onChange(of: wizard.plot) { _, _ in wizard.scheduleChangeDetection() }
+        .onChange(of: wizard.entries) { _, _ in wizard.scheduleChangeDetection() }
+        .onChange(of: wizard.scenes.count) { _, _ in wizard.scheduleChangeDetection() }
         .task {
             guard !didBootstrapUpdates else { return }
             didBootstrapUpdates = true

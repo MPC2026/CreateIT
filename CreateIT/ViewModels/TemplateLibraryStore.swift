@@ -177,6 +177,7 @@ final class TemplateLibraryStore: ObservableObject {
         }
         sortTemplates()
         persist()
+        wizard.markSaved()  // Mark state as saved after successful persistence.
     }
 
     func open(_ template: SavedTemplate, into wizard: WizardState) {
@@ -199,6 +200,7 @@ final class TemplateLibraryStore: ObservableObject {
         wizard.plot = template.plot
         wizard.entries = template.entries
         wizard.scenes = template.scenes
+        wizard.markSaved()  // Opening a template sets the baseline for unsaved-changes tracking.
     }
 
     func startNewDraft(with wizard: WizardState) {
