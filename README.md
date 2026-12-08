@@ -3,25 +3,27 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 65)**
+> **CreateIT v3.3 (build 66)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b65 shipped
+> > ## ✅ v3.3b66 shipped
 > 
 > ### What changed
 > 
-> ### 🔄 Update Terminal — Back to Simple, Reliable Close
-> Reverted the update installer to the straightforward approach:
+> ### 📤 Beat Sheet .fdx Export
+> New button on the Final Draft page: **Export Beat Sheet .fdx…**
 > 
-> - **Terminal instructions restored** — the install script runs normally with full progress output
-> - **Close at the end** — the window is launched with `do script "...; exit"`, so when the script finishes and the shell exits, Terminal closes the window automatically
-> - Removed all the window-id file plumbing that was causing failures mid-install
+> - Exports ONLY the beat sheet — acts, beats, and your written beat text — into a new Final Draft file
+> - No scene script section, matching the beat-sheet-only Final Draft documents
+> - Respects your Export Options (beat page style, guidance toggle)
+> - Saves as "[Title] Beat Sheet.fdx" and opens it in Final Draft automatically
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b64...v3.3b65
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b65...v3.3b66
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b65)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b66)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
