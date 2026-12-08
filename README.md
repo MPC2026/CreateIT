@@ -3,25 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 55)**
+> **CreateIT v3.3 (build 56)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b55 shipped
+> > ## ✅ v3.3b56 shipped
 > 
 > ### What changed
 > 
-> ### 🐛 Fixed: New Project No Longer Prompts to Save
-> Clicking "New Project" (or New Draft) no longer triggers the unsaved-changes alert:
+> ### 🔄 Update Terminal — Closes by Window ID
+> The update installer's Terminal window now closes reliably every time:
 > 
-> - **Root cause** — resetting the wizard changed the step and cleared content, which the change detector saw as "unsaved edits"
-> - **Fix** — starting a new draft now bumps the project-open token (activating the alert suppression window) and marks the fresh state as the saved baseline
-> - Selecting 3-Act or 5-Act after New Project goes straight through
+> - **Window ID capture** — when the installer launches, the app records the exact Terminal window id to a temp file
+> - **Targeted close** — at the end, the script closes that specific window by id (with retries), instead of guessing by TTY
+> - No more windows hiding behind the relaunched app or lingering after install
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b54...v3.3b55
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b55...v3.3b56
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b55)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b56)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
