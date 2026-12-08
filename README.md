@@ -3,25 +3,27 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 47)**
+> **CreateIT v3.3 (build 48)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b47 shipped
+> > ## ✅ v3.3b48 shipped
 > 
 > ### What changed
 > 
-> ### 🛡️ Safe Delete for New Scenes
-> Deleting a user-added scene now asks first:
+> ### 🎬 Scene Board Layout Options
+> Two switchable layouts on the Scenes step (segmented picker above the board):
 > 
-> - Clicking the ✕ on an added scene shows a **"Delete Scene?"** confirmation alert
-> - The alert names the scene (e.g. "Scene 24") and warns the action can't be undone
-> - **Delete** removes it; **Cancel** keeps it
+> - **Option 1 — Cards** (saved): the current card board with act lanes, beat columns, drag & drop, and safe delete
+> - **Option 2 — Beat Sheet**: the Save the Cat infographic style — vertical act label bars (Act 1 / 2A / 2B / 3), sequence bracket labels over each beat, and compact square tiles per scene; click a tile to open the scene, click + to add
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b46...v3.3b47
+> Your layout choice is remembered between launches.
+> 
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b47...v3.3b48
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b47)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b48)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
