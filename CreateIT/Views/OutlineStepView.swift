@@ -343,21 +343,42 @@ struct OutlineStepView: View {
             .padding(.top, 12)
             .padding(.bottom, 8)
 
-            // Beat columns for this act — constrained to the lane width.
-            // If beats overflow, the row scrolls horizontally INSIDE the lane
-            // instead of stretching the whole page.
-            ScrollView(.horizontal, showsIndicators: false) {
+            // Beat columns for this act.
+            // Only enable horizontal scrolling when the beats actually overflow
+            // the lane width — otherwise lay them out flat with no scroll.
+            GeometryReader { geo in
                 let columns = Array(
                     repeating: GridItem(.fixed(178), spacing: 12, alignment: .top),
                     count: max(section.beats.count, 1))
-                LazyVGrid(columns: columns, alignment: .leading, spacing: 14) {
-                    ForEach(section.beats) { beat in
-                        beatColumn(beat, tint: tint)
+                let gridWidth = CGFloat(section.beats.count) * 178
+                    + CGFloat(max(section.beats.count - 1, 0)) * 12
+                    + 28 // horizontal padding
+                let overflows = gridWidth > geo.size.width
+
+                Group {
+                    if overflows {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            LazyVGrid(columns: columns, alignment: .leading, spacing: 14) {
+                                ForEach(section.beats) { beat in
+                                    beatColumn(beat, tint: tint)
+                                }
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.bottom, 14)
+                        }
+                    } else {
+                        LazyVGrid(columns: columns, alignment: .leading, spacing: 14) {
+                            ForEach(section.beats) { beat in
+                                beatColumn(beat, tint: tint)
+                            }
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.bottom, 14)
                     }
                 }
-                .padding(.horizontal, 14)
-                .padding(.bottom, 14)
+                .frame(width: geo.size.width, alignment: .leading)
             }
+            .frame(minHeight: 120)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
