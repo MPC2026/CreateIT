@@ -3,26 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 57)**
+> **CreateIT v3.3 (build 58)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b57 shipped
+> > ## ✅ v3.3b58 shipped
 > 
 > ### What changed
 > 
-> ### 🐛 Fixed: Save Alert Only for Real User Content
-> Reviewed all pages and save paths — the unsaved-changes alert now fires ONLY when there's user-written content to save:
+> ### 🔄 Update Terminal — Closes via Shell Exit
+> Simplified the terminal close to the most reliable path:
 > 
-> - **Counts as content**: title, logline, plot, beat entries, scenes
-> - **Does NOT count**: wizard selections (structure, format, genre mode, genres) — clicking through steps is navigation, not content
-> - Clicking New Project → 3-Act/5-Act → Format → Genre now flows through with no prompts
-> - The alert still fires correctly when you've typed a title, logline, plot, or drafted beats/scenes
+> - The installer window is launched with `do script "...; exit"` — when the install script finishes and the shell exits, Terminal closes the window automatically
+> - No AppleScript window matching, no temp files, no prompts
+> - The Update Center no longer sticks on "Preparing installation" after the app relaunches
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b56...v3.3b57
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b57...v3.3b58
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b57)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b58)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
