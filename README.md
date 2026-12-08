@@ -3,21 +3,28 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 28)**
+> **CreateIT v3.3 (build 29)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b28 shipped
+> > ## ✅ v3.3b29 shipped
 > 
 > ### What changed
 > 
-> - Added `NEXT_FEATURE_INSTRUCTIONS.md` — full project context doc for starting new feature sessions
-> - Bumped build number to 28
+> ### 🎬 Scene Card Redesign
+> The scene details editor now matches the printed scene card layout:
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b27...v3.3b28
+> - **SCENE CARD header** with SCENE # on the right
+> - **ACT / BEAT** and **POV / CHARACTER** side by side
+> - **LOCATION / TIME** full width
+> - **ACTION**, **⚔ CONFLICT**, **+/− EMOTIONAL CHANGE** (START → END), **OUTCOME** — card order
+> - **Scrollable layout** — no more cut-off headers at the top
+> 
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b28...v3.3b29
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b28)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b29)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 ## What it does
