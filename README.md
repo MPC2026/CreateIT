@@ -3,25 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 69)**
+> **CreateIT v3.3 (build 70)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b69 shipped
+> > ## ✅ v3.3b70 shipped
 > 
 > ### What changed
 > 
-> ### 🔄 Update Terminal — Terminate Prompt Restored
-> The update flow is back to the behavior you preferred:
+> ### 🐛 Fixed: Update Script Was Dying Mid-Install
+> Found the real bug — the update script was crashing at "Installing update...":
 > 
-> 1. Closes CreateIT → installs the update → relaunches CreateIT
-> 2. The script then kills its own shell, so Terminal shows the **"Terminate?"** alert
-> 3. Click Terminate and the window closes — the update has already completed correctly at that point
+> - **Root cause**: an invalid `-noopen` flag was added to `hdiutil attach` in build 62. That flag doesn't exist, so hdiutil errored and `set -e` killed the script instantly — the update never installed and the terminal just showed "[Process completed]"
+> - **Fix**: removed the invalid flag (hdiutil doesn't open Finder windows by default anyway)
+> - The full flow now works: close app → install → relaunch → Terminate prompt → window closes
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b68...v3.3b69
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b69...v3.3b70
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b69)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b70)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
