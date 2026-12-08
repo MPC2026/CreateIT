@@ -79,6 +79,9 @@ struct FinalDraftStepView: View {
                     .foregroundStyle(statusIsError ? .red : .secondary)
             }
 
+            // In-app script editor — write the actual screenplay pages here.
+            scriptEditorSection
+
             Spacer(minLength: 0)
         }
         .sheet(item: $draftConflict) { conflict in
@@ -144,6 +147,168 @@ struct FinalDraftStepView: View {
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.08)))
+    }
+
+    // MARK: - In-App Script Editor
+
+    /// The scene currently being written in the in-app editor.
+    @State private var editorSceneID: UUID?
+    /// Local text buffer for the editor (synced to the scene on change).
+    @State private var editorText: String = ""
+
+    private var scriptEditorSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: "pencil.line")
+                    .font(.system(size: settings.scaled(13), weight: .semibold))
+                    .foregroundStyle(.tint)
+                Text("Script Editor")
+                    .font(.system(size: settings.scaled(15), weight: .bold))
+                Spacer()
+                if let scene = editorScene {
+                    Text(wizard.sceneDisplayHeading(for: scene.id))
+                        .font(.system(size: settings.scaled(11), weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Text("Write the actual screenplay pages here. Use the formatting buttons to insert scene headings, action, character names, dialogue, and transitions — the same elements Final Draft uses.")
+                .font(.system(size: settings.scaled(11)))
+                .foregroundStyle(.secondary)
+
+            // Scene picker — choose which scene to write.
+            HStack(spacing: 8) {
+                Picker("Scene", selection: $editorSceneID) {
+                    Text("Select a scene…").tag(UUID?.none)
+                    ForEach(wizard.orderedScenes) { scene in
+                        Text(wizard.sceneDisplayHeading(for: scene.id)).tag(Optional(scene.id))
+                    }
+                }
+                .labelsHidden()
+                .frame(maxWidth: 320)
+
+                Spacer()
+            }
+
+            if editorScene != nil {
+                // Formatting toolbar — Final Draft elements.
+                HStack(spacing: 6) {
+                    formatButton("SCENE HEADING", hint: "INT. / EXT.") { insertSceneHeading() }
+                    formatButton("ACTION", hint: "Description") { insertBlock("action") }
+                    formatButton("CHARACTER", hint: "Name") { insertBlock("character") }
+                    formatButton("DIALOGUE", hint: "Lines") { insertBlock("dialogue") }
+                    formatButton("PARENTHETICAL", hint: "(aside)") { insertBlock("parenthetical") }
+                    formatButton("TRANSITION", hint: "CUT TO:") { insertBlock("transition") }
+                    Spacer()
+                }
+
+                // The editor itself — monospaced, screenplay-style.
+                ScriptTextEditor(text: $editorText)
+                    .frame(minHeight: 420)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(Color(nsColor: .textBackgroundColor)))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10)
+                            .strokeBorder(Color.primary.opacity(0.12)))
+
+                HStack {
+                    Text("Words: \(editorText.split(whereSeparator: \.isWhitespace).count)")
+                        .font(.system(size: settings.scaled(10)))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button {
+                        saveEditorText()
+                    } label: {
+                        Label("Save Script", systemImage: "square.and.arrow.down")
+                            .font(.system(size: settings.scaled(11)))
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                }
+            } else {
+                Text("Select a scene above to start writing its script pages.")
+                    .font(.system(size: settings.scaled(11)))
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 24)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color(nsColor: .controlBackgroundColor).opacity(0.6)))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08)))
+        .onChange(of: editorSceneID) { _, newValue in
+            // Load the scene's existing script text when switching scenes.
+            if let id = newValue,
+               let index = wizard.scenes.firstIndex(where: { $0.id == id }) {
+                editorText = wizard.scenes[index].scriptText ?? ""
+            } else {
+                editorText = ""
+            }
+        }
+    }
+
+    private var editorScene: SceneOutlineScene? {
+        guard let editorSceneID else { return nil }
+        return wizard.scenes.first(where: { $0.id == editorSceneID })
+    }
+
+    private func formatButton(_ label: String, hint: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 1) {
+                Text(label)
+                    .font(.system(size: settings.scaled(8), weight: .bold))
+                Text(hint)
+                    .font(.system(size: settings.scaled(7)))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(Color.primary.opacity(0.06)))
+        }
+        .buttonStyle(.plain)
+        .help(label)
+    }
+
+    /// Inserts a scene heading line (INT./EXT.) at the cursor.
+    private func insertSceneHeading() {
+        insertText("\n\nINT. LOCATION - TIME\n\n")
+    }
+
+    /// Inserts a labeled block (action, character, dialogue, etc.) at the cursor.
+    private func insertBlock(_ kind: String) {
+        switch kind {
+        case "action":
+            insertText("\n\nAction description goes here.\n\n")
+        case "character":
+            insertText("\n\n                    CHARACTER\n")
+        case "dialogue":
+            insertText("Dialogue line goes here.\n")
+        case "parenthetical":
+            insertText("                    (parenthetical)\n")
+        case "transition":
+            insertText("\n\n                                        CUT TO:\n\n")
+        default:
+            break
+        }
+    }
+
+    private func insertText(_ text: String) {
+        editorText += text
+    }
+
+    private func saveEditorText() {
+        guard let id = editorSceneID,
+              let index = wizard.scenes.firstIndex(where: { $0.id == id }) else { return }
+        wizard.scenes[index].scriptText = editorText
+        statusMessage = "Script saved for \(wizard.sceneDisplayHeading(for: id))."
+        statusIsError = false
     }
 
     private var sceneBoard: some View {
@@ -834,6 +999,69 @@ private final class FinalDraftSceneTitleField: NSTextField {
         let result = super.becomeFirstResponder()
         if result { onActivate?() }
         return result
+    }
+}
+
+// MARK: - Script Text Editor (monospaced, screenplay-style)
+
+/// A monospaced text editor for writing screenplay pages, styled like Final Draft.
+private struct ScriptTextEditor: NSViewRepresentable {
+    @Binding var text: String
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(text: $text)
+    }
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let scrollView = NSScrollView()
+        scrollView.hasVerticalScroller = true
+        scrollView.hasHorizontalScroller = false
+        scrollView.autohidesScrollers = true
+        scrollView.borderType = .noBorder
+        scrollView.drawsBackground = false
+
+        let textView = NSTextView()
+        textView.delegate = context.coordinator
+        textView.isRichText = false
+        textView.importsGraphics = false
+        textView.isEditable = true
+        textView.isSelectable = true
+        textView.allowsUndo = true
+        textView.font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+        textView.textContainerInset = NSSize(width: 12, height: 12)
+        textView.isVerticallyResizable = true
+        textView.isHorizontallyResizable = false
+        textView.autoresizingMask = [.width]
+        textView.textContainer?.widthTracksTextView = true
+        textView.string = text
+        textView.backgroundColor = .textBackgroundColor
+
+        scrollView.documentView = textView
+        context.coordinator.textView = textView
+        return scrollView
+    }
+
+    func updateNSView(_ nsView: NSScrollView, context: Context) {
+        guard let textView = nsView.documentView as? NSTextView else { return }
+        if textView.string != text {
+            let selectedRanges = textView.selectedRanges
+            textView.string = text
+            textView.selectedRanges = selectedRanges
+        }
+    }
+
+    final class Coordinator: NSObject, NSTextViewDelegate {
+        @Binding var text: String
+        weak var textView: NSTextView?
+
+        init(text: Binding<String>) {
+            _text = text
+        }
+
+        func textDidChange(_ notification: Notification) {
+            guard let textView = notification.object as? NSTextView else { return }
+            text = textView.string
+        }
     }
 }
 

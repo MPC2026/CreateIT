@@ -18,6 +18,10 @@ struct SceneOutlineScene: Identifiable, Codable, Equatable {
     var emotionalChangeEnd: String?
     var outcome: String?
 
+    /// Full script pages written in the in-app Final Draft editor.
+    /// Separate from `summary` (the outline blurb) — this is the actual screenplay text.
+    var scriptText: String?
+
     init(
         id: UUID = UUID(),
         act: Int,
@@ -32,7 +36,8 @@ struct SceneOutlineScene: Identifiable, Codable, Equatable {
         conflict: String? = nil,
         emotionalChangeStart: String? = nil,
         emotionalChangeEnd: String? = nil,
-        outcome: String? = nil
+        outcome: String? = nil,
+        scriptText: String? = nil
     ) {
         self.id = id
         self.act = act
@@ -48,12 +53,14 @@ struct SceneOutlineScene: Identifiable, Codable, Equatable {
         self.emotionalChangeStart = emotionalChangeStart
         self.emotionalChangeEnd = emotionalChangeEnd
         self.outcome = outcome
+        self.scriptText = scriptText
     }
 
     enum CodingKeys: String, CodingKey {
         case id, act, beatKey, beatSceneNumber, title, summary
         case storyBeat, povCharacter, locationTime, action, conflict
         case emotionalChangeStart, emotionalChangeEnd, outcome
+        case scriptText
     }
 
     init(from decoder: Decoder) throws {
@@ -72,6 +79,7 @@ struct SceneOutlineScene: Identifiable, Codable, Equatable {
         emotionalChangeStart = try container.decodeIfPresent(String.self, forKey: .emotionalChangeStart)
         emotionalChangeEnd = try container.decodeIfPresent(String.self, forKey: .emotionalChangeEnd)
         outcome = try container.decodeIfPresent(String.self, forKey: .outcome)
+        scriptText = try container.decodeIfPresent(String.self, forKey: .scriptText)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -90,6 +98,7 @@ struct SceneOutlineScene: Identifiable, Codable, Equatable {
         try container.encodeIfPresent(emotionalChangeStart, forKey: .emotionalChangeStart)
         try container.encodeIfPresent(emotionalChangeEnd, forKey: .emotionalChangeEnd)
         try container.encodeIfPresent(outcome, forKey: .outcome)
+        try container.encodeIfPresent(scriptText, forKey: .scriptText)
     }
 
     /// True when any of the rich card fields contain user text.
