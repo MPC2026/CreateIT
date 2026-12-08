@@ -3,22 +3,23 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 45)**
+> **CreateIT v3.3 (build 46)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b45 shipped
+> > ## ✅ v3.3b46 shipped
 > 
 > ### What changed
 > 
-> ### 🎬 Beat Columns — Wider + Sideways Scroll
-> - **Columns widen past 3 scenes** — a beat with more than 3 scenes now expands horizontally so each stack of 3 gets its own full-width sub-column
-> - **Sideways scroll on overflow** — if the beat columns exceed the lane width, the act lane scrolls horizontally instead of squeezing
+> ### 🗑️ Delete User-Added Scenes
+> - Hover any scene card you added (empty summary + generic title) and an ✕ button appears in the corner to delete it
+> - Original seeded scenes (which have written summaries) never show the delete button — your outline content is safe
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b44...v3.3b45
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b45...v3.3b46
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b45)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b46)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
