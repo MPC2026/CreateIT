@@ -293,8 +293,9 @@ struct OutlineStepView: View {
                     actLane(section)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 4)
             .padding(.vertical, 8)
+            .frame(maxWidth: .infinity)
         }
     }
 
@@ -312,38 +313,49 @@ struct OutlineStepView: View {
         }
     }
 
-    /// One horizontal act lane: vertical act label on the left, beat columns on the right.
+    /// One horizontal act lane: horizontal act label header on top, beat columns below.
+    /// The label sits above the columns so it's fully readable (no rotated text).
     private func actLane(_ section: ActSection) -> some View {
         let tint = actLaneColor(for: section.act)
 
-        return HStack(alignment: .top, spacing: 0) {
-            // Vertical act label bar — sized to fit the rotated text so nothing is cut off.
-            Text(section.label.uppercased())
-                .font(.system(size: settings.scaled(11), weight: .heavy))
-                .foregroundStyle(.white)
-                .rotationEffect(.degrees(-90))
-                .fixedSize()
-                .padding(.vertical, 10)
-                .frame(width: 34)
-                .background(
-                    LinearGradient(
-                        colors: [tint, tint.opacity(0.75)],
-                        startPoint: .top,
-                        endPoint: .bottom))
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        return VStack(alignment: .leading, spacing: 0) {
+            // Act label header — horizontal, fully readable.
+            HStack(spacing: 10) {
+                Text(section.label.uppercased())
+                    .font(.system(size: settings.scaled(13), weight: .heavy))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(
+                        LinearGradient(
+                            colors: [tint, tint.opacity(0.8)],
+                            startPoint: .leading,
+                            endPoint: .trailing))
+                    .clipShape(Capsule())
 
-            // Beat columns for this act.
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 14) {
-                    ForEach(section.beats) { beat in
-                        beatColumn(beat, tint: tint)
-                    }
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 12)
+                Text("\(section.beats.count) beats")
+                    .font(.system(size: settings.scaled(10), weight: .medium))
+                    .foregroundStyle(.secondary)
+
+                Spacer(minLength: 0)
             }
+            .padding(.horizontal, 14)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+
+            // Beat columns for this act — fills the full width; wraps if needed.
+            let columns = Array(
+                repeating: GridItem(.fixed(178), spacing: 12, alignment: .top),
+                count: 100)
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 14) {
+                ForEach(section.beats) { beat in
+                    beatColumn(beat, tint: tint)
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.bottom, 14)
         }
-        .frame(minHeight: 190)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(Color.black.opacity(0.35)))
@@ -363,7 +375,7 @@ struct OutlineStepView: View {
             // Beat title header — wraps to two lines so long titles stay readable.
             HStack(alignment: .top, spacing: 6) {
                 Text(beat.title)
-                    .font(.system(size: settings.scaled(11), weight: .bold))
+                    .font(.system(size: settings.scaled(12), weight: .bold))
                     .foregroundStyle(.primary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -374,8 +386,8 @@ struct OutlineStepView: View {
                     .padding(.vertical, 1)
                     .background(Capsule().fill(tint.opacity(0.18)))
             }
-            .frame(width: 150, alignment: .leading)
-            .frame(minHeight: 30, alignment: .topLeading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minHeight: 32, alignment: .topLeading)
 
             // Scene cards for this beat.
             if sceneIDs.isEmpty {
@@ -389,7 +401,8 @@ struct OutlineStepView: View {
                             .font(.system(size: settings.scaled(9)))
                     }
                     .foregroundStyle(.secondary)
-                    .frame(width: 150, height: 74)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 74)
                     .background(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4])))
@@ -443,7 +456,7 @@ struct OutlineStepView: View {
                 }
 
                 Text(summaryPreview.isEmpty ? "Tap to write…" : summaryPreview)
-                    .font(.system(size: settings.scaled(9)))
+                    .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(summaryPreview.isEmpty ? .tertiary : .secondary)
                     .lineLimit(4)
                     .multilineTextAlignment(.leading)
@@ -451,8 +464,9 @@ struct OutlineStepView: View {
 
                 Spacer(minLength: 0)
             }
-            .padding(8)
-            .frame(width: 150, height: 96, alignment: .topLeading)
+            .padding(9)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .frame(minHeight: 100, alignment: .topLeading)
             .fixedSize(horizontal: false, vertical: true)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
