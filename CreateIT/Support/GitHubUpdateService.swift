@@ -425,14 +425,11 @@ final class GitHubUpdateService: ObservableObject {
         echo "✨ Done! Closing this window..."
         sleep 2
 
-        # Self-close: kill this shell's process tree so Terminal sees the
-        # process end and closes the window — no "Terminate?" prompt because
-        # we kill the script shell itself, and Terminal's default behavior
-        # closes windows whose shell exits cleanly.
-        # Fallback: ask Terminal to close the front window without saving.
-        osascript -e 'tell application "Terminal" to close (every window whose selected tab is the frontmost) saving no' 2>/dev/null \
-          || osascript -e 'tell application "Terminal" to close front window saving no' 2>/dev/null \
-          || true
+        # Self-close: kill the shell running this script. Terminal then shows
+        # its "Terminal is running a process / Terminate?" alert for the window
+        # — the behavior the user prefers: the update completes correctly and
+        # the only remaining step is clicking Terminate.
+        kill -9 $$ 2>/dev/null || true
         exit 0
         """
     }
