@@ -3,26 +3,25 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 34)**
+> **CreateIT v3.3 (build 35)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b34 shipped
+> > ## ✅ v3.3b35 shipped
 > 
 > ### What changed
 > 
-> ### 🎬 Scenes Board — Act 2A / 2B Split
-> The 3-act Scenes board now matches the Save the Cat beat-sheet layout:
+> ### 🏷️ Scene Board Label Cleanup
+> - **Act labels no longer cut off** — "ACT 1", "ACT 2A", "ACT 2B", "ACT 3" now render fully in the vertical lane bars
+> - **Beat titles wrap** — long titles like "Catalyst / Inciting Incident" wrap to two lines instead of truncating
+> - **No duplicate scene numbers** — generic "Scene 1" titles are hidden on cards; only meaningful custom titles show
+> - **More summary text visible** — cards show up to 4 lines and grow when needed
 > 
-> - **4 lanes**: Act 1 (violet), Act 2A (magenta), Act 2B (teal), Act 3 (lime)
-> - **Act 2A** = Break Into Two → Midpoint
-> - **Act 2B** = Bad Guys Close In → Dark Night of the Soul
-> - 5-act structures keep their original lane layout
-> 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b33...v3.3b34
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b34...v3.3b35
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b34)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b35)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
