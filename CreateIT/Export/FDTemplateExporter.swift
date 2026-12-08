@@ -190,14 +190,41 @@ enum FDTemplateExporter {
         }
     }
 
-    /// Appends native screenplay paragraphs for one scene: heading, summary
-    /// (as Action), structured card fields, and full script text.
+    /// Appends native screenplay paragraphs for one scene.
+    ///
+    /// Priority order — the script side shows the USER'S actual content, never
+    /// template or duplicated text:
+    /// 1. If the scene has script editor text (written in the app), use it as
+    ///    the scene's pages (with a Scene Heading from the scene title).
+    /// 2. Otherwise fall back to the scene summary as Action text.
+    ///
+    /// Structured card fields (POV, location, conflict, etc.) are only included
+    /// when the scene has NO script text, so written pages stay clean.
     private static func appendSceneParagraphs(for scene: SceneOutlineScene, to content: XMLElement) {
+        let script = scene.scriptText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+
+        // Scene heading from the user's scene title (skip generic placeholders
+        // like "Scene 1" / "New Scene" which add no information).
         let heading = scene.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !heading.isEmpty {
+        let isGenericHeading = heading.isEmpty
+            || heading.caseInsensitiveCompare("New Scene") == .orderedSame
+            || heading.range(of: "^Scene \\d+$", options: .regularExpression) != nil
+        if !isGenericHeading {
             content.addChild(makeParagraph(type: "Scene Heading", text: heading))
         }
 
+        if !script.isEmpty {
+            // The user wrote real script pages — use them verbatim.
+            for raw in script.components(separatedBy: "\n") {
+                let line = raw.trimmingCharacters(in: .whitespaces)
+                guard !line.isEmpty else { continue }
+                let type = guessParagraphType(for: line)
+                content.addChild(makeParagraph(type: type, text: line))
+            }
+            return
+        }
+
+        // No script text: fall back to the scene summary as Action.
         let summary = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
         if !summary.isEmpty {
             content.addChild(makeParagraph(type: "Action", text: summary))
@@ -225,17 +252,6 @@ enum FDTemplateExporter {
         let outcome = detail(scene.outcome)
         if !outcome.isEmpty {
             content.addChild(makeParagraph(type: "Parenthetical", text: "Outcome: \(outcome)"))
-        }
-
-        // Full script pages written in the in-app editor.
-        let script = scene.scriptText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        if !script.isEmpty {
-            for raw in script.components(separatedBy: "\n") {
-                let line = raw.trimmingCharacters(in: .whitespaces)
-                guard !line.isEmpty else { continue }
-                let type = guessParagraphType(for: line)
-                content.addChild(makeParagraph(type: type, text: line))
-            }
         }
     }
 
