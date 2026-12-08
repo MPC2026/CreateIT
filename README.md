@@ -3,25 +3,23 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 50)**
+> **CreateIT v3.3 (build 51)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b50 shipped
+> > ## ✅ v3.3b51 shipped
 > 
 > ### What changed
 > 
-> ### 🔄 Update Terminal — Closes Itself Reliably
-> The update installer's Terminal window now closes itself after the update completes:
+> ### 🏷️ Beat Sheet Labels Fixed
+> - **Act labels read correctly** — Option 2 (Beat Sheet) now uses the same horizontal capsule labels as Option 1 ("ACT 1", "ACT 2A"...) instead of rotated text that was getting cut off
+> - **Option 1 is the default** — fresh installs and reset defaults open on the Cards layout
 > 
-> - The script finds the exact Terminal window running it (matched by TTY) and closes that window directly
-> - No "Terminate?" prompt, no manual clicking
-> - Fully hands-off: click Install → watch progress → app relaunches → window disappears
-> 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b49...v3.3b50
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b50...v3.3b51
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b50)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b51)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
