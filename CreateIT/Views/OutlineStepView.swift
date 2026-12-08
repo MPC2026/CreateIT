@@ -284,9 +284,17 @@ struct OutlineStepView: View {
         HStack(spacing: 10) {
             summaryTile(title: "\(wizard.beats.count)", subtitle: "Beats", systemImage: "square.grid.2x2")
             summaryTile(title: "\(wizard.scenes.count)", subtitle: "Scenes", systemImage: "text.badge.checkmark")
-            summaryTile(title: "\(actSections.count)", subtitle: "Acts", systemImage: "rectangle.split.3x1")
+            // Count DISTINCT acts (3-act structure = 3, even though Act II is
+            // split into 2A/2B lanes for display).
+            summaryTile(title: "\(distinctActCount)", subtitle: "Acts", systemImage: "rectangle.split.3x1")
             Spacer(minLength: 0)
         }
+    }
+
+    /// Number of distinct story acts — the 2A/2B split is a display detail,
+    /// not a separate act.
+    private var distinctActCount: Int {
+        Set(wizard.beats.map(\.act)).count
     }
 
     private func summaryTile(title: String, subtitle: String, systemImage: String) -> some View {
