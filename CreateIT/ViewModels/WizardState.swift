@@ -96,15 +96,29 @@ final class WizardState: ObservableObject {
     }
 
     /// Checks if current state differs from last saved snapshot.
+    /// Only USER INPUT counts: wizard selections made by clicking through steps
+    /// (structure, format, genre mode, genres) are navigation, not content.
+    /// Real unsaved content = title, logline, plot, beat entries, or scenes.
     private func checkForUnsavedChanges() {
         guard let saved = lastSavedSnapshot else {
-            // If we've never saved, consider it unsaved if there's any content.
-            hasUnsavedChanges = !isEffectivelyEmpty()
+            // Never saved: only flag as unsaved if there's actual written content.
+            hasUnsavedChanges = hasUserContent()
             return
         }
 
         let current = snapshot()
         hasUnsavedChanges = !statesEqual(current, saved)
+    }
+
+    /// Whether the project contains user-written content worth saving:
+    /// title, logline, plot, beat entries, or scenes. Wizard selections alone
+    /// (structure/format/genre) do NOT count — those are just navigation.
+    private func hasUserContent() -> Bool {
+        !projectTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+        !logline.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+        !plot.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+        !scenes.isEmpty ||
+        entries.values.contains(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty })
     }
 
     /// Whether the current state is effectively empty (no meaningful content).
@@ -116,17 +130,12 @@ final class WizardState: ObservableObject {
         scenes.isEmpty && entries.values.allSatisfy { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
-    /// Compares two state snapshots for equality — deep comparison of all fields.
+    /// Compares two state snapshots for equality — deep comparison of USER CONTENT only.
+    /// Wizard selections (structure, format, genre mode, genres) are excluded:
+    /// clicking through steps is navigation, not content worth saving.
     private func statesEqual(_ a: StateData, _ b: StateData) -> Bool {
-        // Compare ALL content fields — step is excluded since navigating steps is not a content change.
-        guard a.structure?.rawValue == b.structure?.rawValue,
-              a.medium?.rawValue == b.medium?.rawValue,
-              a.runtime?.label == b.runtime?.label,
-              a.genreMode?.rawValue == b.genreMode?.rawValue,
-              a.primaryGenreTitle == b.primaryGenreTitle,
-              a.secondaryGenreTitle == b.secondaryGenreTitle,
-              a.selectedGenres == b.selectedGenres,
-              a.projectTitle == b.projectTitle,
+        // Compare user-written content fields only.
+        guard a.projectTitle == b.projectTitle,
               a.logline == b.logline,
               a.plot == b.plot else { return false }
 
