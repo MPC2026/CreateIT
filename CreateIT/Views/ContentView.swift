@@ -392,7 +392,8 @@ struct ContentView: View {
                         stepContent
                             .padding(.horizontal, 20)
                             .padding(.vertical, 16)
-                            .frame(maxWidth: 800)
+                            // Scenes step gets ~90% of the container width; other steps stay at 800pt.
+                            .frame(maxWidth: wizard.step == .outline ? .infinity : 800)
                             .frame(maxWidth: .infinity)
                     }
                     .onChange(of: outlineScrollTargetBeatKey) { _, value in
