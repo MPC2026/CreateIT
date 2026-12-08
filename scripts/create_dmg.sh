@@ -58,42 +58,8 @@ chmod -R 755 "$STAGING_DIR/$APP_NAME.app"
 # 3. Create a symlink to Applications folder for the user's convenience
 ln -s /Applications "$STAGING_DIR/Applications"
 
-# 4. Set up DMG window layout using AppleScript to fix white line issue
-echo "🎨 Setting up DMG window layout..."
-
-cat > /tmp/dmg_layout.scpt << 'APPLESCRIPT'
-tell application "Finder"
-    tell disk "CreateIT Installer"
-        open
-        delay 2
-        
-        set current view to icon view
-        set position of window to {100, 100}
-        set size of window to {540, 380}
-        set icon size of icon view options of window to 128
-        
-        set appItem to item "CreateIT.app"
-        set applicationsItem to item "Applications"
-        
-        set position of appItem to {150, 170}
-        set position of applicationsItem to {360, 170}
-        
-        delay 1
-        close
-        delay 1
-        open
-        delay 2
-        
-        update without registering applications
-        delay 1
-    end tell
-end tell
-APPLESCRIPT
-
-# Only run AppleScript if not in CI (GitHub Actions doesn't have GUI)
-if [ "$CI" != "true" ]; then
-    osascript /tmp/dmg_layout.scpt 2>/dev/null || true
-fi
+# 4. DMG window layout is set via the .DS_Store baked into the staging folder
+#    (see below) — no Finder automation, so no windows pop open during builds.
 
 # 5. Build the DMG using hdiutil with optimized settings
 echo "💿 Generating Disk Image..."
