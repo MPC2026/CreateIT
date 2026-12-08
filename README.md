@@ -3,25 +3,30 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 32)**
+> **CreateIT v3.3 (build 33)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b32 shipped
+> > ## ✅ v3.3b33 shipped
 > 
 > ### What changed
 > 
-> ### 🔄 Update Installer — Terminal Self-Closes
-> The update installer's Terminal window now closes itself automatically:
+> ### 🎬 Scenes Page — Act Lane Board (3-Act)
+> The Scenes step is now organized like a beat-sheet infographic:
 > 
-> - After the update installs and CreateIT relaunches, the script waits 2 seconds
-> - Then it tells Terminal to close the window — no manual closing needed
-> - Fully hands-off update flow from click to relaunch
+> - **Act lanes** — one horizontal lane per act with a vivid vertical act label (Act I violet, Act II magenta, Act III lime)
+> - **Beat columns** — each beat is a column with its title and scene count
+> - **Index-card scene tiles** — compact cards showing scene number, title, and summary preview; click to open the full editor
+> - **Horizontal scroll** — beats flow left-to-right within each act lane
+> - **Add scene** — empty beats show a dashed "Add scene" placeholder
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b31...v3.3b32
+> 5-act layout support coming next.
+> 
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b32...v3.3b33
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b32)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b33)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
