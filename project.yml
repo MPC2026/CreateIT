@@ -8,7 +8,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "3.3"
-    CURRENT_PROJECT_VERSION: "72"
+    CURRENT_PROJECT_VERSION: "73"
     GENERATE_INFOPLIST_FILE: YES
     PRODUCT_NAME: CreateIT
 targets:
@@ -19,6 +19,7 @@ targets:
       - path: CreateIT
     resources:
       - path: CreateIT/Resources/ReleasePreviewTemplate.md
+      - path: CreateIT/Resources/Save_The_Cat.fdxt
     info:
       path: CreateIT/Info.plist
       properties:

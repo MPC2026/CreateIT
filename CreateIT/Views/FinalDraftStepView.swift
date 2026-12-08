@@ -859,18 +859,12 @@ struct FinalDraftStepView: View {
         panel.canCreateDirectories = true
 
         if panel.runModal() == .OK, let url = panel.url {
-            // Force the card style so beats land on Final Draft's Beat Board
-            // as cards (Scene Heading + Synopsis), regardless of the current
-            // Export Options picker.
-            let fdx = FDXExporter.export(
-                from: wizard,
-                beatElement: .card,
-                includeGuidance: includeGuidance,
-                includeSceneScript: false,
-                beatsOnly: true)
-
+            // Native template-based export: clone Final Draft's own beat-sheet
+            // template and modify it with a real XML parser, preserving all
+            // native settings (ElementSettings, macros, Story Map, etc.).
             do {
-                try fdx.write(to: url, atomically: true, encoding: .utf8)
+                let data = try FDTemplateExporter.export(wizard: wizard)
+                try data.write(to: url, options: .atomic)
                 NSWorkspace.shared.open(url)
                 statusMessage = "Exported beat sheet to \(url.lastPathComponent) — opening in Final Draft."
                 statusIsError = false
