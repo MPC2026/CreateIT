@@ -141,6 +141,12 @@ enum FDXExporter {
         let title = wizard.projectTitle.isEmpty ? "Untitled" : wizard.projectTitle
         let credit = creditLine(for: wizard)
 
+        // Beat Board canvas: Final Draft stores beats in DisplayBoards /
+        // DisplayBoard Type="Beat" (positions) + ListItems / ListItem
+        // Type="Beat" (title + body text), matched by Id. This is the real
+        // FD13 beat-board format — script paragraphs alone never become beats.
+        let beatBoardXML = beatsOnly ? beatBoardSection(for: wizard) : ""
+
         return """
         <?xml version="1.0" encoding="UTF-8" standalone="no"?>
         <FinalDraft DocumentType="Script" Template="No" Version="5">
@@ -162,7 +168,71 @@ enum FDXExporter {
               </Paragraph>
             </Content>
           </TitlePage>
-        </FinalDraft>
+        \(beatBoardXML)</FinalDraft>
+        """
+    }
+
+    /// Builds the Final Draft Beat Board XML (DisplayBoards + ListItems)
+    /// from the wizard's beats, laid out in act rows like the beat-sheet
+    /// infographic: Act 1 → Act 2A → Act 2B → Act 3, left to right.
+    @MainActor
+    private static func beatBoardSection(for wizard: WizardState) -> String {
+        // Card geometry (points, FD canvas units).
+        let cardWidth = 200
+        let cardHeight = 140
+        let hGap = 40
+        let vGap = 60
+        let startX = 80
+        let startY = 80
+
+        // Group beats by act for row layout.
+        let beats = wizard.beats
+        let acts = Array(Set(beats.map(\.act))).sorted()
+
+        var boardItems = ""
+        var listItems = ""
+        var y = startY
+
+        for act in acts {
+            let actBeats = beats.filter { $0.act == act }
+            var x = startX
+            for beat in actBeats {
+                let id = UUID().uuidString.lowercased()
+                let written = wizard.entries[beat.key]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let body = written.isEmpty ? beat.purpose : written
+                let title = beat.title
+
+                // Position item on the canvas.
+                boardItems += """
+                      <Item Id="\(id)" Left="\(x)" Top="\(y)" Width="\(cardWidth)" Height="\(cardHeight)" />
+
+                """
+
+                // Text item (title + body) matched by Id.
+                listItems += """
+                      <ListItem Type="Beat" Id="\(id)" Title="\(escape(title))" Color="#FFFFFFFFFFFF">
+                        <Content>
+                          <Paragraph Type="General" Alignment="Left">
+                            <Text Style="">\(escape(body))</Text>
+                          </Paragraph>
+                        </Content>
+                      </ListItem>
+
+                """
+
+                x += cardWidth + hGap
+            }
+            y += cardHeight + vGap
+        }
+
+        return """
+          <DisplayBoards>
+            <DisplayBoard Type="Beat" Id="\(UUID().uuidString.lowercased())" Height="10000" Width="24000" ZoomLevel="100.000" ScrollOrigin="0,0">
+        \(boardItems)    </DisplayBoard>
+          </DisplayBoards>
+          <ListItems>
+        \(listItems)  </ListItems>
+
         """
     }
 
