@@ -413,8 +413,11 @@ final class GitHubUpdateService: ObservableObject {
         rm -rf "$DMG_PATH" "$MOUNT_POINT"
 
         echo ""
-        echo "✨ Done! You can close this window."
-        sleep 3
+        echo "✨ Done! Closing this window..."
+        sleep 2
+
+        # Self-close: tell Terminal to close the front window (this script's window).
+        osascript -e 'tell application "Terminal" to close front window' 2>/dev/null || true
         exit 0
         """
     }
