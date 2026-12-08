@@ -388,12 +388,12 @@ struct ContentView: View {
         ZStack {
             VStack(spacing: 0) {
                 ScrollViewReader { proxy in
-                    ScrollView([.vertical, .horizontal]) {
+                    ScrollView(.vertical) {
                         stepContent
                             .padding(.horizontal, 20)
                             .padding(.vertical, 16)
-                            // Scenes step gets ~80% of the container width; other steps stay at 800pt.
-                            // Horizontal scroll kicks in automatically if the layout overflows.
+                            // Scenes step fills the container width; other steps stay at 800pt.
+                            // Overflowing scene lanes scroll horizontally inside the lane itself.
                             .frame(maxWidth: wizard.step == .outline ? .infinity : 800)
                             .frame(maxWidth: .infinity)
                     }
