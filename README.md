@@ -3,24 +3,23 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 44)**
+> **CreateIT v3.3 (build 45)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b44 shipped
+> > ## ✅ v3.3b45 shipped
 > 
 > ### What changed
 > 
-> ### 🎬 Act Scenes — Add, Drag & Stack
-> - **"+ Add Scene" per act** — each act lane header now has an Add Scene button that creates a free-floating scene in that act
-> - **Drag to place** — drag any scene card onto another scene's card to move it into that beat's column (unassigned scenes go straight into a category)
-> - **Unassigned tray** — scenes without a beat appear in a horizontal tray at the bottom of the act, ready to drag into place
-> - **Stack of 3** — scenes stack up to 3 per beat column; overflow continues in a new column under the same beat (no new category)
+> ### 🎬 Beat Columns — Wider + Sideways Scroll
+> - **Columns widen past 3 scenes** — a beat with more than 3 scenes now expands horizontally so each stack of 3 gets its own full-width sub-column
+> - **Sideways scroll on overflow** — if the beat columns exceed the lane width, the act lane scrolls horizontally instead of squeezing
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b43...v3.3b44
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b44...v3.3b45
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b44)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b45)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
