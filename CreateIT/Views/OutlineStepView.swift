@@ -317,22 +317,20 @@ struct OutlineStepView: View {
         let tint = actLaneColor(for: section.act)
 
         return HStack(alignment: .top, spacing: 0) {
-            // Vertical act label bar.
-            VStack {
-                Text(section.label.uppercased())
-                    .font(.system(size: settings.scaled(11), weight: .heavy))
-                    .foregroundStyle(.white)
-                    .rotationEffect(.degrees(-90))
-                    .fixedSize()
-                    .padding(.vertical, 8)
-            }
-            .frame(width: 34)
-            .background(
-                LinearGradient(
-                    colors: [tint, tint.opacity(0.75)],
-                    startPoint: .top,
-                    endPoint: .bottom))
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            // Vertical act label bar — sized to fit the rotated text so nothing is cut off.
+            Text(section.label.uppercased())
+                .font(.system(size: settings.scaled(11), weight: .heavy))
+                .foregroundStyle(.white)
+                .rotationEffect(.degrees(-90))
+                .fixedSize()
+                .padding(.vertical, 10)
+                .frame(width: 34)
+                .background(
+                    LinearGradient(
+                        colors: [tint, tint.opacity(0.75)],
+                        startPoint: .top,
+                        endPoint: .bottom))
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
 
             // Beat columns for this act.
             ScrollView(.horizontal, showsIndicators: false) {
@@ -362,12 +360,13 @@ struct OutlineStepView: View {
             .map(\.id)
 
         return VStack(alignment: .leading, spacing: 8) {
-            // Beat title header.
-            HStack(spacing: 6) {
+            // Beat title header — wraps to two lines so long titles stay readable.
+            HStack(alignment: .top, spacing: 6) {
                 Text(beat.title)
                     .font(.system(size: settings.scaled(11), weight: .bold))
                     .foregroundStyle(.primary)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text("\(sceneIDs.count)")
                     .font(.system(size: settings.scaled(9), weight: .bold))
                     .foregroundStyle(tint)
@@ -376,6 +375,7 @@ struct OutlineStepView: View {
                     .background(Capsule().fill(tint.opacity(0.18)))
             }
             .frame(width: 150, alignment: .leading)
+            .frame(minHeight: 30, alignment: .topLeading)
 
             // Scene cards for this beat.
             if sceneIDs.isEmpty {
@@ -428,17 +428,24 @@ struct OutlineStepView: View {
                     }
                 }
 
-                if !scene.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Text(scene.title)
+                // Scene title — only shown when it differs from the generic "Scene N"
+                // placeholder, so cards don't repeat the scene number twice.
+                let trimmedTitle = scene.title.trimmingCharacters(in: .whitespacesAndNewlines)
+                let isGenericTitle = trimmedTitle.isEmpty
+                    || trimmedTitle.caseInsensitiveCompare("Scene \(scene.beatSceneNumber)") == .orderedSame
+                    || trimmedTitle == "New Scene"
+                if !isGenericTitle {
+                    Text(trimmedTitle)
                         .font(.system(size: settings.scaled(10), weight: .semibold))
                         .foregroundStyle(.primary)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Text(summaryPreview.isEmpty ? "Tap to write…" : summaryPreview)
                     .font(.system(size: settings.scaled(9)))
                     .foregroundStyle(summaryPreview.isEmpty ? .tertiary : .secondary)
-                    .lineLimit(3)
+                    .lineLimit(4)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -446,6 +453,7 @@ struct OutlineStepView: View {
             }
             .padding(8)
             .frame(width: 150, height: 96, alignment: .topLeading)
+            .fixedSize(horizontal: false, vertical: true)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(isActive ? tint.opacity(0.16) : Color.white.opacity(0.05)))
