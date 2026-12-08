@@ -3,23 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 49)**
+> **CreateIT v3.3 (build 50)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b49 shipped
+> > ## ✅ v3.3b50 shipped
 > 
 > ### What changed
 > 
-> ### 🎛️ Layout Toggle — Compact & Professional
-> - Removed the big "Layout" segmented picker and its dead space
-> - The layout switcher is now a small icon toggle (grid / beat-sheet icons) tucked into the right side of the action bar, next to Draft / Sync / Add Scene
-> - Active layout highlights in accent color; hover tooltips explain each option
+> ### 🔄 Update Terminal — Closes Itself Reliably
+> The update installer's Terminal window now closes itself after the update completes:
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b48...v3.3b49
+> - The script finds the exact Terminal window running it (matched by TTY) and closes that window directly
+> - No "Terminate?" prompt, no manual clicking
+> - Fully hands-off: click Install → watch progress → app relaunches → window disappears
+> 
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b49...v3.3b50
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b49)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b50)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
