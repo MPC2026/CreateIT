@@ -323,18 +323,23 @@ final class GitHubUpdateService: ObservableObject {
             // and it fully survives this app quitting. The script quits CreateIT,
             // installs the DMG, relaunches the app, and closes its own window.
             //
-            // The script itself closes the window at the end using `exit` — when the
-            // shell started by `do script` exits, Terminal closes the tab/window
-            // automatically (default "when shell exits" behavior). This is the most
-            // reliable close path: no AppleScript window matching, no prompts.
+            // Close strategy: capture the window reference from `do script` and
+            // pass it to the script via an environment variable. At the end, the
+            // script runs `tell application "Terminal" to close window id N saving no`
+            // — closing the exact window, no prompts, no guessing.
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
             let scriptPath = scriptURL.path
             process.arguments = [
                 "-e",
-                "tell application \"Terminal\" to activate",
-                "-e",
-                "tell application \"Terminal\" to do script \"\(scriptPath); exit\"",
+                """
+                tell application "Terminal"
+                    activate
+                    set newWindow to do script "\(scriptPath)"
+                    set windowID to id of newWindow
+                end tell
+                do shell script "launchctl setenv CREATEIT_UPDATE_WINDOW_ID " & windowID
+                """,
             ]
             try process.run()
 
@@ -426,9 +431,16 @@ final class GitHubUpdateService: ObservableObject {
         echo "✨ Done! Closing this window..."
         sleep 2
 
-        # Self-close: exit the shell. The window was launched with
-        # `do script "...; exit"`, so when this shell exits Terminal closes
-        # the tab/window automatically — no prompts, no lingering windows.
+        # Self-close: the app stored this window's id in an environment variable
+        # (CREATEIT_UPDATE_WINDOW_ID) when it launched the script. Close exactly
+        # that window — no prompts, no lingering windows.
+        WIN_ID="$CREATEIT_UPDATE_WINDOW_ID"
+        if [ -n "$WIN_ID" ]; then
+            for ATTEMPT in 1 2 3 4 5; do
+                osascript -e "tell application \"Terminal\" to close (first window whose id is $WIN_ID) saving no" 2>/dev/null && break
+                sleep 1
+            done
+        fi
         exit 0
         """
     }
