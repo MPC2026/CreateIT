@@ -3,25 +3,30 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 61)**
+> **CreateIT v3.3 (build 62)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b61 shipped
+> > ## ✅ v3.3b62 shipped
 > 
 > ### What changed
 > 
-> ### 🔄 Update Terminal — Closes via Window ID (env var)
-> The update installer's Terminal window now closes reliably:
+> ### ✍️ Script Editor — Proper Screenplay Indentation
+> Fixed the formatting so elements line up like a real screenplay:
 > 
-> - **Window ID capture** — when the installer launches, the app captures the Terminal window id and passes it to the script via a `launchctl` environment variable
-> - **Targeted close** — at the end, the script closes that exact window by id (with retries), no prompts, no guessing
-> - Fixes the window staying open after "[Process completed]"
+> - **Dialogue** now indents to column ~10 (under the character cue at column ~22)
+> - **Character** cue at column ~22, **Parenthetical** at column ~17
+> - **Scene heading / Action** at column 0, **Transition** at column ~40
+> - ACTION now resets the character cue state too
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b60...v3.3b61
+> ### 📦 Update Installer — No More Finder Window
+> - The DMG now mounts with `-noopen`, so Finder no longer pops open the "copy to Applications" window during updates
+> 
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b61...v3.3b62
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b61)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b62)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
