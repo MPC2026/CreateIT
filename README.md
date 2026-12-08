@@ -3,29 +3,25 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 62)**
+> **CreateIT v3.3 (build 64)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b62 shipped
+> > ## ✅ v3.3b64 shipped
 > 
 > ### What changed
 > 
-> ### ✍️ Script Editor — Proper Screenplay Indentation
-> Fixed the formatting so elements line up like a real screenplay:
+> ### 📦 DMG Build — No More Finder Windows
+> Removed the Finder AppleScript automation from `create_dmg.sh`:
 > 
-> - **Dialogue** now indents to column ~10 (under the character cue at column ~22)
-> - **Character** cue at column ~22, **Parenthetical** at column ~17
-> - **Scene heading / Action** at column 0, **Transition** at column ~40
-> - ACTION now resets the character cue state too
+> - **No windows open during builds** — the script no longer tells Finder to open/mount/reopen the installer disk for layout
+> - The DMG still packages correctly; layout polish can be added later via a baked-in `.DS_Store` if desired
 > 
-> ### 📦 Update Installer — No More Finder Window
-> - The DMG now mounts with `-noopen`, so Finder no longer pops open the "copy to Applications" window during updates
-> 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b61...v3.3b62
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b63...v3.3b64
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b62)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b64)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
