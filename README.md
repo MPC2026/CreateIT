@@ -3,24 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 54)**
+> **CreateIT v3.3 (build 55)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b54 shipped
+> > ## ✅ v3.3b55 shipped
 > 
 > ### What changed
 > 
-> ### 🐛 Fixed: Acts Count
-> The summary tile now shows the correct act count:
+> ### 🐛 Fixed: New Project No Longer Prompts to Save
+> Clicking "New Project" (or New Draft) no longer triggers the unsaved-changes alert:
 > 
-> - **3-Act structure shows "3 Acts"** — Act II split into 2A/2B lanes is a display detail, not separate acts
-> - Counts distinct story acts from the beat data, so 5-act structures still show their true count
+> - **Root cause** — resetting the wizard changed the step and cleared content, which the change detector saw as "unsaved edits"
+> - **Fix** — starting a new draft now bumps the project-open token (activating the alert suppression window) and marks the fresh state as the saved baseline
+> - Selecting 3-Act or 5-Act after New Project goes straight through
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b53...v3.3b54
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b54...v3.3b55
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b54)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b55)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
