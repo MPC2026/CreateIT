@@ -3,26 +3,27 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 66)**
+> **CreateIT v3.3 (build 67)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b66 shipped
+> > ## ✅ v3.3b67 shipped
 > 
 > ### What changed
 > 
-> ### 📤 Beat Sheet .fdx Export
-> New button on the Final Draft page: **Export Beat Sheet .fdx…**
+> ### 🔄 Update Flow — Full Sequence Restored
+> The update installer now runs the complete flow again:
 > 
-> - Exports ONLY the beat sheet — acts, beats, and your written beat text — into a new Final Draft file
-> - No scene script section, matching the beat-sheet-only Final Draft documents
-> - Respects your Export Options (beat page style, guidance toggle)
-> - Saves as "[Title] Beat Sheet.fdx" and opens it in Final Draft automatically
+> 1. **Closes CreateIT** (graceful quit, force-kill after 10s)
+> 2. **Installs the update** from the DMG
+> 3. **Relaunches CreateIT** automatically
+> 4. **Closes the Terminal window** — via AppleScript close after the relaunch, so no lingering windows and no "Terminate?" prompt
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b65...v3.3b66
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b66...v3.3b67
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b66)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b67)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
