@@ -288,18 +288,176 @@ struct OutlineStepView: View {
 
     private var sceneBoard: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 12) {
-                ForEach(wizard.orderedScenes) { scene in
-                    SceneCardView(
-                        scene: scene,
-                        beat: wizard.beat(for: scene.beatKey),
-                        isSelected: editingScene?.id == scene.id,
-                        laneColor: laneColor(for: scene.act)) {
-                            selectScene(scene.id)
-                        }
+            LazyVStack(alignment: .leading, spacing: 16) {
+                ForEach(actSections) { section in
+                    actLane(section)
                 }
             }
             .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+        }
+    }
+
+    // MARK: - Act Lane (index-card board layout)
+
+    /// Vivid lane colors per act, matching the beat-sheet infographic style.
+    private func actLaneColor(for act: Int) -> Color {
+        switch act {
+        case 1: return Color(red: 0.48, green: 0.35, blue: 0.95)   // violet
+        case 2: return Color(red: 0.95, green: 0.20, blue: 0.55)   // magenta
+        case 3: return Color(red: 0.62, green: 0.85, blue: 0.20)   // lime
+        default: return Color(red: 0.10, green: 0.80, blue: 0.80)  // teal
+        }
+    }
+
+    /// One horizontal act lane: vertical act label on the left, beat columns on the right.
+    private func actLane(_ section: ActSection) -> some View {
+        let tint = actLaneColor(for: section.act)
+
+        return HStack(alignment: .top, spacing: 0) {
+            // Vertical act label bar.
+            VStack {
+                Text(section.label.uppercased())
+                    .font(.system(size: settings.scaled(11), weight: .heavy))
+                    .foregroundStyle(.white)
+                    .rotationEffect(.degrees(-90))
+                    .fixedSize()
+                    .padding(.vertical, 8)
+            }
+            .frame(width: 34)
+            .background(
+                LinearGradient(
+                    colors: [tint, tint.opacity(0.75)],
+                    startPoint: .top,
+                    endPoint: .bottom))
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+            // Beat columns for this act.
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 14) {
+                    ForEach(section.beats) { beat in
+                        beatColumn(beat, tint: tint)
+                    }
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+            }
+        }
+        .frame(minHeight: 190)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.black.opacity(0.35)))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(tint.opacity(0.18)))
+    }
+
+    /// One beat column: title header + stacked scene cards.
+    private func beatColumn(_ beat: BeatTemplate, tint: Color) -> some View {
+        let sceneIDs = wizard.scenes
+            .filter { $0.beatKey == beat.key }
+            .sorted { $0.beatSceneNumber < $1.beatSceneNumber }
+            .map(\.id)
+
+        return VStack(alignment: .leading, spacing: 8) {
+            // Beat title header.
+            HStack(spacing: 6) {
+                Text(beat.title)
+                    .font(.system(size: settings.scaled(11), weight: .bold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                Text("\(sceneIDs.count)")
+                    .font(.system(size: settings.scaled(9), weight: .bold))
+                    .foregroundStyle(tint)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 1)
+                    .background(Capsule().fill(tint.opacity(0.18)))
+            }
+            .frame(width: 150, alignment: .leading)
+
+            // Scene cards for this beat.
+            if sceneIDs.isEmpty {
+                Button {
+                    addScene(toBeat: beat)
+                } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: "plus")
+                            .font(.system(size: settings.scaled(12), weight: .semibold))
+                        Text("Add scene")
+                            .font(.system(size: settings.scaled(9)))
+                    }
+                    .foregroundStyle(.secondary)
+                    .frame(width: 150, height: 74)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4])))
+                }
+                .buttonStyle(.plain)
+            } else {
+                VStack(spacing: 8) {
+                    ForEach(sceneIDs, id: \.self) { sceneID in
+                        if let index = sceneIndex(for: sceneID) {
+                            sceneIndexCard(wizard.scenes[index], tint: tint, index: index)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// A compact index-card style scene tile.
+    private func sceneIndexCard(_ scene: SceneOutlineScene, tint: Color, index: Int) -> some View {
+        let isActive = activeSceneID == scene.id
+        let summaryPreview = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        return Button {
+            selectScene(scene.id)
+        } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text(wizard.sceneNumberLabel(for: scene.id))
+                        .font(.system(size: settings.scaled(9), weight: .bold))
+                        .foregroundStyle(tint)
+                    Spacer(minLength: 0)
+                    if !summaryPreview.isEmpty {
+                        Image(systemName: "text.alignleft")
+                            .font(.system(size: settings.scaled(8)))
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+
+                if !scene.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(scene.title)
+                        .font(.system(size: settings.scaled(10), weight: .semibold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                }
+
+                Text(summaryPreview.isEmpty ? "Tap to write…" : summaryPreview)
+                    .font(.system(size: settings.scaled(9)))
+                    .foregroundStyle(summaryPreview.isEmpty ? .tertiary : .secondary)
+                    .lineLimit(3)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                Spacer(minLength: 0)
+            }
+            .padding(8)
+            .frame(width: 150, height: 96, alignment: .topLeading)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(isActive ? tint.opacity(0.16) : Color.white.opacity(0.05)))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(isActive ? tint : tint.opacity(0.22), lineWidth: isActive ? 1.5 : 1))
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering in
+            if hovering {
+                hoveredSceneID = scene.id
+            } else if hoveredSceneID == scene.id {
+                hoveredSceneID = nil
+            }
         }
     }
 
