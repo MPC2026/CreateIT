@@ -11,6 +11,14 @@ struct EditSceneView: View {
     
     @State private var title: String
     @State private var summary: String
+    @State private var storyBeat: String
+    @State private var povCharacter: String
+    @State private var locationTime: String
+    @State private var action: String
+    @State private var conflict: String
+    @State private var emotionalChangeStart: String
+    @State private var emotionalChangeEnd: String
+    @State private var outcome: String
     @State private var isDraftingWithAI = false
     @State private var draftStatus: String?
     /// Suppresses the onChange unmark while we programmatically set AI-generated text.
@@ -21,6 +29,14 @@ struct EditSceneView: View {
         self.onSave = onSave
         _title = State(initialValue: scene.title)
         _summary = State(initialValue: scene.summary)
+        _storyBeat = State(initialValue: scene.storyBeat ?? "")
+        _povCharacter = State(initialValue: scene.povCharacter ?? "")
+        _locationTime = State(initialValue: scene.locationTime ?? "")
+        _action = State(initialValue: scene.action ?? "")
+        _conflict = State(initialValue: scene.conflict ?? "")
+        _emotionalChangeStart = State(initialValue: scene.emotionalChangeStart ?? "")
+        _emotionalChangeEnd = State(initialValue: scene.emotionalChangeEnd ?? "")
+        _outcome = State(initialValue: scene.outcome ?? "")
     }
     
     var body: some View {
@@ -65,7 +81,62 @@ struct EditSceneView: View {
                     .textFieldStyle(.roundedBorder)
                     .padding(.vertical, 8)
             }
-            
+
+            // Scene details grid: Act/Beat, POV, Location/Time
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Scene Details")
+                    .font(.system(size: settings.scaled(11), weight: .semibold))
+                    .foregroundStyle(.primary)
+
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Act / Story beat")
+                            .font(.system(size: settings.scaled(10), weight: .medium))
+                            .foregroundStyle(.secondary)
+                        TextField("e.g. Act 2 — Catalyst", text: $storyBeat)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("POV / Character")
+                            .font(.system(size: settings.scaled(10), weight: .medium))
+                            .foregroundStyle(.secondary)
+                        TextField("Whose scene is it?", text: $povCharacter)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                }
+
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Location / Time")
+                            .font(.system(size: settings.scaled(10), weight: .medium))
+                            .foregroundStyle(.secondary)
+                        TextField("e.g. Kitchen — night", text: $locationTime)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                }
+            }
+
+            // Action / Conflict / Outcome fields
+            VStack(alignment: .leading, spacing: 10) {
+                compactField("Action — What happens?", placeholder: "What happens in this scene?", text: $action)
+                compactField("Conflict — What does the character want, and what stands in the way?", placeholder: "Want vs. obstacle", text: $conflict)
+                compactField("Outcome — What changes as a result of the scene?", placeholder: "What shifts by the end?", text: $outcome)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Emotional change (+/−)")
+                        .font(.system(size: settings.scaled(10), weight: .medium))
+                        .foregroundStyle(.secondary)
+                    HStack(spacing: 12) {
+                        TextField("Starting state", text: $emotionalChangeStart)
+                            .textFieldStyle(.roundedBorder)
+                        Image(systemName: "arrow.right")
+                            .foregroundStyle(.secondary)
+                        TextField("Ending state", text: $emotionalChangeEnd)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                }
+            }
+
             // Summary field
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
@@ -172,7 +243,7 @@ struct EditSceneView: View {
             .frame(maxWidth: .infinity)
         }
         .padding(24)
-        .frame(minWidth: 860, idealWidth: 960, minHeight: 640, idealHeight: 710)
+        .frame(minWidth: 860, idealWidth: 960, minHeight: 760, idealHeight: 860)
     }
     
     private func laneColor(for act: Int) -> Color {
@@ -183,11 +254,58 @@ struct EditSceneView: View {
         default: return .purple
         }
     }
-    
+
+    /// A labeled multi-line text field for the compact scene detail fields.
+    @ViewBuilder
+    private func compactField(_ label: String, placeholder: String, text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label)
+                .font(.system(size: settings.scaled(10), weight: .medium))
+                .foregroundStyle(.secondary)
+            TextEditor(text: text)
+                .font(.system(size: settings.scaled(12)))
+                .frame(minHeight: 48, maxHeight: 72)
+                .scrollContentBackground(.hidden)
+                .padding(6)
+                .background(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(Color(nsColor: .textBackgroundColor))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.12))
+                )
+                .overlay(alignment: .topLeading) {
+                    if text.wrappedValue.isEmpty {
+                        Text(placeholder)
+                            .font(.system(size: settings.scaled(12)))
+                            .foregroundStyle(.tertiary)
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 13)
+                            .allowsHitTesting(false)
+                    }
+                }
+        }
+    }
+
     private func save() {
         var updatedScene = scene
         updatedScene.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         updatedScene.summary = summary.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        func optionalTrim(_ value: String) -> String? {
+            let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+            return trimmed.isEmpty ? nil : trimmed
+        }
+
+        updatedScene.storyBeat = optionalTrim(storyBeat)
+        updatedScene.povCharacter = optionalTrim(povCharacter)
+        updatedScene.locationTime = optionalTrim(locationTime)
+        updatedScene.action = optionalTrim(action)
+        updatedScene.conflict = optionalTrim(conflict)
+        updatedScene.emotionalChangeStart = optionalTrim(emotionalChangeStart)
+        updatedScene.emotionalChangeEnd = optionalTrim(emotionalChangeEnd)
+        updatedScene.outcome = optionalTrim(outcome)
         onSave(updatedScene)
         dismiss()
     }
@@ -220,14 +338,28 @@ struct EditSceneView: View {
                 )
                 
                 if let cleaned = draft?.trimmingCharacters(in: .whitespacesAndNewlines), !cleaned.isEmpty {
+                    let parsed = AIAssistant.parseSceneDraft(cleaned)
                     suppressUnmark = true
-                    summary = cleaned
+
+                    if let newSummary = parsed.summary {
+                        summary = newSummary
+                    } else {
+                        summary = cleaned
+                    }
+                    if let pov = parsed.pov { povCharacter = pov }
+                    if let loc = parsed.location { locationTime = loc }
+                    if let action = parsed.action { self.action = action }
+                    if let conflict = parsed.conflict { self.conflict = conflict }
+                    if let start = parsed.emotionStart { emotionalChangeStart = start }
+                    if let end = parsed.emotionEnd { emotionalChangeEnd = end }
+                    if let outcome = parsed.outcome { self.outcome = outcome }
+
                     // Re-apply the mark after onChange has had a chance to fire.
                     DispatchQueue.main.async {
-                        ai.markAIWritten("scene:\(scene.id.uuidString)", text: cleaned)
+                        ai.markAIWritten("scene:\(scene.id.uuidString)", text: self.summary)
                         suppressUnmark = false
                     }
-                    draftStatus = "Scene summary updated with AI assistance"
+                    draftStatus = "Scene updated with AI assistance"
                 } else {
                     draftStatus = "AI could not generate scene content"
                 }

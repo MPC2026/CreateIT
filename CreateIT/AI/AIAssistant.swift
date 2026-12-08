@@ -118,8 +118,17 @@ enum AIAssistMode: String, CaseIterable, Identifiable {
                 You are a professional screenwriting assistant helping a writer build a scene \
                 outline from story beats. \(position) Turn the provided beat material into a concise scene \
                 outline entry for one scene within the beat. Keep it specific, cinematic, and \
-                easy to edit by hand. Return 1–3 present-tense sentences only, with no heading, \
-                label, or commentary.
+                easy to edit by hand.
+
+                Respond in exactly this plain-text format, one field per line, no commentary:
+                SUMMARY: 1–3 present-tense sentences describing the scene.
+                POV: the character whose scene this is.
+                LOCATION: setting and time of day.
+                ACTION: what happens, in one or two sentences.
+                CONFLICT: what the character wants and what stands in the way.
+                EMOTION_START: the character's emotional state at the start of the scene.
+                EMOTION_END: the character's emotional state at the end of the scene.
+                OUTCOME: what changes as a result of this scene.
 
                 IMPORTANT: Each scene must be unique and distinct from other scenes in the same beat. 
                 Focus on creating a progressive sequence where each scene builds on the previous one.
@@ -488,7 +497,7 @@ final class AIAssistant: ObservableObject {
                  system: system,
                  user: user,
                  temperature: temperature,
-                 maxTokens: 500)
+                 maxTokens: 800)
              markAIWritten("scene:\(sceneID.uuidString)", text: result)
              return result
          } catch {
@@ -496,6 +505,56 @@ final class AIAssistant: ObservableObject {
              connection = .failed(error.localizedDescription)
              return nil
          }
+    }
+
+    /// Parses the structured scene draft response into a SceneOutlineScene patch.
+    /// Returns nil when the response has no recognizable SUMMARY field (e.g. guide/coach modes).
+    static func parseSceneDraft(_ response: String) -> (
+        summary: String?, pov: String?, location: String?, action: String?,
+        conflict: String?, emotionStart: String?, emotionEnd: String?, outcome: String?
+    ) {
+        let labels = ["SUMMARY", "POV", "LOCATION", "ACTION", "CONFLICT",
+                      "EMOTION_START", "EMOTION_END", "OUTCOME"]
+        var fields: [String: String] = [:]
+        var currentLabel: String? = nil
+        var buffer: [String] = []
+
+        func flush() {
+            if let label = currentLabel {
+                let value = buffer.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+                if !value.isEmpty { fields[label] = value }
+            }
+        }
+
+        for rawLine in response.split(separator: "\n", omittingEmptySubsequences: false) {
+            let line = rawLine.trimmingCharacters(in: .whitespaces)
+            var matchedLabel: String? = nil
+            for label in labels {
+                if line.uppercased().hasPrefix(label + ":") || line.uppercased().hasPrefix(label + " -") {
+                    matchedLabel = label
+                    break
+                }
+            }
+            if let matchedLabel {
+                flush()
+                currentLabel = matchedLabel
+                let value = line.dropFirst(matchedLabel.count).trimmingCharacters(
+                    in: CharacterSet(charactersIn: " :-"))
+                buffer = value.isEmpty ? [] : [value]
+            } else if currentLabel != nil {
+                buffer.append(line)
+            }
+        }
+        flush()
+
+        guard fields["SUMMARY"] != nil || !fields.isEmpty else { return (nil, nil, nil, nil, nil, nil, nil, nil) }
+        func clean(_ key: String) -> String? {
+            guard let value = fields[key] else { return nil }
+            let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+            return trimmed.isEmpty ? nil : trimmed
+        }
+        return (clean("SUMMARY"), clean("POV"), clean("LOCATION"), clean("ACTION"),
+                clean("CONFLICT"), clean("EMOTION_START"), clean("EMOTION_END"), clean("OUTCOME"))
     }
 
     /// Generates a beat-by-beat story outline keyed by beat id.

@@ -111,6 +111,27 @@ enum FDXExporter {
                 if !summary.isEmpty {
                     paragraph("Action", summary)
                 }
+
+                // Rich scene card details, when present.
+                func trimmedDetail(_ value: String?) -> String? {
+                    guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
+                    return value
+                }
+                if let pov = trimmedDetail(scene.povCharacter) {
+                    paragraph("Parenthetical", "POV: \(pov)")
+                }
+                if let loc = trimmedDetail(scene.locationTime) {
+                    paragraph("Parenthetical", "Location/Time: \(loc)")
+                }
+                if let conflict = trimmedDetail(scene.conflict) {
+                    paragraph("Parenthetical", "Conflict: \(conflict)")
+                }
+                if let arc = scene.emotionalArcLine {
+                    paragraph("Parenthetical", "Emotional change: \(arc)")
+                }
+                if let outcome = trimmedDetail(scene.outcome) {
+                    paragraph("Parenthetical", "Outcome: \(outcome)")
+                }
             }
         }
 

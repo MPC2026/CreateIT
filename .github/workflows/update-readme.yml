@@ -21,6 +21,7 @@ jobs:
         with:
           script: |
             const fs = require('fs');
+            const template = fs.readFileSync('CreateIT/Resources/ReleasePreviewTemplate.md', 'utf8');
             const path = 'README.md';
             const markerStart = '<!-- RELEASE_PREVIEW_START -->';
             const markerEnd = '<!-- RELEASE_PREVIEW_END -->';
@@ -39,21 +40,15 @@ jobs:
               : 'recently';
 
             const body = (release.body || '').trim();
-            
-            // Build the preview in the style shown: title with emoji, "What changed" section, bullet points
-            const previewBody = `## ✅ ${release.name || release.tag_name} shipped
-
-### What changed
-
-${body}
-
----
-
-**Shipped as ${release.tag_name}**
-- ✅ Debug + Release builds succeed  
-- ✅ DMG verified to contain correct build before publishing  
-- ✅ Tag pushed, release live: [${release.html_url}](${release.html_url})
-`;
+            const quoteBody = (text) => {
+              const source = text || 'GitHub release notes are available on the Releases page.';
+              return source.split(/\r?\n/).map((line) => `> ${line}`).join('\n');
+            };
+            const previewBody = template
+              .replace(/{{title}}/g, release.name || release.tag_name)
+              .replace(/{{published}}/g, published)
+              .replace(/{{body}}/g, quoteBody(body))
+              .replace(/{{url}}/g, release.html_url);
 
             const preview = [
               markerStart,

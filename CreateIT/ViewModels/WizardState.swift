@@ -517,12 +517,27 @@ final class WizardState: ObservableObject {
                 for scene in beatScenes.sorted(by: { $0.beatSceneNumber < $1.beatSceneNumber }) {
                     lines.append("")
                     lines.append("• \(scene.title) [\(scene.beatSceneNumber)]")
+
+                    func detailLine(_ label: String, _ value: String?) -> String? {
+                        guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
+                        return "  \(label): \(value)"
+                    }
+
+                    if let pov = detailLine("POV", scene.povCharacter) { lines.append(pov) }
+                    if let loc = detailLine("Location/Time", scene.locationTime) { lines.append(loc) }
+                    if let storyBeat = detailLine("Story beat", scene.storyBeat) { lines.append(storyBeat) }
+
                     let summary = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
                     if summary.isEmpty {
                         lines.append("  (No scene summary yet)")
                     } else {
                         lines.append("  \(summary)")
                     }
+
+                    if let action = detailLine("Action", scene.action) { lines.append(action) }
+                    if let conflict = detailLine("Conflict", scene.conflict) { lines.append(conflict) }
+                    if let arc = scene.emotionalArcLine { lines.append("  Emotional change: \(arc)") }
+                    if let outcome = detailLine("Outcome", scene.outcome) { lines.append(outcome) }
                 }
             }
         }

@@ -181,6 +181,20 @@ struct SceneCardView: View {
                             .foregroundStyle(isSelected ? Color.accentColor : .primary)
                     }
 
+                    // POV / Location chips
+                    HStack(spacing: 6) {
+                        if let pov = scene.povCharacter?.trimmingCharacters(in: .whitespacesAndNewlines), !pov.isEmpty {
+                            Label(pov, systemImage: "person.circle")
+                                .font(.system(size: settings.scaled(10), weight: .medium))
+                                .foregroundStyle(.tint)
+                        }
+                        if let loc = scene.locationTime?.trimmingCharacters(in: .whitespacesAndNewlines), !loc.isEmpty {
+                            Label(loc, systemImage: "mappin.and.ellipse")
+                                .font(.system(size: settings.scaled(10), weight: .medium))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+
                     // Summary preview
                     if !scene.summary.isEmpty {
                         Text(scene.summary)
@@ -188,6 +202,22 @@ struct SceneCardView: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(3)
                             .multilineTextAlignment(.leading)
+                    }
+
+                    // Rich detail rows
+                    VStack(alignment: .leading, spacing: 3) {
+                        if let action = scene.action?.trimmingCharacters(in: .whitespacesAndNewlines), !action.isEmpty {
+                            detailRow("Action", value: action)
+                        }
+                        if let conflict = scene.conflict?.trimmingCharacters(in: .whitespacesAndNewlines), !conflict.isEmpty {
+                            detailRow("Conflict", value: conflict)
+                        }
+                        if let arc = scene.emotionalArcLine {
+                            detailRow("Emotion", value: arc)
+                        }
+                        if let outcome = scene.outcome?.trimmingCharacters(in: .whitespacesAndNewlines), !outcome.isEmpty {
+                            detailRow("Outcome", value: outcome)
+                        }
                     }
                 }
 
@@ -211,5 +241,19 @@ struct SceneCardView: View {
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.15), value: hovering)
         .animation(.easeOut(duration: 0.15), value: isSelected)
+    }
+
+    /// A labeled detail line inside the scene card, e.g. "Action: He breaks in."
+    private func detailRow(_ label: String, value: String) -> some View {
+        HStack(alignment: .top, spacing: 4) {
+            Text(label + ":")
+                .font(.system(size: settings.scaled(10), weight: .semibold))
+                .foregroundStyle(.tertiary)
+            Text(value)
+                .font(.system(size: settings.scaled(11)))
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+        }
     }
 }

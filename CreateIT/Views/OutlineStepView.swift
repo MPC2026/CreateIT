@@ -990,8 +990,7 @@ struct OutlineStepView: View {
                             sceneCount: beatScenes.count,
                             seedText: input,
                             wizard: wizard)
-                        let cleaned = (summary ?? input).trimmingCharacters(in: .whitespacesAndNewlines)
-                        wizard.scenes[sceneIndex].summary = cleaned
+                        applySceneDraft(summary ?? input, fallback: input, to: sceneIndex)
                         if wizard.scenes[sceneIndex].title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || wizard.scenes[sceneIndex].title == "New Scene" {
                             wizard.scenes[sceneIndex].title = "Scene \(scenePosition + 1)"
                         }
@@ -1061,13 +1060,35 @@ struct OutlineStepView: View {
 
             let cleaned = summary.trimmingCharacters(in: .whitespacesAndNewlines)
             if let updateIndex = sceneIndex(for: sceneID), wizard.scenes.indices.contains(updateIndex) {
-                wizard.scenes[updateIndex].summary = cleaned
+                applySceneDraft(cleaned, fallback: cleaned, to: updateIndex)
                 if wizard.scenes[updateIndex].title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || wizard.scenes[updateIndex].title == "New Scene" {
                     wizard.scenes[updateIndex].title = "Scene \(wizard.scenes[updateIndex].beatSceneNumber)"
                 }
                 sceneDraftStatus = "Finished drafting \(wizard.sceneNumberLabel(for: sceneID))."
                 sceneDraftError = nil
             }
+        }
+    }
+
+    /// Applies an AI scene draft, splitting structured fields when present.
+    /// Falls back to storing the raw text as the summary for unstructured (guide/coach) responses.
+    private func applySceneDraft(_ draft: String, fallback: String, to index: Int) {
+        guard wizard.scenes.indices.contains(index) else { return }
+        let parsed = AIAssistant.parseSceneDraft(draft)
+        if parsed.summary != nil || parsed.action != nil || parsed.conflict != nil {
+            let summary = parsed.summary ?? wizard.scenes[index].summary
+            wizard.scenes[index].summary = summary.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let pov = parsed.pov { wizard.scenes[index].povCharacter = pov }
+            if let loc = parsed.location { wizard.scenes[index].locationTime = loc }
+            if let action = parsed.action { wizard.scenes[index].action = action }
+            if let conflict = parsed.conflict { wizard.scenes[index].conflict = conflict }
+            if let start = parsed.emotionStart { wizard.scenes[index].emotionalChangeStart = start }
+            if let end = parsed.emotionEnd { wizard.scenes[index].emotionalChangeEnd = end }
+            if let outcome = parsed.outcome { wizard.scenes[index].outcome = outcome }
+        } else {
+            let cleaned = (draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? fallback : draft)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            wizard.scenes[index].summary = cleaned
         }
     }
 
