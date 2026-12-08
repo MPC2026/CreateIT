@@ -382,25 +382,35 @@ struct OutlineStepView: View {
         }
     }
 
-    /// One act lane in the infographic style: vertical act label + horizontal tile strip.
+    /// One act lane in the infographic style: horizontal act label capsule + tile strip.
+    /// Uses the same readable horizontal label style as Option 1 (no rotated text).
     private func beatSheetLane(_ section: ActSection) -> some View {
         let tint = actLaneColor(for: section.act)
 
-        return HStack(alignment: .top, spacing: 0) {
-            // Vertical act label bar (like the infographic).
-            Text(section.label.uppercased())
-                .font(.system(size: settings.scaled(11), weight: .heavy))
-                .foregroundStyle(.white)
-                .rotationEffect(.degrees(-90))
-                .fixedSize()
-                .padding(.vertical, 10)
-                .frame(width: 36)
-                .background(
-                    LinearGradient(
-                        colors: [tint, tint.opacity(0.75)],
-                        startPoint: .top,
-                        endPoint: .bottom))
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        return VStack(alignment: .leading, spacing: 0) {
+            // Act label header — horizontal capsule, same style as Option 1.
+            HStack(spacing: 10) {
+                Text(section.label.uppercased())
+                    .font(.system(size: settings.scaled(13), weight: .heavy))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(
+                        LinearGradient(
+                            colors: [tint, tint.opacity(0.8)],
+                            startPoint: .leading,
+                            endPoint: .trailing))
+                    .clipShape(Capsule())
+
+                Text("\(section.beats.count) beats")
+                    .font(.system(size: settings.scaled(10), weight: .medium))
+                    .foregroundStyle(.secondary)
+
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 14)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
 
             // Tile strip — beats with their scene tiles, grouped with sequence labels.
             ScrollView(.horizontal, showsIndicators: false) {
@@ -413,6 +423,7 @@ struct OutlineStepView: View {
                 .padding(.vertical, 14)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .frame(minHeight: 150)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
