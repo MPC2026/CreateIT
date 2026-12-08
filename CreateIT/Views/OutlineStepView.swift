@@ -19,6 +19,9 @@ struct OutlineStepView: View {
     @State private var includeGuidance = true
     @State private var collapsedBeatKeys: Set<String> = []
     @State private var editingScene: SceneOutlineScene?
+    /// Scene awaiting delete confirmation.
+    @State private var scenePendingDelete: SceneOutlineScene?
+    @State private var showDeleteConfirmation = false
 
     init(scrollTargetBeatKey: Binding<String?> = .constant(nil)) {
         _scrollTargetBeatKey = scrollTargetBeatKey
@@ -125,6 +128,20 @@ struct OutlineStepView: View {
                 }
             }
             .frame(minWidth: 900, idealWidth: 1000, minHeight: 680, idealHeight: 750)
+        }
+        // Safe-delete confirmation for user-added scenes.
+        .alert("Delete Scene?", isPresented: $showDeleteConfirmation, presenting: scenePendingDelete) { scene in
+            Button("Delete", role: .destructive) {
+                if let index = wizard.scenes.firstIndex(where: { $0.id == scene.id }) {
+                    removeScene(at: index)
+                }
+                scenePendingDelete = nil
+            }
+            Button("Cancel", role: .cancel) {
+                scenePendingDelete = nil
+            }
+        } message: { scene in
+            Text("This will remove \(wizard.sceneNumberLabel(for: scene.id)) from the outline. This can't be undone.")
         }
     }
 
@@ -523,9 +540,11 @@ struct OutlineStepView: View {
                     Spacer(minLength: 0)
                     // Delete button — only for scenes the user added (empty summary
                     // and generic title), so original seeded scenes can't be deleted here.
+                    // Shows a confirmation alert before removing.
                     if isUserAddedScene(scene) {
                         Button(role: .destructive) {
-                            removeScene(at: index)
+                            scenePendingDelete = scene
+                            showDeleteConfirmation = true
                         } label: {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.system(size: settings.scaled(11)))
