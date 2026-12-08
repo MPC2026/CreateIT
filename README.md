@@ -3,24 +3,27 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 35)**
+> **CreateIT v3.3 (build 36)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b35 shipped
+> > ## ✅ v3.3b36 shipped
 > 
 > ### What changed
 > 
-> ### 🏷️ Scene Board Label Cleanup
-> - **Act labels no longer cut off** — "ACT 1", "ACT 2A", "ACT 2B", "ACT 3" now render fully in the vertical lane bars
-> - **Beat titles wrap** — long titles like "Catalyst / Inciting Incident" wrap to two lines instead of truncating
-> - **No duplicate scene numbers** — generic "Scene 1" titles are hidden on cards; only meaningful custom titles show
-> - **More summary text visible** — cards show up to 4 lines and grow when needed
+> ### 🖥️ Scene Board — Full-Width Layout
+> The scene board now uses the whole window:
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b34...v3.3b35
+> - **Horizontal act labels** — "ACT 1", "ACT 2A" etc. now sit as readable capsule badges at the top of each lane (no more rotated/cut-off text)
+> - **Full-width lanes** — beat columns flow in a grid that fills the available width instead of a narrow horizontal-scroll strip
+> - **Bigger, readable text** — beat titles and scene summaries bumped up a size; cards stretch to fill their column
+> - **Beat count** shown next to each act label
+> 
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b35...v3.3b36
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b35)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b36)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
