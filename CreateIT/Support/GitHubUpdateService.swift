@@ -416,8 +416,10 @@ final class GitHubUpdateService: ObservableObject {
         echo "✨ Done! Closing this window..."
         sleep 2
 
-        # Self-close: tell Terminal to close the front window (this script's window).
-        osascript -e 'tell application "Terminal" to close front window' 2>/dev/null || true
+        # Self-close: kill the shell running this script so Terminal closes the window
+        # without prompting "Terminal is running a process" (no terminate click needed).
+        # Fall back to AppleScript close if kill doesn't apply.
+        kill -9 $$ 2>/dev/null || osascript -e 'tell application "Terminal" to close front window saving no' 2>/dev/null || true
         exit 0
         """
     }

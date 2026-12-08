@@ -343,10 +343,10 @@ struct OutlineStepView: View {
             .padding(.top, 12)
             .padding(.bottom, 8)
 
-            // Beat columns for this act — fills the full width; wraps if needed.
+            // Beat columns for this act — sized to fit the beats, no empty trailing space.
             let columns = Array(
                 repeating: GridItem(.fixed(178), spacing: 12, alignment: .top),
-                count: 100)
+                count: max(section.beats.count, 1))
             LazyVGrid(columns: columns, alignment: .leading, spacing: 14) {
                 ForEach(section.beats) { beat in
                     beatColumn(beat, tint: tint)
