@@ -3,22 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 51)**
+> **CreateIT v3.3 (build 52)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b51 shipped
+> > ## ✅ v3.3b52 shipped
 > 
 > ### What changed
 > 
-> ### 🏷️ Beat Sheet Labels Fixed
-> - **Act labels read correctly** — Option 2 (Beat Sheet) now uses the same horizontal capsule labels as Option 1 ("ACT 1", "ACT 2A"...) instead of rotated text that was getting cut off
-> - **Option 1 is the default** — fresh installs and reset defaults open on the Cards layout
+> ### 🐛 Fixed: Deleted Scenes Stay Deleted
+> Deleting a scene now saves the project immediately:
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b50...v3.3b51
+> - **Root cause** — the deletion only updated in-memory state; switching to another project and back reloaded the old saved copy with the scene still in it
+> - **Fix** — confirming a delete now calls `saveCurrent()` so the change is persisted to disk right away
+> - Deleted scenes stay gone across project switches and relaunches
+> 
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b51...v3.3b52
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b51)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b52)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
