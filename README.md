@@ -3,22 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 31)**
+> **CreateIT v3.3 (build 32)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b31 shipped
+> > ## ✅ v3.3b32 shipped
 > 
 > ### What changed
 > 
-> ### 🎬 Scene Editor — Pinned Footer + Scroll Hint
-> - **Save / Cancel always visible** — buttons now live in a pinned footer bar at the bottom of the scene editor, no scrolling needed to reach them
-> - **Scrollable summary** — the summary field now shows a bottom fade gradient and a "scrollable" hint so it's obvious the content scrolls
+> ### 🔄 Update Installer — Terminal Self-Closes
+> The update installer's Terminal window now closes itself automatically:
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b30...v3.3b31
+> - After the update installs and CreateIT relaunches, the script waits 2 seconds
+> - Then it tells Terminal to close the window — no manual closing needed
+> - Fully hands-off update flow from click to relaunch
+> 
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b31...v3.3b32
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b31)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b32)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
