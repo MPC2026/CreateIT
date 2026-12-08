@@ -495,6 +495,18 @@ struct OutlineStepView: View {
         .frame(width: totalWidth, alignment: .leading)
     }
 
+    /// A scene counts as "user added" when it has no written summary and still
+    /// carries the generic placeholder title — i.e. it was created via Add Scene
+    /// and never written. Original seeded scenes always have summaries.
+    private func isUserAddedScene(_ scene: SceneOutlineScene) -> Bool {
+        let summary = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
+        let title = scene.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let genericTitle = title.isEmpty
+            || title.caseInsensitiveCompare("New Scene") == .orderedSame
+            || title.caseInsensitiveCompare("Scene \(scene.beatSceneNumber)") == .orderedSame
+        return summary.isEmpty && genericTitle
+    }
+
     /// A compact index-card style scene tile.
     private func sceneIndexCard(_ scene: SceneOutlineScene, tint: Color, index: Int) -> some View {
         let isActive = activeSceneID == scene.id
@@ -509,7 +521,20 @@ struct OutlineStepView: View {
                         .font(.system(size: settings.scaled(9), weight: .bold))
                         .foregroundStyle(tint)
                     Spacer(minLength: 0)
-                    if !summaryPreview.isEmpty {
+                    // Delete button — only for scenes the user added (empty summary
+                    // and generic title), so original seeded scenes can't be deleted here.
+                    if isUserAddedScene(scene) {
+                        Button(role: .destructive) {
+                            removeScene(at: index)
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: settings.scaled(11)))
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .help("Delete this scene")
+                        .opacity(hoveredSceneID == scene.id ? 1 : 0)
+                    } else if !summaryPreview.isEmpty {
                         Image(systemName: "text.alignleft")
                             .font(.system(size: settings.scaled(8)))
                             .foregroundStyle(.tertiary)
