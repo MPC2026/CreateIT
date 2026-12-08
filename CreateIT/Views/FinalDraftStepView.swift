@@ -42,32 +42,10 @@ struct FinalDraftStepView: View {
                 }
                 .buttonStyle(.bordered)
 
-                Button {
-                    exportBeatSheetFDX()
-                } label: {
-                    Label("Export Beat Sheet .fdx…", systemImage: "square.and.arrow.up.on.square")
-                }
-                .buttonStyle(.bordered)
-
-                Menu {
-                    Picker("Beat page style", selection: $beatElement) {
-                        ForEach(BeatElement.allCases) { element in
-                            Text(element.label).tag(element)
-                        }
-                    }
-                    .pickerStyle(.inline)
-                    Divider()
-                    Toggle("Include guidance & references", isOn: $includeGuidance)
-                } label: {
-                    Label("Export Options", systemImage: "slider.horizontal.3")
-                }
-                .menuStyle(.borderlessButton)
-                .buttonStyle(.bordered)
-
                 Spacer()
             }
 
-            Text("This exports beats to the beat board and scenes to the script pages, then opens the `.fdx` in the app associated with `.fdx` files.")
+            Text("Exports the full project — beat sheet (Beat Board cards + outline) and script pages — into one native Final Draft file.")
                 .font(.system(size: settings.scaled(12)))
                 .foregroundStyle(.secondary)
 
@@ -845,36 +823,6 @@ struct FinalDraftStepView: View {
         }
     }
 
-    /// Exports ONLY the beat sheet (acts + beats with written text) into a new
-    /// .fdx file — no scene script section. Beats are exported as Beat Board
-    /// cards (Scene Heading + Synopsis) so Final Draft shows them on the
-    /// Beat Board, not as script pages. Opens it in Final Draft.
-    private func exportBeatSheetFDX() {
-        let panel = NSSavePanel()
-        if let fdxType = UTType(filenameExtension: "fdx") {
-            panel.allowedContentTypes = [fdxType]
-        }
-        let safeTitle = wizard.projectTitle.isEmpty ? "CreateIT" : wizard.projectTitle
-        panel.nameFieldStringValue = "\(safeTitle) Beat Sheet.fdx"
-        panel.canCreateDirectories = true
-
-        if panel.runModal() == .OK, let url = panel.url {
-            // Native template-based export: clone Final Draft's own beat-sheet
-            // template and modify it with a real XML parser, preserving all
-            // native settings (ElementSettings, macros, Story Map, etc.).
-            do {
-                let data = try FDTemplateExporter.export(wizard: wizard)
-                try data.write(to: url, options: .atomic)
-                NSWorkspace.shared.open(url)
-                statusMessage = "Exported beat sheet to \(url.lastPathComponent) — opening in Final Draft."
-                statusIsError = false
-            } catch {
-                statusMessage = error.localizedDescription
-                statusIsError = true
-            }
-        }
-    }
-
     fileprivate enum FDXExportAction {
         case open
         case save
@@ -919,24 +867,27 @@ struct FinalDraftStepView: View {
     }
 
     private func performFDXExport(to url: URL, action: FDXExportAction) {
-        let fdx = FDXExporter.export(
-            from: wizard,
-            beatElement: beatElement,
-            includeGuidance: includeGuidance,
-            includeSceneScript: true)
+        // Native template-based export: beat sheet + script in one file.
+        do {
+            let data = try FDTemplateExporter.export(wizard: wizard)
+            let fdx = String(data: data, encoding: .utf8) ?? ""
 
-        if FileManager.default.fileExists(atPath: url.path),
-           let existing = try? String(contentsOf: url, encoding: .utf8),
-           existing != fdx {
-            draftConflict = DraftConflict(
-                url: url,
-                existingFDX: existing,
-                proposedFDX: fdx,
-                action: action)
-            return
+            if FileManager.default.fileExists(atPath: url.path),
+               let existing = try? String(contentsOf: url, encoding: .utf8),
+               existing != fdx {
+                draftConflict = DraftConflict(
+                    url: url,
+                    existingFDX: existing,
+                    proposedFDX: fdx,
+                    action: action)
+                return
+            }
+
+            writeFDX(fdx, to: url, action: action)
+        } catch {
+            statusMessage = error.localizedDescription
+            statusIsError = true
         }
-
-        writeFDX(fdx, to: url, action: action)
     }
 
     private func handleConflictDecision(_ decision: ConflictResolution, for conflict: DraftConflict) {
