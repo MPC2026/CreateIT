@@ -846,7 +846,9 @@ struct FinalDraftStepView: View {
     }
 
     /// Exports ONLY the beat sheet (acts + beats with written text) into a new
-    /// .fdx file — no scene script section. Opens it in Final Draft.
+    /// .fdx file — no scene script section. Beats are exported as Beat Board
+    /// cards (Scene Heading + Synopsis) so Final Draft shows them on the
+    /// Beat Board, not as script pages. Opens it in Final Draft.
     private func exportBeatSheetFDX() {
         let panel = NSSavePanel()
         if let fdxType = UTType(filenameExtension: "fdx") {
@@ -857,9 +859,12 @@ struct FinalDraftStepView: View {
         panel.canCreateDirectories = true
 
         if panel.runModal() == .OK, let url = panel.url {
+            // Force the card style so beats land on Final Draft's Beat Board
+            // as cards (Scene Heading + Synopsis), regardless of the current
+            // Export Options picker.
             let fdx = FDXExporter.export(
                 from: wizard,
-                beatElement: beatElement,
+                beatElement: .card,
                 includeGuidance: includeGuidance,
                 includeSceneScript: false,
                 beatsOnly: true)
