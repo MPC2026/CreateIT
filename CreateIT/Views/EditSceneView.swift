@@ -40,102 +40,100 @@ struct EditSceneView: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            // Scene header
-            HStack(alignment: .top, spacing: 12) {
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(laneColor(for: scene.act))
-                    .frame(width: 6, height: 48)
-                
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Scene \(scene.beatSceneNumber)")
-                        .font(.system(size: settings.scaled(10), weight: .semibold))
-                        .foregroundStyle(.secondary)
-                    
-                    if let beatKey = scene.beatKey {
-                        HStack(spacing: 4) {
-                            Text("Beat:")
-                                .font(.system(size: settings.scaled(10), weight: .medium))
-                                .foregroundStyle(.primary)
-                            Text(beatKey)
-                                .font(.system(size: settings.scaled(10), weight: .regular))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                // Scene card header — "SCENE CARD" title with scene number on the right,
+                // matching the printed scene card layout.
+                HStack(alignment: .firstTextBaseline) {
+                    Text("SCENE CARD")
+                        .font(.system(size: settings.scaled(16), weight: .heavy, design: .rounded))
+                        .foregroundStyle(.primary)
+
+                    Spacer()
+
+                    HStack(spacing: 6) {
+                        Text("SCENE #")
+                            .font(.system(size: settings.scaled(10), weight: .bold))
+                            .foregroundStyle(.secondary)
+                        Text("\(scene.beatSceneNumber)")
+                            .font(.system(size: settings.scaled(13), weight: .semibold))
+                            .foregroundStyle(.primary)
+                    }
+                }
+
+                Divider()
+
+                // Title field
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Title")
+                        .font(.system(size: settings.scaled(11), weight: .semibold))
+                        .foregroundStyle(.primary)
+
+                    TextField("Scene title", text: $title)
+                        .textFieldStyle(.roundedBorder)
+                        .padding(.vertical, 8)
+                }
+
+                // Scene card fields: Act/Beat + POV, Location/Time
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("ACT / BEAT")
+                                .font(.system(size: settings.scaled(10), weight: .bold))
                                 .foregroundStyle(.secondary)
+                            TextField("e.g. Act 2 — Catalyst", text: $storyBeat)
+                                .textFieldStyle(.roundedBorder)
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("POV / CHARACTER")
+                                .font(.system(size: settings.scaled(10), weight: .bold))
+                                .foregroundStyle(.secondary)
+                            TextField("Whose scene is it?", text: $povCharacter)
+                                .textFieldStyle(.roundedBorder)
                         }
                     }
-                    
-                    Text("Act \(scene.act)")
-                        .font(.system(size: settings.scaled(10), weight: .semibold))
-                        .foregroundStyle(.secondary)
-                }
-            }
-            
-            Divider()
-            
-            // Title field
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Title")
-                    .font(.system(size: settings.scaled(11), weight: .semibold))
-                    .foregroundStyle(.primary)
-                
-                TextField("Scene title", text: $title)
-                    .textFieldStyle(.roundedBorder)
-                    .padding(.vertical, 8)
-            }
 
-            // Scene details grid: Act/Beat, POV, Location/Time
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Scene Details")
-                    .font(.system(size: settings.scaled(11), weight: .semibold))
-                    .foregroundStyle(.primary)
-
-                HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Act / Story beat")
-                            .font(.system(size: settings.scaled(10), weight: .medium))
-                            .foregroundStyle(.secondary)
-                        TextField("e.g. Act 2 — Catalyst", text: $storyBeat)
-                            .textFieldStyle(.roundedBorder)
-                    }
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("POV / Character")
-                            .font(.system(size: settings.scaled(10), weight: .medium))
-                            .foregroundStyle(.secondary)
-                        TextField("Whose scene is it?", text: $povCharacter)
-                            .textFieldStyle(.roundedBorder)
-                    }
-                }
-
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Location / Time")
-                            .font(.system(size: settings.scaled(10), weight: .medium))
+                        Text("LOCATION / TIME")
+                            .font(.system(size: settings.scaled(10), weight: .bold))
                             .foregroundStyle(.secondary)
                         TextField("e.g. Kitchen — night", text: $locationTime)
                             .textFieldStyle(.roundedBorder)
                     }
                 }
-            }
 
-            // Action / Conflict / Outcome fields
-            VStack(alignment: .leading, spacing: 10) {
-                compactField("Action — What happens?", placeholder: "What happens in this scene?", text: $action)
-                compactField("Conflict — What does the character want, and what stands in the way?", placeholder: "Want vs. obstacle", text: $conflict)
-                compactField("Outcome — What changes as a result of the scene?", placeholder: "What shifts by the end?", text: $outcome)
+                // Action / Conflict / Emotional change / Outcome — card order
+                VStack(alignment: .leading, spacing: 10) {
+                    compactField("ACTION", hint: "What happens?", placeholder: "What happens in this scene?", text: $action)
+                    compactField("⚔ CONFLICT", hint: "What does the character want? What stands in the way?", placeholder: "Want vs. obstacle", text: $conflict)
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Emotional change (+/−)")
-                        .font(.system(size: settings.scaled(10), weight: .medium))
-                        .foregroundStyle(.secondary)
-                    HStack(spacing: 12) {
-                        TextField("Starting state", text: $emotionalChangeStart)
-                            .textFieldStyle(.roundedBorder)
-                        Image(systemName: "arrow.right")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("+/− EMOTIONAL CHANGE")
+                            .font(.system(size: settings.scaled(10), weight: .bold))
                             .foregroundStyle(.secondary)
-                        TextField("Ending state", text: $emotionalChangeEnd)
-                            .textFieldStyle(.roundedBorder)
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("START")
+                                    .font(.system(size: settings.scaled(9), weight: .semibold))
+                                    .foregroundStyle(.tertiary)
+                                TextField("Starting state", text: $emotionalChangeStart)
+                                    .textFieldStyle(.roundedBorder)
+                            }
+                            Image(systemName: "arrow.right")
+                                .foregroundStyle(.secondary)
+                                .padding(.top, 14)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("END")
+                                    .font(.system(size: settings.scaled(9), weight: .semibold))
+                                    .foregroundStyle(.tertiary)
+                                TextField("Ending state", text: $emotionalChangeEnd)
+                                    .textFieldStyle(.roundedBorder)
+                            }
+                        }
                     }
+
+                    compactField("OUTCOME", hint: "What changes as a result of the scene?", placeholder: "What shifts by the end?", text: $outcome)
                 }
-            }
 
             // Summary field
             VStack(alignment: .leading, spacing: 6) {
@@ -180,88 +178,85 @@ struct EditSceneView: View {
                     }
             }
             
-            // AI Assistant section
-            if ai.isConfigured {
-                VStack(alignment: .leading, spacing: 8) {
-                    Divider()
-                    
-                    HStack(spacing: 10) {
-                        Button {
-                            draftSceneWithAI()
-                        } label: {
-                            if isDraftingWithAI {
-                                HStack(spacing: 6) {
-                                    ProgressView().controlSize(.small)
-                                    Text("Drafting with AI...")
+                // AI Assistant section
+                if ai.isConfigured {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Divider()
+
+                        HStack(spacing: 10) {
+                            Button {
+                                draftSceneWithAI()
+                            } label: {
+                                if isDraftingWithAI {
+                                    HStack(spacing: 6) {
+                                        ProgressView().controlSize(.small)
+                                        Text("Drafting with AI...")
+                                    }
+                                } else {
+                                    Label("Draft Scene with AI", systemImage: "sparkles")
                                 }
-                            } else {
-                                Label("Draft Scene with AI", systemImage: "sparkles")
                             }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(isDraftingWithAI || !ai.isConfigured)
+
+                            Spacer()
                         }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(isDraftingWithAI || !ai.isConfigured)
-                        
-                        Spacer()
+
+                        if let draftStatus {
+                            Text(draftStatus)
+                                .font(.system(size: settings.scaled(10)))
+                                .foregroundStyle(.secondary)
+                        }
                     }
-                    
-                    if let draftStatus {
-                        Text(draftStatus)
-                            .font(.system(size: settings.scaled(10)))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            } else {
-                VStack(alignment: .leading, spacing: 6) {
-                    Divider()
-                    
-                    HStack(spacing: 8) {
-                        Image(systemName: "exclamationmark.triangle")
-                            .foregroundStyle(.orange)
-                        Text("Connect a local LLM in the AI menu to use AI assistance")
-                            .font(.system(size: settings.scaled(10)))
-                            .foregroundStyle(.secondary)
+                } else {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Divider()
+
+                        HStack(spacing: 8) {
+                            Image(systemName: "exclamationmark.triangle")
+                                .foregroundStyle(.orange)
+                            Text("Connect a local LLM in the AI menu to use AI assistance")
+                                .font(.system(size: settings.scaled(10)))
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
+
+                // Action buttons
+                HStack {
+                    Button("Cancel") {
+                        dismiss()
+                    }
+                    .buttonStyle(.bordered)
+
+                    Spacer()
+
+                    Button("Save Scene") {
+                        save()
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+                .frame(maxWidth: .infinity)
             }
-            
-            Spacer()
-            
-            // Action buttons
-            HStack {
-                Button("Cancel") {
-                    dismiss()
-                }
-                .buttonStyle(.bordered)
-                
-                Spacer()
-                
-                Button("Save Scene") {
-                    save()
-                }
-                .buttonStyle(.borderedProminent)
-            }
-            .frame(maxWidth: .infinity)
+            .padding(24)
         }
-        .padding(24)
         .frame(minWidth: 860, idealWidth: 960, minHeight: 760, idealHeight: 860)
     }
     
-    private func laneColor(for act: Int) -> Color {
-        switch act {
-        case 1: return .blue
-        case 2: return .orange
-        case 3: return .green
-        default: return .purple
-        }
-    }
-
-    /// A labeled multi-line text field for the compact scene detail fields.
+    /// A labeled multi-line text field for the compact scene card fields.
     @ViewBuilder
-    private func compactField(_ label: String, placeholder: String, text: Binding<String>) -> some View {
+    private func compactField(_ label: String, hint: String? = nil, placeholder: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label)
-                .font(.system(size: settings.scaled(10), weight: .medium))
-                .foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                Text(label)
+                    .font(.system(size: settings.scaled(10), weight: .bold))
+                    .foregroundStyle(.secondary)
+                if let hint {
+                    Text(hint)
+                        .font(.system(size: settings.scaled(10)))
+                        .foregroundStyle(.tertiary)
+                }
+            }
             TextEditor(text: text)
                 .font(.system(size: settings.scaled(12)))
                 .frame(minHeight: 48, maxHeight: 72)
