@@ -3,26 +3,24 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 36)**
+> **CreateIT v3.3 (build 37)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b36 shipped
+> > ## ✅ v3.3b37 shipped
 > 
 > ### What changed
 > 
-> ### 🖥️ Scene Board — Full-Width Layout
-> The scene board now uses the whole window:
+> ### 🖥️ Scenes Step — Full Container Width
+> The Scenes step now expands to use the full content area (~90%+ of the window) instead of being capped at 800pt like the other wizard steps. The act lanes and scene cards get much more room to breathe.
 > 
-> - **Horizontal act labels** — "ACT 1", "ACT 2A" etc. now sit as readable capsule badges at the top of each lane (no more rotated/cut-off text)
-> - **Full-width lanes** — beat columns flow in a grid that fills the available width instead of a narrow horizontal-scroll strip
-> - **Bigger, readable text** — beat titles and scene summaries bumped up a size; cards stretch to fill their column
-> - **Beat count** shown next to each act label
+> All other steps keep their comfortable 800pt reading width.
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b35...v3.3b36
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b36...v3.3b37
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b36)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b37)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
