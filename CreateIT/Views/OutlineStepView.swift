@@ -82,6 +82,38 @@ struct OutlineStepView: View {
                 .disabled(wizard.beats.isEmpty)
 
                 Spacer()
+
+                // Layout switcher — compact icon toggle, right-aligned with the actions.
+                HStack(spacing: 0) {
+                    Image(systemName: "square.grid.2x2")
+                        .font(.system(size: settings.scaled(10), weight: .semibold))
+                        .frame(width: 26, height: 20)
+                        .background(
+                            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                .fill(boardLayoutOption == 1 ? Color.accentColor : Color.clear))
+                        .foregroundStyle(boardLayoutOption == 1 ? .white : .secondary)
+                        .contentShape(Rectangle())
+                        .onTapGesture { boardLayoutOption = 1 }
+                        .help("Card layout")
+
+                    Image(systemName: "rectangle.split.3x1")
+                        .font(.system(size: settings.scaled(10), weight: .semibold))
+                        .frame(width: 26, height: 20)
+                        .background(
+                            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                .fill(boardLayoutOption == 2 ? Color.accentColor : Color.clear))
+                        .foregroundStyle(boardLayoutOption == 2 ? .white : .secondary)
+                        .contentShape(Rectangle())
+                        .onTapGesture { boardLayoutOption = 2 }
+                        .help("Beat sheet layout")
+                }
+                .padding(3)
+                .background(
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(Color.primary.opacity(0.06)))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.10)))
             }
 
             if let sceneDraftError {
@@ -98,20 +130,6 @@ struct OutlineStepView: View {
                 emptyState
             } else {
                 boardSummary
-
-                // Layout picker — Option 1 (card board) or Option 2 (beat-sheet infographic).
-                HStack(spacing: 8) {
-                    Text("Layout")
-                        .font(.system(size: settings.scaled(10), weight: .medium))
-                        .foregroundStyle(.secondary)
-                    Picker("Board layout", selection: $boardLayoutOption) {
-                        Text("Option 1 — Cards").tag(1)
-                        Text("Option 2 — Beat Sheet").tag(2)
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(width: 280)
-                    Spacer()
-                }
 
                 if boardLayoutOption == 1 {
                     sceneBoard
