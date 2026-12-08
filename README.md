@@ -3,30 +3,23 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 30)**
+> **CreateIT v3.3 (build 31)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b30 shipped
+> > ## ✅ v3.3b31 shipped
 > 
 > ### What changed
 > 
-> ### 💾 Scene Editor — Unsaved Changes Protection
-> The scene details editor now protects your work:
+> ### 🎬 Scene Editor — Pinned Footer + Scroll Hint
+> - **Save / Cancel always visible** — buttons now live in a pinned footer bar at the bottom of the scene editor, no scrolling needed to reach them
+> - **Scrollable summary** — the summary field now shows a bottom fade gradient and a "scrollable" hint so it's obvious the content scrolls
 > 
-> - **Cancel button** — if you've made changes, shows a Save / Discard / Keep Editing alert instead of closing
-> - **Window close** — closing the scene window with unsaved edits triggers the same alert
-> - **Save Changes** — saves the scene and closes
-> - **Discard Changes** — closes without saving
-> - **Keep Editing** — returns to the editor
-> - **Keyboard shortcuts** — Save Scene is now ⌘S/Enter, Cancel is ⌘W-safe with Esc
-> 
-> No more accidentally losing scene card edits.
-> 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b29...v3.3b30
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b30...v3.3b31
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b30)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b31)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
