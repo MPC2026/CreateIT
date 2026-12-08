@@ -6,6 +6,7 @@ struct OutlineStepView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var ai: AIAssistant
+    @EnvironmentObject private var templateLibrary: TemplateLibraryStore
     @Binding private var scrollTargetBeatKey: String?
     @State private var showCopiedToast = false
     @State private var isDraftingScenes = false
@@ -175,6 +176,8 @@ struct OutlineStepView: View {
             Button("Delete", role: .destructive) {
                 if let index = wizard.scenes.firstIndex(where: { $0.id == scene.id }) {
                     removeScene(at: index)
+                    // Persist immediately so the deletion survives switching projects.
+                    templateLibrary.saveCurrent(from: wizard)
                 }
                 scenePendingDelete = nil
             }
