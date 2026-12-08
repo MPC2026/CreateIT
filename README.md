@@ -3,27 +3,30 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 75)**
+> **CreateIT v3.3 (build 76)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b75 shipped
+> > ## ✅ v3.3b76 shipped
 > 
 > ### What changed
 > 
-> ### 📤 Simplified Export Options
-> Export options are now organized by page, as requested:
+> ### 🎯 Export Fixes — Clean Beat Sheet + Script Replacement
+> Restore point saved at `restore-point-b75`.
 > 
-> - **Scenes page** — "Export Beat Sheet + Script .fdx…" exports BOTH the beat sheet (Beat Board cards + outline) AND the script (scenes as script pages) in one native Final Draft file
-> - **Final Draft page** — "Open Final Draft" / "Save .fdx…" now use the native template exporter (beat sheet + script in one file); removed the redundant Export Options menu and separate beat-sheet-only button
-> - **Beat page** — the beat sheet export remains available from the Final Draft page's template exporter (beats only via the Options flag)
+> **1. Beat Sheet .fdx — script side now completely empty**
+> - New "Export Beat Sheet .fdx…" option on the Scenes page exports ONLY the beats (Beat Board cards + outline) with the script side left completely clear
+> - The exporter now has a dedicated beats-only path that skips all screenplay paragraphs
 > 
-> The old cluttered export menu (beat style picker, guidance toggle, separate .fdx buttons) is gone — one clean export per page.
+> **2. Template script text fully replaced**
+> - The exported file no longer mixes template script text with your app's scene text — ALL template paragraphs are removed and replaced with only your scenes (headings, action, parentheticals, script editor text)
+> - "Export Beat Sheet + Script .fdx…" now contains purely your content
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b74...v3.3b75
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b75...v3.3b76
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b75)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b76)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
