@@ -205,7 +205,11 @@ final class TemplateLibraryStore: ObservableObject {
 
     func startNewDraft(with wizard: WizardState) {
         selectedTemplateID = nil
+        // Suppress the unsaved-changes alert while the new draft resets state,
+        // so switching to a fresh project never prompts to save.
+        projectOpenToken = UUID()
         wizard.reset()
+        wizard.markSaved()
     }
 
     func delete(_ template: SavedTemplate) {
