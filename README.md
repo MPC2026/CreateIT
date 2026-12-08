@@ -3,27 +3,31 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 29)**
+> **CreateIT v3.3 (build 30)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b29 shipped
+> > ## ✅ v3.3b30 shipped
 > 
 > ### What changed
 > 
-> ### 🎬 Scene Card Redesign
-> The scene details editor now matches the printed scene card layout:
+> ### 💾 Scene Editor — Unsaved Changes Protection
+> The scene details editor now protects your work:
 > 
-> - **SCENE CARD header** with SCENE # on the right
-> - **ACT / BEAT** and **POV / CHARACTER** side by side
-> - **LOCATION / TIME** full width
-> - **ACTION**, **⚔ CONFLICT**, **+/− EMOTIONAL CHANGE** (START → END), **OUTCOME** — card order
-> - **Scrollable layout** — no more cut-off headers at the top
+> - **Cancel button** — if you've made changes, shows a Save / Discard / Keep Editing alert instead of closing
+> - **Window close** — closing the scene window with unsaved edits triggers the same alert
+> - **Save Changes** — saves the scene and closes
+> - **Discard Changes** — closes without saving
+> - **Keep Editing** — returns to the editor
+> - **Keyboard shortcuts** — Save Scene is now ⌘S/Enter, Cancel is ⌘W-safe with Esc
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b28...v3.3b29
+> No more accidentally losing scene card edits.
+> 
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b29...v3.3b30
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b29)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b30)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
