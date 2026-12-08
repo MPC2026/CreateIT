@@ -3,22 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 38)**
+> **CreateIT v3.3 (build 39)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b38 shipped
+> > ## ✅ v3.3b39 shipped
 > 
 > ### What changed
 > 
-> ### 🖥️ Scenes Layout — Balanced Width + Horizontal Scroll
-> - **Slightly narrower** — the Scenes step now has a 1100pt minimum width so it doesn't stretch edge-to-edge on wide displays
-> - **Horizontal scroll** — if the window is narrower than the layout, the scene board scrolls horizontally instead of squashing the cards
+> ### 🖥️ Scenes Layout Fixes
+> - **Width brought back in** — the scene board no longer stretches past the cards; lanes now size exactly to their beat columns
+> - **80% container width** — the Scenes step uses ~80% of the content area, with horizontal scroll if the layout overflows a narrow window
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b37...v3.3b38
+> ### 🔄 Update Installer
+> - **Terminal force-closes** — the update script now kills its own shell when done, so the Terminal window closes instantly without asking you to click "Terminate"
+> 
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b38...v3.3b39
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b38)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b39)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
