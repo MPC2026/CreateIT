@@ -3,25 +3,25 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 40)**
+> **CreateIT v3.3 (build 41)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b40 shipped
+> > ## ✅ v3.3b41 shipped
 > 
 > ### What changed
 > 
-> ### 🖥️ Scenes Layout — Contained to Viewport
-> Fixed the scene container stretching 4-5 screens wide:
+> ### 🖥️ Scenes Lanes — Smart Scrolling
+> Act lanes now only scroll horizontally when the beats actually overflow the lane width:
 > 
-> - **Page no longer scrolls sideways** — the whole Scenes step fits the window width
-> - **Scroll inside each lane** — if an act's beats overflow the lane, that lane scrolls horizontally on its own
-> - Everything else (headers, progress bar, buttons) stays put
+> - **Fits on screen?** Laid out flat — no scroll, no phantom scrollable area
+> - **Overflows?** Horizontal scroll kicks in inside that lane only
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b39...v3.3b40
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b40...v3.3b41
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b40)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b41)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
