@@ -300,13 +300,15 @@ struct OutlineStepView: View {
 
     // MARK: - Act Lane (index-card board layout)
 
-    /// Vivid lane colors per act, matching the beat-sheet infographic style.
-    private func actLaneColor(for act: Int) -> Color {
-        switch act {
+    /// Vivid lane colors per act lane, matching the beat-sheet infographic style.
+    /// Lane ids: 1 = Act 1, 2 = Act 2A, 3 = Act 2B, 4 = Act 3 (3-act structure).
+    private func actLaneColor(for lane: Int) -> Color {
+        switch lane {
         case 1: return Color(red: 0.48, green: 0.35, blue: 0.95)   // violet
         case 2: return Color(red: 0.95, green: 0.20, blue: 0.55)   // magenta
-        case 3: return Color(red: 0.62, green: 0.85, blue: 0.20)   // lime
-        default: return Color(red: 0.10, green: 0.80, blue: 0.80)  // teal
+        case 3: return Color(red: 0.10, green: 0.85, blue: 0.85)   // teal
+        case 4: return Color(red: 0.62, green: 0.85, blue: 0.20)   // lime
+        default: return Color(red: 0.55, green: 0.55, blue: 0.60)  // gray fallback
         }
     }
 
@@ -748,6 +750,31 @@ struct OutlineStepView: View {
     }
 
     private var actSections: [ActSection] {
+        // For 3-act structure, split Act II into 2A and 2B (Save the Cat convention):
+        // 2A = Break Into Two → Midpoint, 2B = Bad Guys Close In → Dark Night.
+        if wizard.structure == .threeAct {
+            let beats = wizard.beats
+            let act1 = beats.filter { $0.act == 1 }
+            let act2a = beats.filter { ["breakIntoTwo", "bStory", "funAndGames", "midpoint"].contains($0.key) }
+            let act2b = beats.filter { ["badGuysCloseIn", "allIsLost", "darkNight"].contains($0.key) }
+            let act3 = beats.filter { $0.act == 3 }
+
+            var sections: [ActSection] = []
+            if !act1.isEmpty {
+                sections.append(ActSection(act: 1, label: "Act 1", mediumLabel: wizard.structure?.title ?? "Story structure", beats: act1))
+            }
+            if !act2a.isEmpty {
+                sections.append(ActSection(act: 2, label: "Act 2A", mediumLabel: wizard.structure?.title ?? "Story structure", beats: act2a))
+            }
+            if !act2b.isEmpty {
+                sections.append(ActSection(act: 3, label: "Act 2B", mediumLabel: wizard.structure?.title ?? "Story structure", beats: act2b))
+            }
+            if !act3.isEmpty {
+                sections.append(ActSection(act: 4, label: "Act 3", mediumLabel: wizard.structure?.title ?? "Story structure", beats: act3))
+            }
+            if !sections.isEmpty { return sections }
+        }
+
         let grouped = Dictionary(grouping: wizard.beats, by: { $0.act })
         return grouped.keys.sorted().compactMap { act in
             guard let beats = grouped[act], let first = beats.first else { return nil }
