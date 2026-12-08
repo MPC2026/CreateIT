@@ -220,22 +220,24 @@ final class GitHubUpdateService: ObservableObject {
 
     private func downloadWithProgress(asset: ReleaseAsset) async throws {
         let downloadURL = asset.browserDownloadURL
-        
-        // Use URLSession.shared.downloadTask - progress updates are limited but we can track completion
+
         downloadProgress = DownloadProgress(totalBytes: 0, downloadedBytes: 0)
         state = .downloading(0.0)
-        
+        // Give the delegate a reference so it can publish progress.
+        DownloadProgressDelegate.weakService = self
+
         do {
-            // Run the download OFF the main actor to avoid potential deadlocks
-            // when @MainActor awaits a nonisolated URLSession completion.
+            // Stream the download with real progress via URLSession delegate.
+            // The previous `URLSession.shared.download` gave no progress at all
+            // (stuck at 0.0%) and could hang on large assets.
             let (tempURL, response) = try await Task.detached(priority: .userInitiated) {
-                try await URLSession.shared.download(from: downloadURL)
+                try await Self.streamDownload(from: downloadURL)
             }.value
-            
+
             guard let httpResponse = response as? HTTPURLResponse else {
                 throw URLError(.badServerResponse)
             }
-            
+
             // Update progress with total bytes (download completed at this point)
             let contentLength = httpResponse.expectedContentLength
             if contentLength > 0 {
@@ -282,11 +284,59 @@ final class GitHubUpdateService: ObservableObject {
             // Store the downloaded DMG path for installation
             self._downloadedDMGPath = targetURL.path
             state = .idle  // Back to idle after all operations complete
-            
+
         } catch {
             state = .failed(error.localizedDescription)
             throw error
         }
+    }
+
+    /// Streams a download with real progress reporting via a URLSession delegate.
+    /// Runs off the main actor; publishes progress back on the main actor.
+    private nonisolated static func streamDownload(from url: URL) async throws -> (URL, URLResponse) {
+        let delegate = DownloadProgressDelegate()
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = 30
+        config.timeoutIntervalForResource = 600
+        let session = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
+        defer { session.finishTasksAndInvalidate() }
+
+        let (tempURL, response) = try await session.download(from: url)
+
+        // Wait briefly for the delegate to deliver final progress.
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        return (tempURL, response)
+    }
+
+    /// URLSession delegate that forwards download progress to the service.
+    private final class DownloadProgressDelegate: NSObject, URLSessionDownloadDelegate {
+        func urlSession(_ session: URLSession,
+                        downloadTask: URLSessionDownloadTask,
+                        didWriteData bytesWritten: Int64,
+                        totalBytesWritten: Int64,
+                        totalBytesExpectedToWrite: Int64) {
+            let fraction = totalBytesExpectedToWrite > 0
+                ? Double(totalBytesWritten) / Double(totalBytesExpectedToWrite)
+                : 0
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let service = DownloadProgressDelegate.weakService
+                service?.downloadProgress = DownloadProgress(
+                    totalBytes: totalBytesExpectedToWrite,
+                    downloadedBytes: totalBytesWritten
+                )
+                service?.state = .downloading(min(fraction, 0.99))
+            }
+        }
+
+        func urlSession(_ session: URLSession,
+                        downloadTask: URLSessionDownloadTask,
+                        didFinishDownloadingTo location: URL) {
+            // Nothing to do — the async download call returns the temp URL.
+        }
+
+        /// Weak reference set by the service so the delegate can publish progress.
+        @MainActor static weak var weakService: GitHubUpdateService?
     }
 
     func installUpdate() async {
