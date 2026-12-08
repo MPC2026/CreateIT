@@ -416,10 +416,20 @@ final class GitHubUpdateService: ObservableObject {
         echo "✨ Done! Closing this window..."
         sleep 2
 
-        # Self-close: kill the shell running this script so Terminal closes the window
-        # without prompting "Terminal is running a process" (no terminate click needed).
-        # Fall back to AppleScript close if kill doesn't apply.
-        kill -9 $$ 2>/dev/null || osascript -e 'tell application "Terminal" to close front window saving no' 2>/dev/null || true
+        # Self-close: find the Terminal window/tab running THIS script (by TTY)
+        # and close it directly — no "Terminate?" prompt, no manual clicking.
+        TTY_NAME=$(basename "$(tty 2>/dev/null)" 2>/dev/null || echo "")
+        if [ -n "$TTY_NAME" ]; then
+            osascript -e "tell application \"Terminal\"" \
+                      -e "repeat with w in windows" \
+                      -e "repeat with t in tabs of w" \
+                      -e "try" \
+                      -e "if (tty of t) ends with \"$TTY_NAME\" then close w saving no" \
+                      -e "end try" \
+                      -e "end repeat" \
+                      -e "end repeat" \
+                      -e "end tell" 2>/dev/null || true
+        fi
         exit 0
         """
     }
