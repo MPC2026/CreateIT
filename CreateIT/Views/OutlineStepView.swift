@@ -362,17 +362,18 @@ struct OutlineStepView: View {
             .padding(.top, 12)
             .padding(.bottom, 8)
 
-            // Beat columns for this act — sized to fit the beats, no empty trailing space.
-            let columns = Array(
-                repeating: GridItem(.fixed(178), spacing: 12, alignment: .top),
-                count: max(section.beats.count, 1))
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 14) {
-                ForEach(section.beats) { beat in
-                    beatColumn(beat, tint: tint)
+            // Beat columns for this act — laid out in a horizontal strip.
+            // Each beat column widens when it has more than 3 scenes (multiple
+            // stacked sub-columns); if the strip overflows the lane, it scrolls sideways.
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 14) {
+                    ForEach(section.beats) { beat in
+                        beatColumn(beat, tint: tint)
+                    }
                 }
+                .padding(.horizontal, 14)
+                .padding(.bottom, 14)
             }
-            .padding(.horizontal, 14)
-            .padding(.bottom, 14)
 
             // Free-floating (unassigned) scenes for this act — drag these into beat columns.
             let unassigned = wizard.scenes
@@ -433,6 +434,12 @@ struct OutlineStepView: View {
             Array(sceneIDs[$0..<min($0 + 3, sceneIDs.count)])
         }
 
+        // Column width: 178pt for a single stack; widen when there are more
+        // than 3 scenes so each sub-column of 3 gets its own width.
+        let columnWidth: CGFloat = 178
+        let totalWidth = columnWidth * CGFloat(max(chunks.count, 1))
+            + 8 * CGFloat(max(chunks.count - 1, 0))
+
         return VStack(alignment: .leading, spacing: 8) {
             // Beat title header — wraps to two lines so long titles stay readable.
             HStack(alignment: .top, spacing: 6) {
@@ -448,7 +455,7 @@ struct OutlineStepView: View {
                     .padding(.vertical, 1)
                     .background(Capsule().fill(tint.opacity(0.18)))
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(width: totalWidth, alignment: .leading)
             .frame(minHeight: 32, alignment: .topLeading)
 
             // Scene cards — stacked in chunks of 3, overflow continues in a new column.
@@ -463,7 +470,7 @@ struct OutlineStepView: View {
                             .font(.system(size: settings.scaled(9)))
                     }
                     .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
+                    .frame(width: columnWidth)
                     .frame(height: 74)
                     .background(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -480,10 +487,12 @@ struct OutlineStepView: View {
                                 }
                             }
                         }
+                        .frame(width: columnWidth)
                     }
                 }
             }
         }
+        .frame(width: totalWidth, alignment: .leading)
     }
 
     /// A compact index-card style scene tile.
