@@ -321,13 +321,21 @@ final class GitHubUpdateService: ObservableObject {
 
             // Launch the installer in its OWN Terminal window so progress is visible
             // and it fully survives this app quitting. The script quits CreateIT,
-            // installs the DMG, relaunches the app, and closes itself.
+            // installs the DMG, relaunches the app, and closes its own window.
+            // We capture the Terminal window id from AppleScript and write it to a
+            // temp file so the install script can close exactly that window at the
+            // end (no TTY matching, no lingering windows behind the app).
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
             let scriptPath = scriptURL.path
+            let windowIDFile = FileManager.default.temporaryDirectory
+                .appendingPathComponent("createit_update_window.id").path
             process.arguments = [
                 "-e",
-                "tell application \"Terminal\"\nactivate\ndo script \"\(scriptPath)\"\nend tell",
+                """
+                set winID to (id of (tell application "Terminal" to do script "\(scriptPath)")) as text
+                do shell script "echo " & quoted form of winID & " > " & quoted form of "\(windowIDFile)"
+                """,
             ]
             try process.run()
 
@@ -347,6 +355,8 @@ final class GitHubUpdateService: ObservableObject {
         let targetDirectory = shellQuote(targetDirectoryPath)
         let mountPoint = shellQuote(FileManager.default.temporaryDirectory.appendingPathComponent("CreateITMount").path)
 
+        let windowIDFile = shellQuote(FileManager.default.temporaryDirectory.appendingPathComponent("createit_update_window.id").path)
+
         return """
         #!/bin/zsh
         set -euo pipefail
@@ -355,6 +365,7 @@ final class GitHubUpdateService: ObservableObject {
         TARGET_APP=\(targetApp)
         TARGET_DIR=\(targetDirectory)
         MOUNT_POINT=\(mountPoint)
+        WINDOW_ID_FILE=\(windowIDFile)
 
         echo "🔄 CreateIT Update"
         echo "=================="
@@ -416,31 +427,18 @@ final class GitHubUpdateService: ObservableObject {
         echo "✨ Done! Closing this window..."
         sleep 2
 
-        # Self-close: find the Terminal window/tab running THIS script (by TTY)
-        # and close it directly — no "Terminate?" prompt, no manual clicking.
-        # Retry a few times in case Terminal is still busy relaunching the app.
-        TTY_NAME=$(basename "$(tty 2>/dev/null)" 2>/dev/null || echo "")
-        if [ -n "$TTY_NAME" ]; then
-            for ATTEMPT in 1 2 3 4 5; do
-                CLOSED=$(osascript -e "tell application \"Terminal\"" \
-                          -e "set closedCount to 0" \
-                          -e "repeat with w in windows" \
-                          -e "repeat with t in tabs of w" \
-                          -e "try" \
-                          -e "if (tty of t) ends with \"$TTY_NAME\" then" \
-                          -e "close w saving no" \
-                          -e "set closedCount to closedCount + 1" \
-                          -e "end if" \
-                          -e "end try" \
-                          -e "end repeat" \
-                          -e "end repeat" \
-                          -e "return closedCount" \
-                          -e "end tell" 2>/dev/null || echo "0")
-                if [ "$CLOSED" != "0" ]; then
-                    break
-                fi
-                sleep 1
-            done
+        # Self-close: the app wrote the id of THIS Terminal window to a temp file
+        # when it launched the script. Close exactly that window — no TTY matching,
+        # no "Terminate?" prompt, no window hiding behind the relaunched app.
+        if [ -f "$WINDOW_ID_FILE" ]; then
+            WIN_ID=$(cat "$WINDOW_ID_FILE" 2>/dev/null || echo "")
+            rm -f "$WINDOW_ID_FILE"
+            if [ -n "$WIN_ID" ]; then
+                for ATTEMPT in 1 2 3 4 5; do
+                    osascript -e "tell application \"Terminal\" to close (first window whose id is $WIN_ID) saving no" 2>/dev/null && break
+                    sleep 1
+                done
+            fi
         fi
         exit 0
         """
