@@ -418,17 +418,29 @@ final class GitHubUpdateService: ObservableObject {
 
         # Self-close: find the Terminal window/tab running THIS script (by TTY)
         # and close it directly — no "Terminate?" prompt, no manual clicking.
+        # Retry a few times in case Terminal is still busy relaunching the app.
         TTY_NAME=$(basename "$(tty 2>/dev/null)" 2>/dev/null || echo "")
         if [ -n "$TTY_NAME" ]; then
-            osascript -e "tell application \"Terminal\"" \
-                      -e "repeat with w in windows" \
-                      -e "repeat with t in tabs of w" \
-                      -e "try" \
-                      -e "if (tty of t) ends with \"$TTY_NAME\" then close w saving no" \
-                      -e "end try" \
-                      -e "end repeat" \
-                      -e "end repeat" \
-                      -e "end tell" 2>/dev/null || true
+            for ATTEMPT in 1 2 3 4 5; do
+                CLOSED=$(osascript -e "tell application \"Terminal\"" \
+                          -e "set closedCount to 0" \
+                          -e "repeat with w in windows" \
+                          -e "repeat with t in tabs of w" \
+                          -e "try" \
+                          -e "if (tty of t) ends with \"$TTY_NAME\" then" \
+                          -e "close w saving no" \
+                          -e "set closedCount to closedCount + 1" \
+                          -e "end if" \
+                          -e "end try" \
+                          -e "end repeat" \
+                          -e "end repeat" \
+                          -e "return closedCount" \
+                          -e "end tell" 2>/dev/null || echo "0")
+                if [ "$CLOSED" != "0" ]; then
+                    break
+                fi
+                sleep 1
+            done
         fi
         exit 0
         """
