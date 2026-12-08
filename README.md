@@ -3,26 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 67)**
+> **CreateIT v3.3 (build 68)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b67 shipped
+> > ## ✅ v3.3b68 shipped
 > 
 > ### What changed
 > 
-> ### 🔄 Update Flow — Full Sequence Restored
-> The update installer now runs the complete flow again:
+> ### 📤 Beat Sheet .fdx — Beat Board Cards
+> The beat sheet export now produces Final Draft **Beat Board cards** instead of script pages:
 > 
-> 1. **Closes CreateIT** (graceful quit, force-kill after 10s)
-> 2. **Installs the update** from the DMG
-> 3. **Relaunches CreateIT** automatically
-> 4. **Closes the Terminal window** — via AppleScript close after the relaunch, so no lingering windows and no "Terminate?" prompt
+> - Beats export as **Scene Heading + Synopsis** paragraphs — the format Final Draft reads as Beat Board / index cards
+> - The export always uses the card style, regardless of the Export Options picker
+> - Open the file in Final Draft and the beats appear as cards on the Beat Board, like your reference file
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b66...v3.3b67
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b67...v3.3b68
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b67)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b68)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
