@@ -224,12 +224,18 @@ struct OutlineStepView: View {
 
             Divider()
 
-            // Simplified: one export that includes BOTH the beat sheet and the
-            // script (beats + scenes) in a single Final Draft file.
+            // Beat sheet only — beats on the Beat Board, script side empty.
+            Button {
+                exportBeatSheetOnlyFDX()
+            } label: {
+                Label("Export Beat Sheet .fdx…", systemImage: "square.and.arrow.down")
+            }
+
+            // Full project — beat sheet + script in one file.
             Button {
                 exportBeatSheetAndScriptFDX()
             } label: {
-                Label("Export Beat Sheet + Script .fdx…", systemImage: "square.and.arrow.down")
+                Label("Export Beat Sheet + Script .fdx…", systemImage: "square.and.arrow.up.on.square")
             }
         } label: {
             Label("Save / Export", systemImage: "film.stack")
@@ -1718,6 +1724,32 @@ struct OutlineStepView: View {
         panel.canCreateDirectories = true
         if panel.runModal() == .OK, let url = panel.url {
             try? wizard.exportText().write(to: url, atomically: true, encoding: .utf8)
+        }
+    }
+
+    /// Exports ONLY the beat sheet — beats on the Beat Board + outline, with
+    /// the script side left completely empty.
+    private func exportBeatSheetOnlyFDX() {
+        let panel = NSSavePanel()
+        if let fdxType = UTType(filenameExtension: "fdx") {
+            panel.allowedContentTypes = [fdxType]
+        }
+        let safeTitle = wizard.projectTitle.isEmpty ? "CreateIT" : wizard.projectTitle
+        panel.nameFieldStringValue = "\(safeTitle) Beat Sheet.fdx"
+        panel.canCreateDirectories = true
+
+        if panel.runModal() == .OK, let url = panel.url {
+            var options = FDTemplateExporter.Options()
+            options.includeScreenplay = false
+            do {
+                let data = try FDTemplateExporter.export(wizard: wizard, options: options)
+                try data.write(to: url, options: .atomic)
+                NSWorkspace.shared.open(url)
+                sceneDraftStatus = "Exported beat sheet to \(url.lastPathComponent)."
+                sceneDraftError = nil
+            } catch {
+                sceneDraftError = error.localizedDescription
+            }
         }
     }
 

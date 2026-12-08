@@ -137,12 +137,31 @@ enum FDTemplateExporter {
             throw ExportError.parseFailed("Template has no Content element.")
         }
 
-        // Remove all existing template paragraphs.
+        // Remove ALL existing template paragraphs — including any template
+        // script text — so the exported script side contains ONLY the app's
+        // scene text, never a mix of template + app content.
         while let child = content.children?.first {
             content.removeChild(at: 0)
         }
 
-        // Build beat → scenes map for interleaving.
+        // Beat-sheet-only export: outline paragraphs only, no script.
+        if !options.includeScreenplay {
+            if options.includeOutline {
+                for beat in wizard.beats {
+                    let title = beatTitleWithTarget(beat, wizard: wizard, options: options)
+                    content.addChild(makeParagraph(type: "Outline 1",
+                                                   text: title,
+                                                   color: actColor(for: beat.act)))
+
+                    let written = wizard.entries[beat.key]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    let body = written.isEmpty ? beat.purpose : written
+                    content.addChild(makeParagraph(type: "Summary", text: body))
+                }
+            }
+            return
+        }
+
+        // Full export: outline + script interleaved by beat.
         var scenesByBeat: [String: [SceneOutlineScene]] = [:]
         for scene in wizard.orderedScenes {
             guard let beatKey = scene.beatKey else { continue }
@@ -163,7 +182,7 @@ enum FDTemplateExporter {
             }
 
             // Screenplay scenes for this beat.
-            if options.includeScreenplay, let scenes = scenesByBeat[beat.key] {
+            if let scenes = scenesByBeat[beat.key] {
                 for scene in scenes {
                     appendSceneParagraphs(for: scene, to: content)
                 }
