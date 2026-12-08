@@ -3,25 +3,28 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 58)**
+> **CreateIT v3.3 (build 59)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b58 shipped
+> > ## ✅ v3.3b59 shipped
 > 
 > ### What changed
 > 
-> ### 🔄 Update Terminal — Closes via Shell Exit
-> Simplified the terminal close to the most reliable path:
+> ### ✍️ In-App Script Editor
+> The Final Draft page now has a full script editor below the existing content:
 > 
-> - The installer window is launched with `do script "...; exit"` — when the install script finishes and the shell exits, Terminal closes the window automatically
-> - No AppleScript window matching, no temp files, no prompts
-> - The Update Center no longer sticks on "Preparing installation" after the app relaunches
+> - **Write screenplay pages in-app** — pick any scene from the picker and write its script
+> - **Final Draft formatting buttons** — SCENE HEADING (INT./EXT.), ACTION, CHARACTER, DIALOGUE, PARENTHETICAL, TRANSITION (CUT TO:)
+> - **Monospaced editor** styled like a screenplay page
+> - **Word count** and a Save Script button per scene
+> - Script text is stored per scene (`scriptText`) and persists with the project
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b57...v3.3b58
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b58...v3.3b59
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b58)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b59)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
