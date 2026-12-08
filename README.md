@@ -3,27 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 59)**
+> **CreateIT v3.3 (build 60)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b59 shipped
+> > ## ✅ v3.3b60 shipped
 > 
 > ### What changed
 > 
-> ### ✍️ In-App Script Editor
-> The Final Draft page now has a full script editor below the existing content:
+> ### ✍️ Script Editor — Dialogue Alignment Fixed
+> Dialogue now follows proper screenplay convention:
 > 
-> - **Write screenplay pages in-app** — pick any scene from the picker and write its script
-> - **Final Draft formatting buttons** — SCENE HEADING (INT./EXT.), ACTION, CHARACTER, DIALOGUE, PARENTHETICAL, TRANSITION (CUT TO:)
-> - **Monospaced editor** styled like a screenplay page
-> - **Word count** and a Save Script button per scene
-> - Script text is stored per scene (`scriptText`) and persists with the project
+> - **Character cue forced first** — clicking DIALOGUE without a CHARACTER cue inserts the character line automatically, so dialogue always lines up under a character name
+> - **Cue tracking** — the editor remembers when a CHARACTER was just inserted; subsequent DIALOGUE clicks go straight under it
+> - TRANSITION and other blocks reset the cue state
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b58...v3.3b59
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b59...v3.3b60
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b59)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b60)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
