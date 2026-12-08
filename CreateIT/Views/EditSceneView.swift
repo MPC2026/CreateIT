@@ -23,6 +23,8 @@ struct EditSceneView: View {
     @State private var draftStatus: String?
     /// Suppresses the onChange unmark while we programmatically set AI-generated text.
     @State private var suppressUnmark = false
+    /// Shows the unsaved-changes confirmation when closing with edits.
+    @State private var showUnsavedAlert = false
     
     init(scene: SceneOutlineScene, onSave: @escaping (SceneOutlineScene) -> Void) {
         self.scene = scene
@@ -225,9 +227,10 @@ struct EditSceneView: View {
                 // Action buttons
                 HStack {
                     Button("Cancel") {
-                        dismiss()
+                        attemptClose()
                     }
                     .buttonStyle(.bordered)
+                    .keyboardShortcut(.cancelAction)
 
                     Spacer()
 
@@ -235,12 +238,59 @@ struct EditSceneView: View {
                         save()
                     }
                     .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
                 }
                 .frame(maxWidth: .infinity)
             }
             .padding(24)
         }
         .frame(minWidth: 860, idealWidth: 960, minHeight: 760, idealHeight: 860)
+        // Warn on window close (red button / Cmd+W) if there are unsaved edits.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { notification in
+            guard let window = notification.object as? NSWindow,
+                  window.isKeyWindow,
+                  hasChanges else { return }
+            showUnsavedAlert = true
+        }
+        // Unsaved-changes confirmation: Save, Discard, or keep editing.
+        .alert("Unsaved Scene Changes", isPresented: $showUnsavedAlert) {
+            Button("Save Changes") {
+                save()
+            }
+            Button("Discard Changes", role: .destructive) {
+                dismiss()
+            }
+            Button("Keep Editing", role: .cancel) { }
+        } message: {
+            Text("You have unsaved changes to this scene. What would you like to do?")
+        }
+    }
+
+    /// Whether any field differs from the original scene values.
+    private var hasChanges: Bool {
+        func trimmed(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines) }
+        func optionalEqual(_ a: String?, _ b: String) -> Bool {
+            (a ?? "").trimmingCharacters(in: .whitespacesAndNewlines) == trimmed(b)
+        }
+        return trimmed(title) != trimmed(scene.title)
+            || trimmed(summary) != trimmed(scene.summary)
+            || !optionalEqual(scene.storyBeat, storyBeat)
+            || !optionalEqual(scene.povCharacter, povCharacter)
+            || !optionalEqual(scene.locationTime, locationTime)
+            || !optionalEqual(scene.action, action)
+            || !optionalEqual(scene.conflict, conflict)
+            || !optionalEqual(scene.emotionalChangeStart, emotionalChangeStart)
+            || !optionalEqual(scene.emotionalChangeEnd, emotionalChangeEnd)
+            || !optionalEqual(scene.outcome, outcome)
+    }
+
+    /// Cancel/close path: save alert if changed, otherwise close immediately.
+    private func attemptClose() {
+        if hasChanges {
+            showUnsavedAlert = true
+        } else {
+            dismiss()
+        }
     }
     
     /// A labeled multi-line text field for the compact scene card fields.
