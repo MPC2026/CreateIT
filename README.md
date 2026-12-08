@@ -3,25 +3,29 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 70)**
+> **CreateIT v3.3 (build 71)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b70 shipped
+> > ## ✅ v3.3b71 shipped
 > 
 > ### What changed
 > 
-> ### 🐛 Fixed: Update Script Was Dying Mid-Install
-> Found the real bug — the update script was crashing at "Installing update...":
+> ### 🎯 Beat Sheet .fdx — REAL Final Draft Beat Board
+> Found why beats never appeared on Final Draft's Beat Board: script paragraphs (Scene Heading + Synopsis) are just script content — FD13 stores beats in a completely separate structure.
 > 
-> - **Root cause**: an invalid `-noopen` flag was added to `hdiutil attach` in build 62. That flag doesn't exist, so hdiutil errored and `set -e` killed the script instantly — the update never installed and the terminal just showed "[Process completed]"
-> - **Fix**: removed the invalid flag (hdiutil doesn't open Finder windows by default anyway)
-> - The full flow now works: close app → install → relaunch → Terminate prompt → window closes
+> - **DisplayBoards / DisplayBoard Type="Beat"** — the beat canvas with positioned `Item` cards (Left/Top/Width/Height)
+> - **ListItems / ListItem Type="Beat"** — the card text (Title + body), matched to canvas items by Id
+> - Beats are laid out in act rows (Act 1 → 2A → 2B → 3), left to right, like the beat-sheet infographic
+> - The Beat Sheet .fdx export now emits this real beat-board format
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b69...v3.3b70
+> Open the exported file in Final Draft 13 and the beats appear as actual Beat Board cards.
+> 
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b70...v3.3b71
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b70)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b71)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
