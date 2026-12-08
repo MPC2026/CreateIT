@@ -3,25 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 60)**
+> **CreateIT v3.3 (build 61)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b60 shipped
+> > ## ✅ v3.3b61 shipped
 > 
 > ### What changed
 > 
-> ### ✍️ Script Editor — Dialogue Alignment Fixed
-> Dialogue now follows proper screenplay convention:
+> ### 🔄 Update Terminal — Closes via Window ID (env var)
+> The update installer's Terminal window now closes reliably:
 > 
-> - **Character cue forced first** — clicking DIALOGUE without a CHARACTER cue inserts the character line automatically, so dialogue always lines up under a character name
-> - **Cue tracking** — the editor remembers when a CHARACTER was just inserted; subsequent DIALOGUE clicks go straight under it
-> - TRANSITION and other blocks reset the cue state
+> - **Window ID capture** — when the installer launches, the app captures the Terminal window id and passes it to the script via a `launchctl` environment variable
+> - **Targeted close** — at the end, the script closes that exact window by id (with retries), no prompts, no guessing
+> - Fixes the window staying open after "[Process completed]"
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b59...v3.3b60
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b60...v3.3b61
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b60)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b61)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
