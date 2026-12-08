@@ -3,23 +3,23 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 37)**
+> **CreateIT v3.3 (build 38)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b37 shipped
+> > ## ✅ v3.3b38 shipped
 > 
 > ### What changed
 > 
-> ### 🖥️ Scenes Step — Full Container Width
-> The Scenes step now expands to use the full content area (~90%+ of the window) instead of being capped at 800pt like the other wizard steps. The act lanes and scene cards get much more room to breathe.
+> ### 🖥️ Scenes Layout — Balanced Width + Horizontal Scroll
+> - **Slightly narrower** — the Scenes step now has a 1100pt minimum width so it doesn't stretch edge-to-edge on wide displays
+> - **Horizontal scroll** — if the window is narrower than the layout, the scene board scrolls horizontally instead of squashing the cards
 > 
-> All other steps keep their comfortable 800pt reading width.
-> 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b36...v3.3b37
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b37...v3.3b38
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b37)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b38)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
