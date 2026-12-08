@@ -324,12 +324,16 @@ final class GitHubUpdateService: ObservableObject {
             // installs the DMG, relaunches the app, and closes its own window.
             //
             // Close strategy: capture the window reference from `do script` and
-            // pass it to the script via an environment variable. At the end, the
-            // script runs `tell application "Terminal" to close window id N saving no`
+            // write its id to a temp file. At the end, the script reads that file
+            // and runs `tell application "Terminal" to close window id N saving no`
             // — closing the exact window, no prompts, no guessing.
+            // (Env vars via launchctl don't reach the already-running Terminal
+            // shell, so a file is the reliable channel.)
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
             let scriptPath = scriptURL.path
+            let windowIDFile = FileManager.default.temporaryDirectory
+                .appendingPathComponent("createit_update_window.id").path
             process.arguments = [
                 "-e",
                 """
@@ -338,7 +342,7 @@ final class GitHubUpdateService: ObservableObject {
                     set newWindow to do script "\(scriptPath)"
                     set windowID to id of newWindow
                 end tell
-                do shell script "launchctl setenv CREATEIT_UPDATE_WINDOW_ID " & windowID
+                do shell script "echo " & windowID & " > " & quoted form of "\(windowIDFile)"
                 """,
             ]
             try process.run()
@@ -433,15 +437,19 @@ final class GitHubUpdateService: ObservableObject {
         echo "✨ Done! Closing this window..."
         sleep 2
 
-        # Self-close: the app stored this window's id in an environment variable
-        # (CREATEIT_UPDATE_WINDOW_ID) when it launched the script. Close exactly
-        # that window — no prompts, no lingering windows.
-        WIN_ID="$CREATEIT_UPDATE_WINDOW_ID"
-        if [ -n "$WIN_ID" ]; then
-            for ATTEMPT in 1 2 3 4 5; do
-                osascript -e "tell application \"Terminal\" to close (first window whose id is $WIN_ID) saving no" 2>/dev/null && break
-                sleep 1
-            done
+        # Self-close: the app wrote this window's id to a temp file when it
+        # launched the script. Close exactly that window — no prompts, no
+        # lingering windows. (Env vars don't reach the running Terminal shell,
+        # so the file is the reliable channel.)
+        if [ -f "$WINDOW_ID_FILE" ]; then
+            WIN_ID=$(cat "$WINDOW_ID_FILE" 2>/dev/null || echo "")
+            rm -f "$WINDOW_ID_FILE"
+            if [ -n "$WIN_ID" ]; then
+                for ATTEMPT in 1 2 3 4 5; do
+                    osascript -e "tell application \"Terminal\" to close (first window whose id is $WIN_ID) saving no" 2>/dev/null && break
+                    sleep 1
+                done
+            fi
         fi
         exit 0
         """
