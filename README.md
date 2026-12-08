@@ -3,25 +3,28 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 74)**
+> **CreateIT v3.3 (build 75)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b74 shipped
+> > ## ✅ v3.3b75 shipped
 > 
 > ### What changed
 > 
-> ### 🐛 Fixed: Update Download Stuck at 0.0%
-> The Update Center download was hanging with no progress:
+> ### 📤 Simplified Export Options
+> Export options are now organized by page, as requested:
 > 
-> - **Root cause** — the download used `URLSession.shared.download`, which reports no progress at all (stuck at 0.0% / 0 B) and could hang on larger assets
-> - **Fix** — replaced with a streaming download using a URLSession delegate that reports real-time progress (bytes + percentage) back to the Update Center
-> - Added request/resource timeouts so a stalled connection fails fast instead of hanging forever
+> - **Scenes page** — "Export Beat Sheet + Script .fdx…" exports BOTH the beat sheet (Beat Board cards + outline) AND the script (scenes as script pages) in one native Final Draft file
+> - **Final Draft page** — "Open Final Draft" / "Save .fdx…" now use the native template exporter (beat sheet + script in one file); removed the redundant Export Options menu and separate beat-sheet-only button
+> - **Beat page** — the beat sheet export remains available from the Final Draft page's template exporter (beats only via the Options flag)
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b73...v3.3b74
+> The old cluttered export menu (beat style picker, guidance toggle, separate .fdx buttons) is gone — one clean export per page.
+> 
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b74...v3.3b75
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b74)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b75)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
