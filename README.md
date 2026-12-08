@@ -3,10 +3,22 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-The latest release preview is populated automatically from GitHub when a new release is published.
-
-Check the [Releases page](https://github.com/MPC2026/CreateIT/releases) for the current notes.
+> **CreateIT v3.3 (build 28)**
+>
+> *Published December 8, 2026*
+>
+> > ## ✅ v3.3b28 shipped
+> 
+> ### What changed
+> 
+> - Added `NEXT_FEATURE_INSTRUCTIONS.md` — full project context doc for starting new feature sessions
+> - Bumped build number to 28
+> 
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b27...v3.3b28
+>
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b28)
 <!-- RELEASE_PREVIEW_END -->
+
 
 ## What it does
 - Guides you through structure, format, genre, sample-film reference, plot, beat template, and scene outline steps.
