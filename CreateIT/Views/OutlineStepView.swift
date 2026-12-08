@@ -343,42 +343,17 @@ struct OutlineStepView: View {
             .padding(.top, 12)
             .padding(.bottom, 8)
 
-            // Beat columns for this act.
-            // Only enable horizontal scrolling when the beats actually overflow
-            // the lane width — otherwise lay them out flat with no scroll.
-            GeometryReader { geo in
-                let columns = Array(
-                    repeating: GridItem(.fixed(178), spacing: 12, alignment: .top),
-                    count: max(section.beats.count, 1))
-                let gridWidth = CGFloat(section.beats.count) * 178
-                    + CGFloat(max(section.beats.count - 1, 0)) * 12
-                    + 28 // horizontal padding
-                let overflows = gridWidth > geo.size.width
-
-                Group {
-                    if overflows {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            LazyVGrid(columns: columns, alignment: .leading, spacing: 14) {
-                                ForEach(section.beats) { beat in
-                                    beatColumn(beat, tint: tint)
-                                }
-                            }
-                            .padding(.horizontal, 14)
-                            .padding(.bottom, 14)
-                        }
-                    } else {
-                        LazyVGrid(columns: columns, alignment: .leading, spacing: 14) {
-                            ForEach(section.beats) { beat in
-                                beatColumn(beat, tint: tint)
-                            }
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.bottom, 14)
+            // Beat columns for this act — always a horizontal scroll strip.
+            // The lane itself never stretches the page; beats scroll inside it.
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 14) {
+                    ForEach(section.beats) { beat in
+                        beatColumn(beat, tint: tint)
                     }
                 }
-                .frame(width: geo.size.width, alignment: .leading)
+                .padding(.horizontal, 14)
+                .padding(.bottom, 14)
             }
-            .frame(minHeight: 120)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
@@ -415,32 +390,32 @@ struct OutlineStepView: View {
             .frame(minHeight: 32, alignment: .topLeading)
 
             // Scene cards for this beat.
-            if sceneIDs.isEmpty {
+            VStack(spacing: 8) {
+                ForEach(sceneIDs, id: \.self) { sceneID in
+                    if let index = sceneIndex(for: sceneID) {
+                        sceneIndexCard(wizard.scenes[index], tint: tint, index: index)
+                    }
+                }
+
+                // Add-scene button — always available at the bottom of every beat column.
                 Button {
                     addScene(toBeat: beat)
                 } label: {
-                    VStack(spacing: 4) {
+                    HStack(spacing: 4) {
                         Image(systemName: "plus")
-                            .font(.system(size: settings.scaled(12), weight: .semibold))
+                            .font(.system(size: settings.scaled(9), weight: .semibold))
                         Text("Add scene")
-                            .font(.system(size: settings.scaled(9)))
+                            .font(.system(size: settings.scaled(9), weight: .medium))
                     }
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 74)
+                    .padding(.vertical, 7)
                     .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4])))
                 }
                 .buttonStyle(.plain)
-            } else {
-                VStack(spacing: 8) {
-                    ForEach(sceneIDs, id: \.self) { sceneID in
-                        if let index = sceneIndex(for: sceneID) {
-                            sceneIndexCard(wizard.scenes[index], tint: tint, index: index)
-                        }
-                    }
-                }
+                .help("Add a scene to \(beat.title)")
             }
         }
     }
@@ -459,11 +434,17 @@ struct OutlineStepView: View {
                         .font(.system(size: settings.scaled(9), weight: .bold))
                         .foregroundStyle(tint)
                     Spacer(minLength: 0)
-                    if !summaryPreview.isEmpty {
-                        Image(systemName: "text.alignleft")
-                            .font(.system(size: settings.scaled(8)))
+                    // Delete button — removes this scene from the outline.
+                    Button(role: .destructive) {
+                        removeScene(at: index)
+                    } label: {
+                        Image(systemName: "trash")
+                            .font(.system(size: settings.scaled(9)))
                             .foregroundStyle(.tertiary)
                     }
+                    .buttonStyle(.plain)
+                    .help("Delete this scene")
+                    .opacity(hoveredSceneID == scene.id ? 1 : 0)
                 }
 
                 // Scene title — only shown when it differs from the generic "Scene N"
