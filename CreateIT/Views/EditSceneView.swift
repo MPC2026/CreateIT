@@ -42,11 +42,12 @@ struct EditSceneView: View {
     }
     
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                // Scene card header — "SCENE CARD" title with scene number on the right,
-                // matching the printed scene card layout.
-                HStack(alignment: .firstTextBaseline) {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    // Scene card header — "SCENE CARD" title with scene number on the right,
+                    // matching the printed scene card layout.
+                    HStack(alignment: .firstTextBaseline) {
                     Text("SCENE CARD")
                         .font(.system(size: settings.scaled(16), weight: .heavy, design: .rounded))
                         .foregroundStyle(.primary)
@@ -166,18 +167,44 @@ struct EditSceneView: View {
                     Spacer()
                 }
 
-                LeftAlignedTextEditor(text: $summary, minHeight: 320)
-                    .frame(minHeight: 320)
-                    // AI-written content is visually distinct when marking is on.
-                    .font(ai.isAIWritten("scene:\(scene.id.uuidString)")
-                        ? .system(size: settings.scaled(13)).italic()
-                        : .system(size: settings.scaled(13)))
-                    .foregroundStyle(ai.isAIWritten("scene:\(scene.id.uuidString)") ? Color.purple.opacity(0.85) : Color.primary)
-                    .onChange(of: summary) { _, newText in
-                        // Only update the AI mark on MANUAL edits, not when we set it programmatically.
-                        guard !suppressUnmark else { return }
-                        ai.updateAIMark("scene:\(scene.id.uuidString)", currentText: newText)
+                // Summary editor with a visible scroll affordance:
+                // gradient fade at the bottom + "scrollable" hint when content overflows.
+                VStack(spacing: 0) {
+                    LeftAlignedTextEditor(text: $summary, minHeight: 320)
+                        .frame(minHeight: 320)
+                        // AI-written content is visually distinct when marking is on.
+                        .font(ai.isAIWritten("scene:\(scene.id.uuidString)")
+                            ? .system(size: settings.scaled(13)).italic()
+                            : .system(size: settings.scaled(13)))
+                        .foregroundStyle(ai.isAIWritten("scene:\(scene.id.uuidString)") ? Color.purple.opacity(0.85) : Color.primary)
+                        .onChange(of: summary) { _, newText in
+                            // Only update the AI mark on MANUAL edits, not when we set it programmatically.
+                            guard !suppressUnmark else { return }
+                            ai.updateAIMark("scene:\(scene.id.uuidString)", currentText: newText)
+                        }
+
+                    // Bottom fade + scroll hint — signals the summary can scroll.
+                    ZStack(alignment: .bottomTrailing) {
+                        LinearGradient(
+                            colors: [Color.clear, Color(nsColor: .textBackgroundColor).opacity(0.9)],
+                            startPoint: .top,
+                            endPoint: .bottom)
+                            .frame(height: 22)
+                            .allowsHitTesting(false)
+
+                        Label("scrollable", systemImage: "arrow.up.and.down.text.horizontal")
+                            .font(.system(size: settings.scaled(9), weight: .medium))
+                            .foregroundStyle(.tertiary)
+                            .padding(.trailing, 10)
+                            .padding(.bottom, 4)
+                            .allowsHitTesting(false)
                     }
+                    .frame(height: 0, alignment: .bottom)
+                    .clipped()
+                }
+                .background(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.12)))
             }
             
                 // AI Assistant section
@@ -224,25 +251,31 @@ struct EditSceneView: View {
                     }
                 }
 
-                // Action buttons
-                HStack {
-                    Button("Cancel") {
-                        attemptClose()
-                    }
-                    .buttonStyle(.bordered)
-                    .keyboardShortcut(.cancelAction)
-
-                    Spacer()
-
-                    Button("Save Scene") {
-                        save()
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .keyboardShortcut(.defaultAction)
                 }
-                .frame(maxWidth: .infinity)
+                .padding(24)
             }
-            .padding(24)
+
+            // Pinned footer — Save / Cancel always visible at the bottom.
+            Divider()
+
+            HStack {
+                Button("Cancel") {
+                    attemptClose()
+                }
+                .buttonStyle(.bordered)
+                .keyboardShortcut(.cancelAction)
+
+                Spacer()
+
+                Button("Save Scene") {
+                    save()
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 14)
+            .background(.bar)
         }
         .frame(minWidth: 860, idealWidth: 960, minHeight: 760, idealHeight: 860)
         // Warn on window close (red button / Cmd+W) if there are unsaved edits.
