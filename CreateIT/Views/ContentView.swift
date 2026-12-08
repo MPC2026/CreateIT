@@ -388,12 +388,13 @@ struct ContentView: View {
         ZStack {
             VStack(spacing: 0) {
                 ScrollViewReader { proxy in
-                    ScrollView {
+                    ScrollView([.vertical, .horizontal]) {
                         stepContent
                             .padding(.horizontal, 20)
                             .padding(.vertical, 16)
                             // Scenes step gets ~90% of the container width; other steps stay at 800pt.
                             .frame(maxWidth: wizard.step == .outline ? .infinity : 800)
+                            .frame(minWidth: wizard.step == .outline ? 1100 : nil)
                             .frame(maxWidth: .infinity)
                     }
                     .onChange(of: outlineScrollTargetBeatKey) { _, value in
