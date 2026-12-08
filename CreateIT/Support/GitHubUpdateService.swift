@@ -400,7 +400,9 @@ final class GitHubUpdateService: ObservableObject {
 
         rm -rf "$MOUNT_POINT"
         mkdir -p "$MOUNT_POINT"
-        hdiutil attach "$DMG_PATH" -nobrowse -quiet -mountpoint "$MOUNT_POINT"
+        # -noopen prevents Finder from opening the mounted DMG window
+        # (the "copy to Applications" drag window).
+        hdiutil attach "$DMG_PATH" -nobrowse -noopen -quiet -mountpoint "$MOUNT_POINT"
 
         APP_SOURCE=$(find "$MOUNT_POINT" -maxdepth 1 -name "*.app" -print -quit)
         if [ -z "$APP_SOURCE" ]; then

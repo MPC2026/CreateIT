@@ -284,22 +284,31 @@ struct FinalDraftStepView: View {
     /// Inserts a labeled block (action, character, dialogue, etc.) at the cursor.
     /// Dialogue is forced to follow a CHARACTER cue — clicking DIALOGUE without
     /// a character cue first inserts the character line automatically.
+    ///
+    /// Screenplay indentation (monospaced, 12pt Courier-style):
+    /// - Scene heading: column 0
+    /// - Action: column 0
+    /// - Character: column ~22 (20 spaces + name)
+    /// - Parenthetical: column ~17
+    /// - Dialogue: column ~10 (10 spaces + line)
+    /// - Transition: column ~40
     private func insertBlock(_ kind: String) {
         switch kind {
         case "action":
             insertText("\n\nAction description goes here.\n\n")
+            pendingCharacterCue = false
         case "character":
-            insertText("\n\n                    CHARACTER\n")
+            insertText("\n\n                      CHARACTER\n")
             pendingCharacterCue = true
         case "dialogue":
             // Force a character cue first if the last inserted element wasn't a character.
             if !pendingCharacterCue {
-                insertText("\n                    CHARACTER\n")
+                insertText("\n                      CHARACTER\n")
             }
             pendingCharacterCue = false
-            insertText("Dialogue line goes here.\n")
+            insertText("          Dialogue line goes here.\n")
         case "parenthetical":
-            insertText("                    (parenthetical)\n")
+            insertText("                 (parenthetical)\n")
         case "transition":
             insertText("\n\n                                        CUT TO:\n\n")
             pendingCharacterCue = false
