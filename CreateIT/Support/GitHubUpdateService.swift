@@ -322,20 +322,19 @@ final class GitHubUpdateService: ObservableObject {
             // Launch the installer in its OWN Terminal window so progress is visible
             // and it fully survives this app quitting. The script quits CreateIT,
             // installs the DMG, relaunches the app, and closes its own window.
-            // We capture the Terminal window id from AppleScript and write it to a
-            // temp file so the install script can close exactly that window at the
-            // end (no TTY matching, no lingering windows behind the app).
+            //
+            // The script itself closes the window at the end using `exit` — when the
+            // shell started by `do script` exits, Terminal closes the tab/window
+            // automatically (default "when shell exits" behavior). This is the most
+            // reliable close path: no AppleScript window matching, no prompts.
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
             let scriptPath = scriptURL.path
-            let windowIDFile = FileManager.default.temporaryDirectory
-                .appendingPathComponent("createit_update_window.id").path
             process.arguments = [
                 "-e",
-                """
-                set winID to (id of (tell application "Terminal" to do script "\(scriptPath)")) as text
-                do shell script "echo " & quoted form of winID & " > " & quoted form of "\(windowIDFile)"
-                """,
+                "tell application \"Terminal\" to activate",
+                "-e",
+                "tell application \"Terminal\" to do script \"\(scriptPath); exit\"",
             ]
             try process.run()
 
@@ -427,19 +426,9 @@ final class GitHubUpdateService: ObservableObject {
         echo "✨ Done! Closing this window..."
         sleep 2
 
-        # Self-close: the app wrote the id of THIS Terminal window to a temp file
-        # when it launched the script. Close exactly that window — no TTY matching,
-        # no "Terminate?" prompt, no window hiding behind the relaunched app.
-        if [ -f "$WINDOW_ID_FILE" ]; then
-            WIN_ID=$(cat "$WINDOW_ID_FILE" 2>/dev/null || echo "")
-            rm -f "$WINDOW_ID_FILE"
-            if [ -n "$WIN_ID" ]; then
-                for ATTEMPT in 1 2 3 4 5; do
-                    osascript -e "tell application \"Terminal\" to close (first window whose id is $WIN_ID) saving no" 2>/dev/null && break
-                    sleep 1
-                done
-            fi
-        fi
+        # Self-close: exit the shell. The window was launched with
+        # `do script "...; exit"`, so when this shell exits Terminal closes
+        # the tab/window automatically — no prompts, no lingering windows.
         exit 0
         """
     }
