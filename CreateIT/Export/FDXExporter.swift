@@ -141,11 +141,38 @@ enum FDXExporter {
         let title = wizard.projectTitle.isEmpty ? "Untitled" : wizard.projectTitle
         let credit = creditLine(for: wizard)
 
-        // Beat Board canvas: Final Draft stores beats in DisplayBoards /
-        // DisplayBoard Type="Beat" (positions) + ListItems / ListItem
-        // Type="Beat" (title + body text), matched by Id. This is the real
-        // FD13 beat-board format — script paragraphs alone never become beats.
-        let beatBoardXML = beatsOnly ? beatBoardSection(for: wizard) : ""
+        // Beat-sheet-only export: mirror Final Draft's own beat-sheet template
+        // (Save_The_Cat.fdxt) exactly — Outline 1 + Summary paragraphs in
+        // Content, ListItems Type="Beat" cards, and a DisplayBoards canvas
+        // laid out in a 3-column grid.
+        if beatsOnly {
+            let beatSheetContent = beatSheetContentParagraphs(for: wizard)
+            let beatBoardXML = beatBoardSection(for: wizard)
+
+            return """
+            <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+            <FinalDraft DocumentType="Script" Template="No" Version="6">
+              <Content>
+            \(beatSheetContent)  </Content>
+              <TitlePage>
+                <Content>
+                  <Paragraph Alignment="Center">
+                    <Text></Text>
+                  </Paragraph>
+                  <Paragraph Alignment="Center">
+                    <Text Style="Bold">\(escape(title))</Text>
+                  </Paragraph>
+                  <Paragraph Alignment="Center">
+                    <Text></Text>
+                  </Paragraph>
+                  <Paragraph Alignment="Center">
+                    <Text>\(escape(credit))</Text>
+                  </Paragraph>
+                </Content>
+              </TitlePage>
+            \(beatBoardXML)</FinalDraft>
+            """
+        }
 
         return """
         <?xml version="1.0" encoding="UTF-8" standalone="no"?>
@@ -168,70 +195,100 @@ enum FDXExporter {
               </Paragraph>
             </Content>
           </TitlePage>
-        \(beatBoardXML)</FinalDraft>
+        </FinalDraft>
         """
     }
 
-    /// Builds the Final Draft Beat Board XML (DisplayBoards + ListItems)
-    /// from the wizard's beats, laid out in act rows like the beat-sheet
-    /// infographic: Act 1 → Act 2A → Act 2B → Act 3, left to right.
+    /// Act color mapping matching Final Draft's beat-sheet template:
+    /// Act 1 = green-ish, Act 2A = purple-ish, Act 2B = red-ish, Act 3 = blue-ish.
+    private static func actColor(for act: Int) -> String {
+        switch act {
+        case 1: return "#8F8FC3C36A6A"   // green
+        case 2: return "#E5E5CBCB6C6C"   // purple (2A)
+        case 3: return "#EBEB62627B7B"   // red (2B)
+        default: return "#6363A7A7EFEF"  // blue (Act 3+)
+        }
+    }
+
+    /// Builds the Content section for a beat-sheet export: each beat becomes
+    /// an "Outline 1" heading (with page range) followed by a "Summary"
+    /// paragraph — exactly like Final Draft's own beat-sheet template.
+    @MainActor
+    private static func beatSheetContentParagraphs(for wizard: WizardState) -> String {
+        var content = ""
+        for beat in wizard.beats {
+            let color = actColor(for: beat.act)
+            let timing = beat.timing(for: wizard.runtime ?? .feature)
+            let written = wizard.entries[beat.key]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let body = written.isEmpty ? beat.purpose : written
+
+            content += """
+                <Paragraph Color="\(color)" Type="Outline 1">
+                  <Text>\(escape(beat.title)) (\(timing))</Text>
+                </Paragraph>
+                <Paragraph Type="Summary">
+                  <Text>\(escape(body))</Text>
+                </Paragraph>
+
+            """
+        }
+        return content
+    }
+
+    /// Builds the Final Draft Beat Board XML (ListItems + DisplayBoards)
+    /// matching Final Draft's beat-sheet template exactly:
+    /// - ListItems Type="Beat" with Title + Arial body text, color per act
+    /// - DisplayBoard Type="Beat" canvas with a 3-column grid:
+    ///   Left = 20 / 300 / 580, Top steps of 160, cards 240×140
     @MainActor
     private static func beatBoardSection(for wizard: WizardState) -> String {
-        // Card geometry (points, FD canvas units).
-        let cardWidth = 200
+        // Grid geometry from Final Draft's beat-sheet template.
+        let columns = [20, 300, 580]
+        let cardWidth = 240
         let cardHeight = 140
-        let hGap = 40
-        let vGap = 60
-        let startX = 80
-        let startY = 80
+        let rowHeight = 160
 
-        // Group beats by act for row layout.
         let beats = wizard.beats
-        let acts = Array(Set(beats.map(\.act))).sorted()
-
-        var boardItems = ""
         var listItems = ""
-        var y = startY
+        var boardItems = ""
 
-        for act in acts {
-            let actBeats = beats.filter { $0.act == act }
-            var x = startX
-            for beat in actBeats {
-                let id = UUID().uuidString.lowercased()
-                let written = wizard.entries[beat.key]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                let body = written.isEmpty ? beat.purpose : written
-                let title = beat.title
+        for (index, beat) in beats.enumerated() {
+            let id = UUID().uuidString.lowercased()
+            let color = actColor(for: beat.act)
+            let timing = beat.timing(for: wizard.runtime ?? .feature)
+            let written = wizard.entries[beat.key]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let body = written.isEmpty ? beat.purpose : written
+            let title = "\(beat.title) (\(timing))"
 
-                // Position item on the canvas.
-                boardItems += """
-                      <Item Id="\(id)" Left="\(x)" Top="\(y)" Width="\(cardWidth)" Height="\(cardHeight)" />
+            let left = columns[index % columns.count]
+            let top = rowHeight * (index / columns.count)
 
-                """
+            // Card text (Title + Arial body), matched to canvas item by Id.
+            listItems += """
+              <ListItem Color="\(color)" Id="\(id)" Title="\(escape(title))" Type="Beat">
+                <Content>
+                  <Paragraph Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="0.00" OutlineLevel="1" RightIndent="3.01" SpaceBefore="0" Spacing="1" StartsNewPage="No">
+                    <Text AdornmentStyle="0" Font="Arial" RevisionID="0" Size="12" Style="">\(escape(body))</Text>
+                  </Paragraph>
+                </Content>
+              </ListItem>
 
-                // Text item (title + body) matched by Id.
-                listItems += """
-                      <ListItem Type="Beat" Id="\(id)" Title="\(escape(title))" Color="#FFFFFFFFFFFF">
-                        <Content>
-                          <Paragraph Type="General" Alignment="Left">
-                            <Text Style="">\(escape(body))</Text>
-                          </Paragraph>
-                        </Content>
-                      </ListItem>
+            """
 
-                """
+            // Canvas position item.
+            boardItems += """
+              <Item Height="\(cardHeight)" Id="\(id)" Left="\(left)" Top="\(top)" Width="\(cardWidth)" />
 
-                x += cardWidth + hGap
-            }
-            y += cardHeight + vGap
+            """
         }
 
         return """
-          <DisplayBoards>
-            <DisplayBoard Type="Beat" Id="\(UUID().uuidString.lowercased())" Height="10000" Width="24000" ZoomLevel="100.000" ScrollOrigin="0,0">
-        \(boardItems)    </DisplayBoard>
-          </DisplayBoards>
           <ListItems>
         \(listItems)  </ListItems>
+          <DisplayBoards>
+            <DisplayBoard Height="10000" Id="\(UUID().uuidString.lowercased())" ScrollOrigin="0,0" Type="Beat" Width="24000" ZoomLevel="100.000">
+        \(boardItems)    </DisplayBoard>
+          </DisplayBoards>
 
         """
     }
