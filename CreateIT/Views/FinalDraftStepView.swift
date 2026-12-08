@@ -42,6 +42,13 @@ struct FinalDraftStepView: View {
                 }
                 .buttonStyle(.bordered)
 
+                Button {
+                    exportBeatSheetFDX()
+                } label: {
+                    Label("Export Beat Sheet .fdx…", systemImage: "square.and.arrow.up.on.square")
+                }
+                .buttonStyle(.bordered)
+
                 Menu {
                     Picker("Beat page style", selection: $beatElement) {
                         ForEach(BeatElement.allCases) { element in
@@ -835,6 +842,37 @@ struct FinalDraftStepView: View {
 
         if panel.runModal() == .OK, let url = panel.url {
             performFDXExport(to: url, action: .save)
+        }
+    }
+
+    /// Exports ONLY the beat sheet (acts + beats with written text) into a new
+    /// .fdx file — no scene script section. Opens it in Final Draft.
+    private func exportBeatSheetFDX() {
+        let panel = NSSavePanel()
+        if let fdxType = UTType(filenameExtension: "fdx") {
+            panel.allowedContentTypes = [fdxType]
+        }
+        let safeTitle = wizard.projectTitle.isEmpty ? "CreateIT" : wizard.projectTitle
+        panel.nameFieldStringValue = "\(safeTitle) Beat Sheet.fdx"
+        panel.canCreateDirectories = true
+
+        if panel.runModal() == .OK, let url = panel.url {
+            let fdx = FDXExporter.export(
+                from: wizard,
+                beatElement: beatElement,
+                includeGuidance: includeGuidance,
+                includeSceneScript: false,
+                beatsOnly: true)
+
+            do {
+                try fdx.write(to: url, atomically: true, encoding: .utf8)
+                NSWorkspace.shared.open(url)
+                statusMessage = "Exported beat sheet to \(url.lastPathComponent) — opening in Final Draft."
+                statusIsError = false
+            } catch {
+                statusMessage = error.localizedDescription
+                statusIsError = true
+            }
         }
     }
 

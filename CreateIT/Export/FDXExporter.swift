@@ -33,7 +33,8 @@ enum FDXExporter {
         from wizard: WizardState,
         beatElement: BeatElement = .section,
         includeGuidance: Bool = true,
-        includeSceneScript: Bool = false
+        includeSceneScript: Bool = false,
+        beatsOnly: Bool = false
     ) -> String {
         var body = ""
 
@@ -90,7 +91,9 @@ enum FDXExporter {
             }
         }
 
-        if includeSceneScript, !wizard.scenes.isEmpty {
+        if beatsOnly {
+            // Beat-sheet-only export: stop here, no scene script section.
+        } else if includeSceneScript, !wizard.scenes.isEmpty {
             paragraph("Section Heading", "SCENE SCRIPT")
 
             var currentSceneAct = Int.min
