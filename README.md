@@ -3,25 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 52)**
+> **CreateIT v3.3 (build 53)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b52 shipped
+> > ## ✅ v3.3b53 shipped
 > 
 > ### What changed
 > 
-> ### 🐛 Fixed: Deleted Scenes Stay Deleted
-> Deleting a scene now saves the project immediately:
+> ### 🔄 Update Terminal — Reliable Self-Close
+> The update installer's Terminal window now closes reliably after install:
 > 
-> - **Root cause** — the deletion only updated in-memory state; switching to another project and back reloaded the old saved copy with the scene still in it
-> - **Fix** — confirming a delete now calls `saveCurrent()` so the change is persisted to disk right away
-> - Deleted scenes stay gone across project switches and relaunches
+> - **Retry loop** — the close command retries up to 5 times (1s apart) in case Terminal is still busy relaunching the app
+> - **Verified close** — the script checks that a window actually closed before stopping retries
+> - No more lingering Terminal windows after the update finishes
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b51...v3.3b52
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b52...v3.3b53
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b52)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b53)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
