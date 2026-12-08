@@ -3,22 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 46)**
+> **CreateIT v3.3 (build 47)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b46 shipped
+> > ## ✅ v3.3b47 shipped
 > 
 > ### What changed
 > 
-> ### 🗑️ Delete User-Added Scenes
-> - Hover any scene card you added (empty summary + generic title) and an ✕ button appears in the corner to delete it
-> - Original seeded scenes (which have written summaries) never show the delete button — your outline content is safe
+> ### 🛡️ Safe Delete for New Scenes
+> Deleting a user-added scene now asks first:
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b45...v3.3b46
+> - Clicking the ✕ on an added scene shows a **"Delete Scene?"** confirmation alert
+> - The alert names the scene (e.g. "Scene 24") and warns the action can't be undone
+> - **Delete** removes it; **Cancel** keeps it
+> 
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b46...v3.3b47
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b46)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b47)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
