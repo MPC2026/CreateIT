@@ -319,7 +319,7 @@ struct OutlineStepView: View {
         let tint = actLaneColor(for: section.act)
 
         return VStack(alignment: .leading, spacing: 0) {
-            // Act label header — horizontal, fully readable.
+            // Act label header — horizontal, fully readable, with an Add Scene button.
             HStack(spacing: 10) {
                 Text(section.label.uppercased())
                     .font(.system(size: settings.scaled(13), weight: .heavy))
@@ -338,6 +338,25 @@ struct OutlineStepView: View {
                     .foregroundStyle(.secondary)
 
                 Spacer(minLength: 0)
+
+                // Add Scene to this act — creates a free-floating scene in the act
+                // that can be dragged into any beat column.
+                Button {
+                    addSceneToAct(section)
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus")
+                            .font(.system(size: settings.scaled(10), weight: .semibold))
+                        Text("Add Scene")
+                            .font(.system(size: settings.scaled(10), weight: .medium))
+                    }
+                    .foregroundStyle(tint)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(tint.opacity(0.15)))
+                }
+                .buttonStyle(.plain)
+                .help("Add a scene to \(section.label) — drag it into any beat column")
             }
             .padding(.horizontal, 14)
             .padding(.top, 12)
@@ -354,6 +373,29 @@ struct OutlineStepView: View {
             }
             .padding(.horizontal, 14)
             .padding(.bottom, 14)
+
+            // Free-floating (unassigned) scenes for this act — drag these into beat columns.
+            let unassigned = wizard.scenes
+                .enumerated()
+                .filter { $0.element.act == section.act && $0.element.beatKey == nil }
+            if !unassigned.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Unassigned — drag into a beat column")
+                        .font(.system(size: settings.scaled(9), weight: .medium))
+                        .foregroundStyle(.secondary)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 10) {
+                            ForEach(unassigned, id: \.element.id) { offset, scene in
+                                sceneIndexCard(scene, tint: tint, index: offset)
+                            }
+                        }
+                        .padding(.horizontal, 2)
+                    }
+                }
+                .padding(.horizontal, 14)
+                .padding(.bottom, 12)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
@@ -364,12 +406,32 @@ struct OutlineStepView: View {
                 .strokeBorder(tint.opacity(0.18)))
     }
 
+    /// Adds a free-floating scene to the act (no beat assigned yet).
+    private func addSceneToAct(_ section: ActSection) {
+        let newScene = SceneOutlineScene(
+            act: section.act,
+            beatKey: nil,
+            beatSceneNumber: 1,
+            title: "New Scene",
+            summary: "")
+        wizard.scenes.append(newScene)
+        sceneDraftStatus = "Added a scene to \(section.label). Drag it into a beat column."
+        sceneDraftError = nil
+    }
+
     /// One beat column: title header + stacked scene cards.
+    /// Scenes stack up to 3 per column; overflow flows into a continuation column
+    /// (same beat, no new category label).
     private func beatColumn(_ beat: BeatTemplate, tint: Color) -> some View {
         let sceneIDs = wizard.scenes
             .filter { $0.beatKey == beat.key }
             .sorted { $0.beatSceneNumber < $1.beatSceneNumber }
             .map(\.id)
+
+        // Chunk scenes into groups of 3 for the stacking rule.
+        let chunks = stride(from: 0, to: sceneIDs.count, by: 3).map {
+            Array(sceneIDs[$0..<min($0 + 3, sceneIDs.count)])
+        }
 
         return VStack(alignment: .leading, spacing: 8) {
             // Beat title header — wraps to two lines so long titles stay readable.
@@ -389,7 +451,7 @@ struct OutlineStepView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(minHeight: 32, alignment: .topLeading)
 
-            // Scene cards for this beat.
+            // Scene cards — stacked in chunks of 3, overflow continues in a new column.
             if sceneIDs.isEmpty {
                 Button {
                     addScene(toBeat: beat)
@@ -409,10 +471,14 @@ struct OutlineStepView: View {
                 }
                 .buttonStyle(.plain)
             } else {
-                VStack(spacing: 8) {
-                    ForEach(sceneIDs, id: \.self) { sceneID in
-                        if let index = sceneIndex(for: sceneID) {
-                            sceneIndexCard(wizard.scenes[index], tint: tint, index: index)
+                HStack(alignment: .top, spacing: 8) {
+                    ForEach(Array(chunks.enumerated()), id: \.offset) { _, chunk in
+                        VStack(spacing: 8) {
+                            ForEach(chunk, id: \.self) { sceneID in
+                                if let index = sceneIndex(for: sceneID) {
+                                    sceneIndexCard(wizard.scenes[index], tint: tint, index: index)
+                                }
+                            }
                         }
                     }
                 }
@@ -476,6 +542,16 @@ struct OutlineStepView: View {
                     .strokeBorder(isActive ? tint : tint.opacity(0.22), lineWidth: isActive ? 1.5 : 1))
         }
         .buttonStyle(.plain)
+        .onDrag {
+            draggedSceneID = scene.id
+            return NSItemProvider(object: scene.id.uuidString as NSString)
+        }
+        .onDrop(of: [UTType.text], delegate: SceneAssignDropDelegate(
+            targetSceneID: scene.id,
+            draggedSceneID: $draggedSceneID,
+            scenes: $wizard.scenes,
+            normalize: { wizard.normalizeSceneOutline() }
+        ))
         .onHover { hovering in
             if hovering {
                 hoveredSceneID = scene.id
@@ -1680,6 +1756,48 @@ private struct SceneReorderDropDelegate: DropDelegate {
     func performDrop(info: DropInfo) -> Bool {
         draggedSceneID = nil
         scrollTargetBeatKey = nil
+        normalize()
+        return true
+    }
+}
+
+/// Drop delegate for assigning a dragged scene to the beat of the target card.
+/// Dropping a scene onto another scene's card moves it into that scene's beat
+/// (or from "unassigned" into a beat column).
+private struct SceneAssignDropDelegate: DropDelegate {
+    let targetSceneID: UUID
+    @Binding var draggedSceneID: UUID?
+    @Binding var scenes: [SceneOutlineScene]
+    let normalize: () -> Void
+
+    func dropEntered(info: DropInfo) {
+        guard let draggedSceneID, draggedSceneID != targetSceneID else { return }
+        guard let fromIndex = scenes.firstIndex(where: { $0.id == draggedSceneID }),
+              let toIndex = scenes.firstIndex(where: { $0.id == targetSceneID }) else { return }
+
+        let targetBeatKey = scenes[toIndex].beatKey
+        let targetAct = scenes[toIndex].act
+
+        // Only move if the target belongs to a beat (assigning into a column).
+        guard let targetBeatKey else { return }
+
+        withAnimation(.easeInOut(duration: 0.18)) {
+            scenes[fromIndex].beatKey = targetBeatKey
+            scenes[fromIndex].act = targetAct
+            // Move the dragged scene next to the target scene.
+            let item = scenes.remove(at: fromIndex)
+            let adjustedIndex = fromIndex < toIndex ? max(0, toIndex - 1) : toIndex
+            scenes.insert(item, at: adjustedIndex)
+            normalize()
+        }
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        draggedSceneID = nil
         normalize()
         return true
     }
