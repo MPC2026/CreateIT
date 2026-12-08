@@ -343,17 +343,17 @@ struct OutlineStepView: View {
             .padding(.top, 12)
             .padding(.bottom, 8)
 
-            // Beat columns for this act — always a horizontal scroll strip.
-            // The lane itself never stretches the page; beats scroll inside it.
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 14) {
-                    ForEach(section.beats) { beat in
-                        beatColumn(beat, tint: tint)
-                    }
+            // Beat columns for this act — sized to fit the beats, no empty trailing space.
+            let columns = Array(
+                repeating: GridItem(.fixed(178), spacing: 12, alignment: .top),
+                count: max(section.beats.count, 1))
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 14) {
+                ForEach(section.beats) { beat in
+                    beatColumn(beat, tint: tint)
                 }
-                .padding(.horizontal, 14)
-                .padding(.bottom, 14)
             }
+            .padding(.horizontal, 14)
+            .padding(.bottom, 14)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
@@ -390,32 +390,32 @@ struct OutlineStepView: View {
             .frame(minHeight: 32, alignment: .topLeading)
 
             // Scene cards for this beat.
-            VStack(spacing: 8) {
-                ForEach(sceneIDs, id: \.self) { sceneID in
-                    if let index = sceneIndex(for: sceneID) {
-                        sceneIndexCard(wizard.scenes[index], tint: tint, index: index)
-                    }
-                }
-
-                // Add-scene button — always available at the bottom of every beat column.
+            if sceneIDs.isEmpty {
                 Button {
                     addScene(toBeat: beat)
                 } label: {
-                    HStack(spacing: 4) {
+                    VStack(spacing: 4) {
                         Image(systemName: "plus")
-                            .font(.system(size: settings.scaled(9), weight: .semibold))
+                            .font(.system(size: settings.scaled(12), weight: .semibold))
                         Text("Add scene")
-                            .font(.system(size: settings.scaled(9), weight: .medium))
+                            .font(.system(size: settings.scaled(9)))
                     }
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 7)
+                    .frame(height: 74)
                     .background(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4])))
                 }
                 .buttonStyle(.plain)
-                .help("Add a scene to \(beat.title)")
+            } else {
+                VStack(spacing: 8) {
+                    ForEach(sceneIDs, id: \.self) { sceneID in
+                        if let index = sceneIndex(for: sceneID) {
+                            sceneIndexCard(wizard.scenes[index], tint: tint, index: index)
+                        }
+                    }
+                }
             }
         }
     }
@@ -434,17 +434,11 @@ struct OutlineStepView: View {
                         .font(.system(size: settings.scaled(9), weight: .bold))
                         .foregroundStyle(tint)
                     Spacer(minLength: 0)
-                    // Delete button — removes this scene from the outline.
-                    Button(role: .destructive) {
-                        removeScene(at: index)
-                    } label: {
-                        Image(systemName: "trash")
-                            .font(.system(size: settings.scaled(9)))
+                    if !summaryPreview.isEmpty {
+                        Image(systemName: "text.alignleft")
+                            .font(.system(size: settings.scaled(8)))
                             .foregroundStyle(.tertiary)
                     }
-                    .buttonStyle(.plain)
-                    .help("Delete this scene")
-                    .opacity(hoveredSceneID == scene.id ? 1 : 0)
                 }
 
                 // Scene title — only shown when it differs from the generic "Scene N"
