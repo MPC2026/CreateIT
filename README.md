@@ -3,24 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 64)**
+> **CreateIT v3.3 (build 65)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b64 shipped
+> > ## ✅ v3.3b65 shipped
 > 
 > ### What changed
 > 
-> ### 📦 DMG Build — No More Finder Windows
-> Removed the Finder AppleScript automation from `create_dmg.sh`:
+> ### 🔄 Update Terminal — Back to Simple, Reliable Close
+> Reverted the update installer to the straightforward approach:
 > 
-> - **No windows open during builds** — the script no longer tells Finder to open/mount/reopen the installer disk for layout
-> - The DMG still packages correctly; layout polish can be added later via a baked-in `.DS_Store` if desired
+> - **Terminal instructions restored** — the install script runs normally with full progress output
+> - **Close at the end** — the window is launched with `do script "...; exit"`, so when the script finishes and the shell exits, Terminal closes the window automatically
+> - Removed all the window-id file plumbing that was causing failures mid-install
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b63...v3.3b64
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b64...v3.3b65
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b64)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b65)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
