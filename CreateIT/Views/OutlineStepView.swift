@@ -23,6 +23,10 @@ struct OutlineStepView: View {
     @State private var scenePendingDelete: SceneOutlineScene?
     @State private var showDeleteConfirmation = false
 
+    /// Scene board layout option. Option 1 = card board (current),
+    /// Option 2 = beat-sheet infographic (compact icon tiles per beat).
+    @AppStorage("scenes.boardLayoutOption") private var boardLayoutOption: Int = 1
+
     init(scrollTargetBeatKey: Binding<String?> = .constant(nil)) {
         _scrollTargetBeatKey = scrollTargetBeatKey
     }
@@ -94,7 +98,26 @@ struct OutlineStepView: View {
                 emptyState
             } else {
                 boardSummary
-                sceneBoard
+
+                // Layout picker — Option 1 (card board) or Option 2 (beat-sheet infographic).
+                HStack(spacing: 8) {
+                    Text("Layout")
+                        .font(.system(size: settings.scaled(10), weight: .medium))
+                        .foregroundStyle(.secondary)
+                    Picker("Board layout", selection: $boardLayoutOption) {
+                        Text("Option 1 — Cards").tag(1)
+                        Text("Option 2 — Beat Sheet").tag(2)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 280)
+                    Spacer()
+                }
+
+                if boardLayoutOption == 1 {
+                    sceneBoard
+                } else {
+                    beatSheetBoard
+                }
             }
         }
         .onAppear {
@@ -314,6 +337,141 @@ struct OutlineStepView: View {
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
         }
+    }
+
+    // MARK: - Option 2: Beat-Sheet Infographic Board
+
+    /// Compact icon-tile per scene, like the Save the Cat beat-sheet infographic.
+    private struct BeatTile: Identifiable {
+        let id = UUID()
+        let sceneID: UUID?
+        let beatTitle: String
+        let act: Int
+    }
+
+    /// Option 2 board — one lane per act with a vertical act label bar on the left
+    /// and compact beat tiles flowing horizontally, grouped under sequence brackets.
+    private var beatSheetBoard: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 14) {
+                ForEach(actSections) { section in
+                    beatSheetLane(section)
+                }
+            }
+            .padding(.horizontal, 4)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    /// One act lane in the infographic style: vertical act label + horizontal tile strip.
+    private func beatSheetLane(_ section: ActSection) -> some View {
+        let tint = actLaneColor(for: section.act)
+
+        return HStack(alignment: .top, spacing: 0) {
+            // Vertical act label bar (like the infographic).
+            Text(section.label.uppercased())
+                .font(.system(size: settings.scaled(11), weight: .heavy))
+                .foregroundStyle(.white)
+                .rotationEffect(.degrees(-90))
+                .fixedSize()
+                .padding(.vertical, 10)
+                .frame(width: 36)
+                .background(
+                    LinearGradient(
+                        colors: [tint, tint.opacity(0.75)],
+                        startPoint: .top,
+                        endPoint: .bottom))
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+            // Tile strip — beats with their scene tiles, grouped with sequence labels.
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 18) {
+                    ForEach(section.beats) { beat in
+                        beatSheetBeatGroup(beat, tint: tint)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+            }
+        }
+        .frame(minHeight: 150)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color.black.opacity(0.45)))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(tint.opacity(0.15)))
+    }
+
+    /// One beat group: sequence bracket label on top + row of scene tiles.
+    private func beatSheetBeatGroup(_ beat: BeatTemplate, tint: Color) -> some View {
+        let sceneIDs = wizard.scenes
+            .filter { $0.beatKey == beat.key }
+            .sorted { $0.beatSceneNumber < $1.beatSceneNumber }
+            .map(\.id)
+
+        return VStack(alignment: .leading, spacing: 6) {
+            // Sequence bracket label — "── Setup ──" style.
+            HStack(spacing: 6) {
+                Rectangle()
+                    .fill(Color.secondary.opacity(0.4))
+                    .frame(width: 14, height: 1)
+                Text(beat.title)
+                    .font(.system(size: settings.scaled(10), weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Rectangle()
+                    .fill(Color.secondary.opacity(0.4))
+                    .frame(width: 14, height: 1)
+            }
+            .frame(maxWidth: .infinity)
+
+            // Scene tiles for this beat — compact squares like the infographic.
+            HStack(spacing: 6) {
+                if sceneIDs.isEmpty {
+                    beatSheetTile(placeholder: true, tint: tint) {
+                        addScene(toBeat: beat)
+                    }
+                } else {
+                    ForEach(sceneIDs, id: \.self) { sceneID in
+                        if let index = sceneIndex(for: sceneID) {
+                            beatSheetTile(placeholder: false, tint: tint) {
+                                selectScene(sceneID)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// A compact square tile — icon-style placeholder or scene preview.
+    private func beatSheetTile(placeholder: Bool, tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(placeholder ? Color.white.opacity(0.03) : tint.opacity(0.10))
+                .frame(width: 64, height: 64)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(
+                            placeholder
+                                ? AnyShapeStyle(Color.secondary.opacity(0.25))
+                                : AnyShapeStyle(tint.opacity(0.35)),
+                            lineWidth: 1))
+                .overlay(
+                    placeholder
+                        ? AnyView(
+                            Image(systemName: "plus")
+                                .font(.system(size: settings.scaled(12), weight: .medium))
+                                .foregroundStyle(.secondary))
+                        : AnyView(
+                            Image(systemName: "film")
+                                .font(.system(size: settings.scaled(14)))
+                                .foregroundStyle(tint.opacity(0.8))))
+        }
+        .buttonStyle(.plain)
+        .help(placeholder ? "Add scene" : "Open scene")
     }
 
     // MARK: - Act Lane (index-card board layout)
