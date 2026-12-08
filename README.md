@@ -3,25 +3,25 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 53)**
+> **CreateIT v3.3 (build 54)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b53 shipped
+> > ## ✅ v3.3b54 shipped
 > 
 > ### What changed
 > 
-> ### 🔄 Update Terminal — Reliable Self-Close
-> The update installer's Terminal window now closes reliably after install:
+> ### 🐛 Fixed: Acts Count
+> The summary tile now shows the correct act count:
 > 
-> - **Retry loop** — the close command retries up to 5 times (1s apart) in case Terminal is still busy relaunching the app
-> - **Verified close** — the script checks that a window actually closed before stopping retries
-> - No more lingering Terminal windows after the update finishes
+> - **3-Act structure shows "3 Acts"** — Act II split into 2A/2B lanes is a display detail, not separate acts
+> - Counts distinct story acts from the beat data, so 5-act structures still show their true count
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b52...v3.3b53
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b53...v3.3b54
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b53)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b54)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
