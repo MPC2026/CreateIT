@@ -3,24 +3,24 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 41)**
+> **CreateIT v3.3 (build 42)**
 >
 > *Published December 8, 2026*
 >
-> > ## ✅ v3.3b41 shipped
+> > ## ✅ v3.3b42 shipped
 > 
 > ### What changed
 > 
-> ### 🖥️ Scenes Lanes — Smart Scrolling
-> Act lanes now only scroll horizontally when the beats actually overflow the lane width:
+> ### 🖥️ Scenes Layout Fixed + Add/Delete Scenes
+> - **Layout repaired** — act lanes are clean horizontal scroll strips again; no more overlapping/colliding lanes
+> - **Add scenes anywhere** — every beat column now has a dashed "+ Add scene" button at the bottom, so you can add scenes to any beat in any act
+> - **Delete scenes** — hover a scene card and a trash icon appears in the corner to remove it from the outline
 > 
-> - **Fits on screen?** Laid out flat — no scroll, no phantom scrollable area
-> - **Overflows?** Horizontal scroll kicks in inside that lane only
-> 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b40...v3.3b41
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b41...v3.3b42
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b41)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b42)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
