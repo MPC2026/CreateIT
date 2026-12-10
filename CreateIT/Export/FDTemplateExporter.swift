@@ -59,6 +59,19 @@ enum FDTemplateExporter {
         var gapY = 20
         var marginX = 20
         var marginY = 20
+
+        /// Which beat framework the export follows.
+        enum Framework {
+            /// Export using the native Save the Cat template: beats match the
+            /// 15 STC beats with native page goals, positions, and connections.
+            case saveTheCat
+            /// Export the user's OWN beats and scenes exactly as organized in
+            /// the app — no Save the Cat matching, no template page goals.
+            case custom
+        }
+
+        /// Framework selection. Default: Save the Cat (native template behavior).
+        var framework: Framework = .saveTheCat
     }
 
     // MARK: - Act colors (12-digit hex, matching Final Draft's palette)
@@ -388,8 +401,14 @@ enum FDTemplateExporter {
             let trimmedTitle = beat.title.trimmingCharacters(in: .whitespacesAndNewlines)
             beatIdMap[trimmedTitle.lowercased()] = cardId
 
-            // Match the native Save the Cat framework when the beat title matches.
-            let frameworkBeat = SaveTheCatFramework.beat(named: trimmedTitle)
+            // Save the Cat framework matching only applies in .saveTheCat mode.
+            // In .custom mode the user's beats export exactly as organized.
+            let frameworkBeat: SaveTheCatFramework.Beat?
+            if options.framework == .saveTheCat {
+                frameworkBeat = SaveTheCatFramework.beat(named: trimmedTitle)
+            } else {
+                frameworkBeat = nil
+            }
             let color = frameworkBeat?.color ?? actColor(for: beat.act)
             let title = beatTitleWithTarget(beat, wizard: wizard, options: options)
             let written = wizard.entries[beat.key]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -402,7 +421,8 @@ enum FDTemplateExporter {
             addAttr(item, "Type", "Beat")
 
             // Native Story Map page goal (SubordinateTo) — preserved exactly
-            // from the template for Save the Cat beats.
+            // from the template for Save the Cat beats. Custom framework beats
+            // get no page goal (the user organizes their own structure).
             if let fw = frameworkBeat {
                 let pageGoal = XMLElement(name: "SubordinateTo")
                 addAttr(pageGoal, "Length", fw.pageGoalLength)
@@ -441,26 +461,29 @@ enum FDTemplateExporter {
         }
 
         // Native PeerLink connections between Save the Cat beats.
-        // Only emitted when both endpoints exist in the exported beat set.
-        let exportedTitles = Set(wizard.beats.map {
-            $0.title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        })
-        for connection in SaveTheCatFramework.connections {
-            guard exportedTitles.contains(connection.from.lowercased()),
-                  exportedTitles.contains(connection.to.lowercased()),
-                  let startId = beatIdMap[connection.from.lowercased()],
-                  let endId = beatIdMap[connection.to.lowercased()] else { continue }
+        // Only emitted in .saveTheCat mode, and only when both endpoints exist
+        // in the exported beat set.
+        if options.framework == .saveTheCat {
+            let exportedTitles = Set(wizard.beats.map {
+                $0.title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            })
+            for connection in SaveTheCatFramework.connections {
+                guard exportedTitles.contains(connection.from.lowercased()),
+                      exportedTitles.contains(connection.to.lowercased()),
+                      let startId = beatIdMap[connection.from.lowercased()],
+                      let endId = beatIdMap[connection.to.lowercased()] else { continue }
 
-            let linkId = UUID().uuidString.lowercased()
-            let link = XMLElement(name: "ListItem")
-            addAttr(link, "Color", connection.color)
-            addAttr(link, "EndCap", connection.endCap)
-            addAttr(link, "EndPoint", endId)
-            addAttr(link, "FrontCap", "None")
-            addAttr(link, "Id", linkId)
-            addAttr(link, "StartPoint", startId)
-            addAttr(link, "Type", "PeerLink")
-            listItems.addChild(link)
+                let linkId = UUID().uuidString.lowercased()
+                let link = XMLElement(name: "ListItem")
+                addAttr(link, "Color", connection.color)
+                addAttr(link, "EndCap", connection.endCap)
+                addAttr(link, "EndPoint", endId)
+                addAttr(link, "FrontCap", "None")
+                addAttr(link, "Id", linkId)
+                addAttr(link, "StartPoint", startId)
+                addAttr(link, "Type", "PeerLink")
+                listItems.addChild(link)
+            }
         }
 
         return beatIdMap
@@ -494,7 +517,8 @@ enum FDTemplateExporter {
             beatBoard.removeChild(at: 0)
         }
 
-        // Beat cards: native positions for Save the Cat beats, grid otherwise.
+        // Beat cards: native positions for Save the Cat beats (saveTheCat mode
+        // only), grid placement otherwise (custom mode = user's own beats).
         let columns = max(1, options.boardColumns)
         var gridIndex = 0
 
@@ -505,14 +529,21 @@ enum FDTemplateExporter {
             let item = XMLElement(name: "Item")
             addAttr(item, "Id", cardId)
 
-            if let fw = SaveTheCatFramework.beat(named: trimmedTitle) {
+            let frameworkBeat: SaveTheCatFramework.Beat?
+            if options.framework == .saveTheCat {
+                frameworkBeat = SaveTheCatFramework.beat(named: trimmedTitle)
+            } else {
+                frameworkBeat = nil
+            }
+
+            if let fw = frameworkBeat {
                 // Preserve the native template position and dimensions.
                 addAttr(item, "Left", String(fw.left))
                 addAttr(item, "Top", String(fw.top))
                 addAttr(item, "Width", String(fw.width))
                 addAttr(item, "Height", String(fw.height))
             } else {
-                // Automatic grid placement for non-Save-the-Cat frameworks.
+                // Automatic grid placement for custom frameworks.
                 let column = gridIndex % columns
                 let row = gridIndex / columns
                 let left = options.marginX + column * (options.cardWidth + options.gapX)
@@ -527,21 +558,23 @@ enum FDTemplateExporter {
             beatBoard.addChild(item)
         }
 
-        // PeerLink connection geometry Items (native positions).
-        let exportedTitles = Set(wizard.beats.map {
-            $0.title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        })
-        for connection in SaveTheCatFramework.connections {
-            guard exportedTitles.contains(connection.from.lowercased()),
-                  exportedTitles.contains(connection.to.lowercased()) else { continue }
+        // PeerLink connection geometry Items (native positions, saveTheCat only).
+        if options.framework == .saveTheCat {
+            let exportedTitles = Set(wizard.beats.map {
+                $0.title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            })
+            for connection in SaveTheCatFramework.connections {
+                guard exportedTitles.contains(connection.from.lowercased()),
+                      exportedTitles.contains(connection.to.lowercased()) else { continue }
 
-            let item = XMLElement(name: "Item")
-            addAttr(item, "Height", String(connection.height))
-            addAttr(item, "Id", UUID().uuidString.lowercased())
-            addAttr(item, "Left", String(connection.left))
-            addAttr(item, "Top", String(connection.top))
-            addAttr(item, "Width", String(connection.width))
-            beatBoard.addChild(item)
+                let item = XMLElement(name: "Item")
+                addAttr(item, "Height", String(connection.height))
+                addAttr(item, "Id", UUID().uuidString.lowercased())
+                addAttr(item, "Left", String(connection.left))
+                addAttr(item, "Top", String(connection.top))
+                addAttr(item, "Width", String(connection.width))
+                beatBoard.addChild(item)
+            }
         }
 
         // Story Map: one Item per exported beat, referencing the new UUIDs.

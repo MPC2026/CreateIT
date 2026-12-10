@@ -224,18 +224,34 @@ struct OutlineStepView: View {
 
             Divider()
 
-            // Beat sheet only — beats on the Beat Board, script side empty.
+            // Save the Cat format — native template beats with page goals,
+            // positions, and connections.
             Button {
-                exportBeatSheetOnlyFDX()
+                exportBeatSheetOnlyFDX(framework: .saveTheCat)
             } label: {
-                Label("Export Beat Sheet .fdx…", systemImage: "square.and.arrow.down")
+                Label("Export Beat Sheet (Save the Cat) .fdx…", systemImage: "square.and.arrow.down")
             }
 
-            // Full project — beat sheet + script in one file.
             Button {
-                exportBeatSheetAndScriptFDX()
+                exportBeatSheetAndScriptFDX(framework: .saveTheCat)
             } label: {
-                Label("Export Beat Sheet + Script .fdx…", systemImage: "square.and.arrow.up.on.square")
+                Label("Export Beat Sheet + Script (Save the Cat) .fdx…", systemImage: "square.and.arrow.up.on.square")
+            }
+
+            Divider()
+
+            // NEW format — the user's own beats and scenes exactly as
+            // organized in the app (no Save the Cat matching).
+            Button {
+                exportBeatSheetOnlyFDX(framework: .custom)
+            } label: {
+                Label("Export Beat Sheet (My Beats) .fdx…", systemImage: "square.and.arrow.down")
+            }
+
+            Button {
+                exportBeatSheetAndScriptFDX(framework: .custom)
+            } label: {
+                Label("Export Beat Sheet + Script (My Beats) .fdx…", systemImage: "square.and.arrow.up.on.square")
             }
         } label: {
             Label("Save / Export", systemImage: "film.stack")
@@ -1729,18 +1745,24 @@ struct OutlineStepView: View {
 
     /// Exports ONLY the beat sheet — beats on the Beat Board + outline, with
     /// the script side left completely empty.
-    private func exportBeatSheetOnlyFDX() {
+    ///
+    /// - Parameter framework: `.saveTheCat` uses the native template's beats
+    ///   (page goals, positions, connections); `.custom` exports the user's
+    ///   own beats exactly as organized in the app.
+    private func exportBeatSheetOnlyFDX(framework: FDTemplateExporter.Options.Framework) {
         let panel = NSSavePanel()
         if let fdxType = UTType(filenameExtension: "fdx") {
             panel.allowedContentTypes = [fdxType]
         }
         let safeTitle = wizard.projectTitle.isEmpty ? "CreateIT" : wizard.projectTitle
-        panel.nameFieldStringValue = "\(safeTitle) Beat Sheet.fdx"
+        let suffix = framework == .saveTheCat ? " Beat Sheet (Save the Cat)" : " Beat Sheet (My Beats)"
+        panel.nameFieldStringValue = "\(safeTitle)\(suffix).fdx"
         panel.canCreateDirectories = true
 
         if panel.runModal() == .OK, let url = panel.url {
             var options = FDTemplateExporter.Options()
             options.includeScreenplay = false
+            options.framework = framework
             do {
                 let data = try FDTemplateExporter.export(wizard: wizard, options: options)
                 try data.write(to: url, options: .atomic)
@@ -1756,18 +1778,27 @@ struct OutlineStepView: View {
     /// Exports BOTH the beat sheet (Beat Board cards + outline) AND the script
     /// (scenes as script pages) into one Final Draft file using the native
     /// template exporter.
-    private func exportBeatSheetAndScriptFDX() {
+    ///
+    /// - Parameter framework: `.saveTheCat` uses the native template's beats
+    ///   (page goals, positions, connections); `.custom` exports the user's
+    ///   own beats exactly as organized in the app.
+    private func exportBeatSheetAndScriptFDX(framework: FDTemplateExporter.Options.Framework) {
         let panel = NSSavePanel()
         if let fdxType = UTType(filenameExtension: "fdx") {
             panel.allowedContentTypes = [fdxType]
         }
         let safeTitle = wizard.projectTitle.isEmpty ? "CreateIT" : wizard.projectTitle
-        panel.nameFieldStringValue = "\(safeTitle) Beat Sheet + Script.fdx"
+        let suffix = framework == .saveTheCat
+            ? " Beat Sheet + Script (Save the Cat)"
+            : " Beat Sheet + Script (My Beats)"
+        panel.nameFieldStringValue = "\(safeTitle)\(suffix).fdx"
         panel.canCreateDirectories = true
 
         if panel.runModal() == .OK, let url = panel.url {
+            var options = FDTemplateExporter.Options()
+            options.framework = framework
             do {
-                let data = try FDTemplateExporter.export(wizard: wizard)
+                let data = try FDTemplateExporter.export(wizard: wizard, options: options)
                 try data.write(to: url, options: .atomic)
                 NSWorkspace.shared.open(url)
                 sceneDraftStatus = "Exported beat sheet + script to \(url.lastPathComponent)."
