@@ -1,16 +1,24 @@
 import Foundation
 
 /// Exports a CreateIT project into a native Final Draft 13 document by
-/// CLONING the bundled native template (Save_The_Cat.fdxt) and modifying it
-/// with a real XML parser — preserving all native settings, ElementSettings,
-/// macros, Story Map lanes, and undocumented elements.
+/// CLONING the bundled native template (SaveTheCatNative.fdxt — Blake Snyder's
+/// official Save the Cat template) and modifying it with a real XML parser.
 ///
-/// What gets replaced:
-/// - Content: screenplay paragraphs (Scene Heading / Action / Character /
-///   Dialogue / Parenthetical / Transition) with Outline 1 + Summary beat
-///   headings interleaved at each beat's scenes
-/// - ListItems: one Type="Beat" card per project beat (title, body, color)
-/// - DisplayBoards: Beat canvas Items positioned in a 3-column grid
+/// The native template provides:
+/// - 15 primary Save the Cat beats with native PageGoal (SubordinateTo) values
+/// - 14 PeerLink connections between beats
+/// - Native Beat Board positions and dimensions per card
+/// - Story Map board with Item references to each beat
+/// - 110-page screenplay target
+///
+/// What gets replaced on export:
+/// - Content: the template's 252 instructional paragraphs are removed and
+///   replaced with the user's screenplay + outline (Outline 1 / Outline Body)
+/// - ListItems: beat cards rebuilt from the user's project beats, cloning the
+///   native card structure (SubordinateTo PageGoal + Arial Content paragraph)
+/// - DisplayBoards: Beat canvas Items repositioned (native positions preserved
+///   for Save the Cat beats; grid layout for other frameworks)
+/// - Story Map: Item references rebuilt to match exported beat UUIDs
 /// - TargetScriptLength: from the project runtime
 /// - TitlePage: project title
 @MainActor
@@ -67,7 +75,10 @@ enum FDTemplateExporter {
     // MARK: - Main export
 
     static func export(wizard: WizardState, options: Options = Options()) throws -> Data {
-        guard let templateURL = Bundle.main.url(forResource: "Save_The_Cat", withExtension: "fdxt")
+        // Prefer the authoritative native Save the Cat template (Version 5,
+        // Blake Snyder's official file); fall back to the older generated one.
+        guard let templateURL = Bundle.main.url(forResource: "SaveTheCatNative", withExtension: "fdxt")
+                ?? Bundle.main.url(forResource: "Save_The_Cat", withExtension: "fdxt")
                 ?? Bundle.main.url(forResource: "Save_The_Cat", withExtension: "fdx") else {
             throw ExportError.templateNotFound
         }
@@ -91,17 +102,22 @@ enum FDTemplateExporter {
             throw ExportError.parseFailed("Template has no root element.")
         }
 
-        // 1. Replace Content with screenplay + outline.
+        // Detect the template's XML version for version-aware handling.
+        let templateVersion = root.attribute(forName: "Version")?.stringValue ?? "5"
+
+        // 1. Replace Content with screenplay + outline (removes all 252
+        //    instructional template paragraphs).
         try replaceContent(root: root, wizard: wizard, options: options)
 
-        // 2. Replace ListItems beat cards.
+        // 2. Replace ListItems beat cards + PeerLinks with the user's beats.
+        var beatIdMap: [String: String] = [:]  // framework title -> new UUID
         if options.includeBeatBoard {
-            try replaceListItems(root: root, wizard: wizard, options: options)
+            beatIdMap = try replaceListItems(root: root, wizard: wizard, options: options)
         }
 
-        // 3. Replace Beat canvas items (keep StoryMap board untouched).
+        // 3. Replace Beat canvas items + Story Map references.
         if options.includeBeatBoard {
-            try replaceBeatBoardItems(root: root, options: options)
+            try replaceBeatBoardItems(root: root, wizard: wizard, options: options, beatIdMap: beatIdMap)
         }
 
         // 4. Target script length from runtime.
@@ -115,8 +131,9 @@ enum FDTemplateExporter {
             updateTitlePage(titlePage: titlePage, wizard: wizard)
         }
 
-        // 6. DocumentRef timestamp.
-        if let docRef = childElement(named: "DocumentRef", in: root) {
+        // 6. DocumentRef timestamp (Version 6 templates only).
+        if templateVersion != "5",
+           let docRef = childElement(named: "DocumentRef", in: root) {
             addAttr(docRef, "DateTime", Self.timestampString())
         }
 
@@ -148,14 +165,7 @@ enum FDTemplateExporter {
         if !options.includeScreenplay {
             if options.includeOutline {
                 for beat in wizard.beats {
-                    let title = beatTitleWithTarget(beat, wizard: wizard, options: options)
-                    content.addChild(makeParagraph(type: "Outline 1",
-                                                   text: title,
-                                                   color: actColor(for: beat.act)))
-
-                    let written = wizard.entries[beat.key]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                    let body = written.isEmpty ? beat.purpose : written
-                    content.addChild(makeParagraph(type: "Summary", text: body))
+                    appendOutlineParagraphs(for: beat, wizard: wizard, options: options, to: content)
                 }
             }
             return
@@ -169,16 +179,8 @@ enum FDTemplateExporter {
         }
 
         for beat in wizard.beats {
-            // Outline heading for the beat (native Outline 1 element).
             if options.includeOutline {
-                let title = beatTitleWithTarget(beat, wizard: wizard, options: options)
-                content.addChild(makeParagraph(type: "Outline 1",
-                                               text: title,
-                                               color: actColor(for: beat.act)))
-
-                let written = wizard.entries[beat.key]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                let body = written.isEmpty ? beat.purpose : written
-                content.addChild(makeParagraph(type: "Summary", text: body))
+                appendOutlineParagraphs(for: beat, wizard: wizard, options: options, to: content)
             }
 
             // Screenplay scenes for this beat.
@@ -188,6 +190,42 @@ enum FDTemplateExporter {
                 }
             }
         }
+    }
+
+    /// Appends the native outline paragraphs for one beat.
+    ///
+    /// The native Save the Cat template (Version 5) uses:
+    /// - `Outline 1` for beat headings (plain Text child)
+    /// - `Outline Body` for beat descriptions (with indent attributes)
+    ///
+    /// The user's written beat text takes priority; the framework description
+    /// is only used as a fallback when the user hasn't written anything.
+    private static func appendOutlineParagraphs(for beat: BeatTemplate,
+                                                wizard: WizardState,
+                                                options: Options,
+                                                to content: XMLElement) {
+        let title = beatTitleWithTarget(beat, wizard: wizard, options: options)
+        content.addChild(makeParagraph(type: "Outline 1", text: title))
+
+        let written = wizard.entries[beat.key]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let body = written.isEmpty ? beat.purpose : written
+
+        // Outline Body with the native template's indent attributes.
+        let bodyParagraph = XMLElement(name: "Paragraph")
+        addAttr(bodyParagraph, "Alignment", "Left")
+        addAttr(bodyParagraph, "FirstIndent", "0.00")
+        addAttr(bodyParagraph, "Leading", "Regular")
+        addAttr(bodyParagraph, "LeftIndent", "1.38")
+        addAttr(bodyParagraph, "RightIndent", "7.50")
+        addAttr(bodyParagraph, "SpaceBefore", "0")
+        addAttr(bodyParagraph, "Spacing", "1")
+        addAttr(bodyParagraph, "StartsNewPage", "No")
+        addAttr(bodyParagraph, "Type", "Outline Body")
+        let textEl = XMLElement(name: "Text")
+        addAttr(textEl, "Color", "#000000000000")
+        textEl.stringValue = body
+        bodyParagraph.addChild(textEl)
+        content.addChild(bodyParagraph)
     }
 
     /// Appends native screenplay paragraphs for one scene.
@@ -276,9 +314,23 @@ enum FDTemplateExporter {
         return "Action"
     }
 
-    // MARK: - ListItems (beat cards)
+    // MARK: - ListItems (beat cards + PeerLinks)
 
-    private static func replaceListItems(root: XMLElement, wizard: WizardState, options: Options) throws {
+    /// Rebuilds the ListItems element with the user's beats.
+    ///
+    /// Returns a map of framework beat title (trimmed) → new card UUID so the
+    /// Beat Board and Story Map can reference the correct cards.
+    ///
+    /// Native structure cloned from SaveTheCatNative.fdxt (Version 5):
+    /// - ListItem Type="Beat" with Color, Id, Title
+    /// - SubordinateTo Type="PageGoal" with native Number/Length/Level values
+    ///   (preserved exactly for Save the Cat beats; computed for others)
+    /// - Content > Paragraph (Arial 12pt, no id attribute in V5) > Text
+    /// - PeerLink connections between beats, with matching board Items
+    @discardableResult
+    private static func replaceListItems(root: XMLElement,
+                                         wizard: WizardState,
+                                         options: Options) throws -> [String: String] {
         guard let listItems = childElement(named: "ListItems", in: root) else {
             throw ExportError.parseFailed("Template has no ListItems element.")
         }
@@ -288,9 +340,16 @@ enum FDTemplateExporter {
             listItems.removeChild(at: 0)
         }
 
+        var beatIdMap: [String: String] = [:]
+
         for beat in wizard.beats {
             let cardId = UUID().uuidString.lowercased()
-            let color = actColor(for: beat.act)
+            let trimmedTitle = beat.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            beatIdMap[trimmedTitle.lowercased()] = cardId
+
+            // Match the native Save the Cat framework when the beat title matches.
+            let frameworkBeat = SaveTheCatFramework.beat(named: trimmedTitle)
+            let color = frameworkBeat?.color ?? actColor(for: beat.act)
             let title = beatTitleWithTarget(beat, wizard: wizard, options: options)
             let written = wizard.entries[beat.key]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let body = written.isEmpty ? beat.purpose : written
@@ -301,21 +360,34 @@ enum FDTemplateExporter {
             addAttr(item, "Title", title)
             addAttr(item, "Type", "Beat")
 
+            // Native Story Map page goal (SubordinateTo) — preserved exactly
+            // from the template for Save the Cat beats.
+            if let fw = frameworkBeat {
+                let pageGoal = XMLElement(name: "SubordinateTo")
+                addAttr(pageGoal, "Length", fw.pageGoalLength)
+                addAttr(pageGoal, "Level", fw.pageGoalLevel)
+                addAttr(pageGoal, "Number", fw.pageGoalNumber)
+                addAttr(pageGoal, "Order", "0")
+                addAttr(pageGoal, "Type", "PageGoal")
+                item.addChild(pageGoal)
+            }
+
+            // Card body — native V5 structure (no paragraph id attribute).
             let contentEl = XMLElement(name: "Content")
             let paragraph = XMLElement(name: "Paragraph")
             addAttr(paragraph, "Alignment", "Left")
             addAttr(paragraph, "FirstIndent", "0.00")
             addAttr(paragraph, "Leading", "Regular")
             addAttr(paragraph, "LeftIndent", "0.00")
-            addAttr(paragraph, "OutlineLevel", "1")
-            addAttr(paragraph, "RightIndent", "3.01")
+            addAttr(paragraph, "RightIndent", "4.12")
             addAttr(paragraph, "SpaceBefore", "0")
             addAttr(paragraph, "Spacing", "1")
             addAttr(paragraph, "StartsNewPage", "No")
-            addAttr(paragraph, "id", UUID().uuidString.lowercased())
 
             let text = XMLElement(name: "Text")
             addAttr(text, "AdornmentStyle", "0")
+            addAttr(text, "Background", "#FFFFFFFFFFFF")
+            addAttr(text, "Color", "#000000000000")
             addAttr(text, "Font", "Arial")
             addAttr(text, "RevisionID", "0")
             addAttr(text, "Size", "12")
@@ -326,16 +398,50 @@ enum FDTemplateExporter {
             item.addChild(contentEl)
             listItems.addChild(item)
         }
+
+        // Native PeerLink connections between Save the Cat beats.
+        // Only emitted when both endpoints exist in the exported beat set.
+        let exportedTitles = Set(wizard.beats.map {
+            $0.title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        })
+        for connection in SaveTheCatFramework.connections {
+            guard exportedTitles.contains(connection.from.lowercased()),
+                  exportedTitles.contains(connection.to.lowercased()),
+                  let startId = beatIdMap[connection.from.lowercased()],
+                  let endId = beatIdMap[connection.to.lowercased()] else { continue }
+
+            let linkId = UUID().uuidString.lowercased()
+            let link = XMLElement(name: "ListItem")
+            addAttr(link, "Color", connection.color)
+            addAttr(link, "EndCap", connection.endCap)
+            addAttr(link, "EndPoint", endId)
+            addAttr(link, "FrontCap", "None")
+            addAttr(link, "Id", linkId)
+            addAttr(link, "StartPoint", startId)
+            addAttr(link, "Type", "PeerLink")
+            listItems.addChild(link)
+        }
+
+        return beatIdMap
     }
 
-    // MARK: - DisplayBoards (beat canvas)
+    // MARK: - DisplayBoards (beat canvas + Story Map)
 
-    private static func replaceBeatBoardItems(root: XMLElement, options: Options) throws {
+    /// Rebuilds the Beat Board canvas Items and Story Map references.
+    ///
+    /// - Save the Cat beats keep their NATIVE positions/dimensions from the
+    ///   template (preserved via SaveTheCatFramework).
+    /// - Other frameworks get automatic grid placement.
+    /// - PeerLink connections get their native geometry Items.
+    /// - The Story Map board gets one Item per exported beat (matching UUIDs).
+    private static func replaceBeatBoardItems(root: XMLElement,
+                                              wizard: WizardState,
+                                              options: Options,
+                                              beatIdMap: [String: String]) throws {
         guard let boards = childElement(named: "DisplayBoards", in: root) else {
             throw ExportError.parseFailed("Template has no DisplayBoards element.")
         }
 
-        // Find the Beat board (keep StoryMap board untouched).
         guard let beatBoard = boards.elements(forName: "DisplayBoard").first(where: {
             $0.attribute(forName: "Type")?.stringValue == "Beat"
         }) else {
@@ -347,28 +453,68 @@ enum FDTemplateExporter {
             beatBoard.removeChild(at: 0)
         }
 
-        // Read back the card Ids from ListItems so canvas Items match exactly.
-        guard let listItems = childElement(named: "ListItems", in: root) else {
-            throw ExportError.parseFailed("Template has no ListItems element.")
-        }
-        let cardIds = listItems.elements(forName: "ListItem").compactMap {
-            $0.attribute(forName: "Id")?.stringValue
-        }
-
+        // Beat cards: native positions for Save the Cat beats, grid otherwise.
         let columns = max(1, options.boardColumns)
-        for (index, cardId) in cardIds.enumerated() {
-            let column = index % columns
-            let row = index / columns
-            let left = options.marginX + column * (options.cardWidth + options.gapX)
-            let top = options.marginY + row * (options.cardHeight + options.gapY)
+        var gridIndex = 0
+
+        for beat in wizard.beats {
+            let trimmedTitle = beat.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let cardId = beatIdMap[trimmedTitle.lowercased()] else { continue }
 
             let item = XMLElement(name: "Item")
-            addAttr(item, "Height", String(options.cardHeight))
             addAttr(item, "Id", cardId)
-            addAttr(item, "Left", String(left))
-            addAttr(item, "Top", String(top))
-            addAttr(item, "Width", String(options.cardWidth))
+
+            if let fw = SaveTheCatFramework.beat(named: trimmedTitle) {
+                // Preserve the native template position and dimensions.
+                addAttr(item, "Left", String(fw.left))
+                addAttr(item, "Top", String(fw.top))
+                addAttr(item, "Width", String(fw.width))
+                addAttr(item, "Height", String(fw.height))
+            } else {
+                // Automatic grid placement for non-Save-the-Cat frameworks.
+                let column = gridIndex % columns
+                let row = gridIndex / columns
+                let left = options.marginX + column * (options.cardWidth + options.gapX)
+                let top = options.marginY + row * (options.cardHeight + options.gapY)
+                addAttr(item, "Left", String(left))
+                addAttr(item, "Top", String(top))
+                addAttr(item, "Width", String(options.cardWidth))
+                addAttr(item, "Height", String(options.cardHeight))
+                gridIndex += 1
+            }
+
             beatBoard.addChild(item)
+        }
+
+        // PeerLink connection geometry Items (native positions).
+        let exportedTitles = Set(wizard.beats.map {
+            $0.title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        })
+        for connection in SaveTheCatFramework.connections {
+            guard exportedTitles.contains(connection.from.lowercased()),
+                  exportedTitles.contains(connection.to.lowercased()) else { continue }
+
+            let item = XMLElement(name: "Item")
+            addAttr(item, "Height", String(connection.height))
+            addAttr(item, "Id", UUID().uuidString.lowercased())
+            addAttr(item, "Left", String(connection.left))
+            addAttr(item, "Top", String(connection.top))
+            addAttr(item, "Width", String(connection.width))
+            beatBoard.addChild(item)
+        }
+
+        // Story Map: one Item per exported beat, referencing the new UUIDs.
+        if let storyMap = boards.elements(forName: "DisplayBoard").first(where: {
+            $0.attribute(forName: "Type")?.stringValue == "StoryMap"
+        }) {
+            while let _ = storyMap.children?.first {
+                storyMap.removeChild(at: 0)
+            }
+            for (_, cardId) in beatIdMap {
+                let item = XMLElement(name: "Item")
+                addAttr(item, "Id", cardId)
+                storyMap.addChild(item)
+            }
         }
     }
 
