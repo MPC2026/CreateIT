@@ -190,15 +190,27 @@ enum FDTemplateExporter {
                 appendOutlineParagraphs(for: beat, wizard: wizard, options: options, to: content)
             }
 
-            // Screenplay scenes for this beat.
+            // Screenplay scenes for this beat — deduplicated:
+            // - Scenes whose summary/script text merely repeats the beat's
+            //   outline text (or another already-exported scene) are skipped.
+            // - Each unique scene is exported exactly once, in order.
             if let scenes = scenesByBeat[beat.key] {
+                var seenTexts: Set<String> = [normalizeForDedup(beatOutlineText)]
                 for scene in scenes {
                     appendSceneParagraphs(for: scene,
-                                          beatOutlineText: beatOutlineText,
+                                          seenTexts: &seenTexts,
                                           to: content)
                 }
             }
         }
+    }
+
+    /// Normalizes text for duplicate detection: lowercase, collapse whitespace.
+    private static func normalizeForDedup(_ text: String) -> String {
+        text.lowercased()
+            .components(separatedBy: .whitespacesAndNewlines)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
     }
 
     /// Appends the native outline paragraphs for one beat.
@@ -243,17 +255,33 @@ enum FDTemplateExporter {
     /// template or duplicated text:
     /// 1. If the scene has script editor text (written in the app), use it as
     ///    the scene's pages (with a Scene Heading from the scene title).
-    /// 2. Otherwise fall back to the scene summary as Action text — but ONLY
-    ///    when the summary differs from the beat's outline text (scenes seeded
-    ///    from a beat carry the beat text as their summary; repeating it here
-    ///    would duplicate the beat sheet).
+    /// 2. Otherwise fall back to the scene summary as Action text.
+    ///
+    /// Deduplication: `seenTexts` tracks the beat outline text plus every
+    /// scene text already exported for this beat. A scene whose summary (or
+    /// script text) merely repeats something already exported is skipped
+    /// entirely — no heading, no body — so seeded scenes that copy the beat
+    /// text never appear twice.
     ///
     /// Structured card fields (POV, location, conflict, etc.) are only included
     /// when the scene has NO script text, so written pages stay clean.
     private static func appendSceneParagraphs(for scene: SceneOutlineScene,
-                                              beatOutlineText: String,
+                                              seenTexts: inout Set<String>,
                                               to content: XMLElement) {
         let script = scene.scriptText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let summary = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        // Determine the scene's primary text (script pages win over summary).
+        let primaryText = script.isEmpty ? summary : script
+        let normalized = normalizeForDedup(primaryText)
+
+        // Skip scenes that repeat the beat outline or an earlier scene.
+        if !normalized.isEmpty && seenTexts.contains(normalized) {
+            return
+        }
+        if !normalized.isEmpty {
+            seenTexts.insert(normalized)
+        }
 
         // Scene heading from the user's scene title (skip generic placeholders
         // like "Scene 1" / "New Scene" which add no information).
@@ -276,12 +304,8 @@ enum FDTemplateExporter {
             return
         }
 
-        // No script text: fall back to the scene summary as Action — but skip
-        // it when it just repeats the beat's outline text (deduplication).
-        let summary = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
-        let duplicatesBeatOutline = !summary.isEmpty
-            && summary.caseInsensitiveCompare(beatOutlineText) == .orderedSame
-        if !summary.isEmpty && !duplicatesBeatOutline {
+        // No script text: the scene summary becomes Action text.
+        if !summary.isEmpty {
             content.addChild(makeParagraph(type: "Action", text: summary))
         }
 
