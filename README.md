@@ -3,29 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 78)**
+> **CreateIT v3.3 (build 79)**
 >
 > *Published December 10, 2026*
 >
-> > ## ✅ v3.3b78 shipped
+> > ## ✅ v3.3b79 shipped
 > 
 > ### What changed
 > 
-> ### 🎯 Native Save the Cat Template Integration
-> Switched to the authoritative Blake Snyder `Save The Cat.fdxt` (Version 5) as the export template, with full native structure support:
+> ### 🐛 Fixed: Beat Text No Longer Duplicated in Script Export
+> The exported script side was showing each beat's text twice — once as the beat outline (Outline Body) and again as the scene's Action text, because scenes seeded from a beat carry the same text as their summary.
 > 
-> - **Native PageGoals** — each Save the Cat beat card now carries its exact `SubordinateTo Type="PageGoal"` values from the template (e.g. Midpoint Number=54.000, Final Image Number=108.500) — these drive the native Story Map page goals
-> - **Native PeerLink connections** — all 14 beat-to-beat connections (Setup→Catalyst, Catalyst→Debate, etc.) are exported with their native geometry Items
-> - **Native Beat Board positions** — Save the Cat beats keep their exact template coordinates and dimensions; other frameworks get automatic grid placement
-> - **Story Map references** — the Story Map board now references the exported beat UUIDs (one Item per beat), matching the native structure
-> - **Outline Body paragraphs** — beat descriptions now use the Version 5 native `Outline Body` element (with proper indent attributes) instead of Summary
-> - **Version-aware handling** — the exporter detects the template's XML version and adapts (V5 vs V6 attribute differences)
-> - **Instructional content removed** — all 252 template paragraphs are replaced with the user's actual screenplay and outline
+> - **Deduplication** — the exporter now compares each scene's summary against its beat's outline text; when they match, the scene summary is skipped
+> - Scene headings and script editor text still export normally
+> - Genuinely different scene summaries still appear as Action text
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b77...v3.3b78
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b78...v3.3b79
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b78)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b79)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
