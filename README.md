@@ -3,25 +3,33 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 80)**
+> **CreateIT v3.3 (build 81)**
 >
 > *Published December 10, 2026*
 >
-> > ## ✅ v3.3b80 shipped
+> > ## ✅ v3.3b81 shipped
 > 
 > ### What changed
 > 
-> ### 🐛 Fixed: Scene Deduplication — No More Repeated Scenes
-> The script export was still showing duplicated scenes (e.g. "OPENING SCENE" and "TURN SCENE" both carrying the same beat text).
+> ### 🎯 Export Framework Option — Save the Cat or My Beats
+> The Scenes page export menu now offers two framework choices:
 > 
-> - **Robust deduplication** — the exporter now tracks every text already exported for a beat (the beat outline + each scene's text). A scene whose summary or script text merely repeats something already exported is skipped entirely — no heading, no body
-> - **Normalized comparison** — case-insensitive, whitespace-collapsed matching catches near-duplicates
-> - **Beats match exactly** — each beat appears once in the outline with its written text; scenes appear once each, in order, with only genuinely unique content
+> **Save the Cat format** (native template):
+> - Beats match the 15 STC beats with native page goals, positions, and PeerLink connections
+> - "Export Beat Sheet (Save the Cat) .fdx…" and "Export Beat Sheet + Script (Save the Cat) .fdx…"
 > 
-> **Full Changelog**: https://github.com/MPC206/CreateIT/compare/v3.3b79...v3.3b80
+> **My Beats format** (NEW):
+> - Exports YOUR beats and scenes exactly as organized in the app — no Save the Cat matching, no template page goals
+> - Cards laid out in a clean grid, Story Map references your beats
+> - "Export Beat Sheet (My Beats) .fdx…" and "Export Beat Sheet + Script (My Beats) .fdx…"
+> 
+> The exporter's `Options.framework` switch controls everything: page goals, connections, board positions, and colors.
+> 
+> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b80...v3.3b81
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b80)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b81)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
