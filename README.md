@@ -3,25 +3,26 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v3.3 (build 79)**
+> **CreateIT v3.3 (build 80)**
 >
 > *Published December 10, 2026*
 >
-> > ## ✅ v3.3b79 shipped
+> > ## ✅ v3.3b80 shipped
 > 
 > ### What changed
 > 
-> ### 🐛 Fixed: Beat Text No Longer Duplicated in Script Export
-> The exported script side was showing each beat's text twice — once as the beat outline (Outline Body) and again as the scene's Action text, because scenes seeded from a beat carry the same text as their summary.
+> ### 🐛 Fixed: Scene Deduplication — No More Repeated Scenes
+> The script export was still showing duplicated scenes (e.g. "OPENING SCENE" and "TURN SCENE" both carrying the same beat text).
 > 
-> - **Deduplication** — the exporter now compares each scene's summary against its beat's outline text; when they match, the scene summary is skipped
-> - Scene headings and script editor text still export normally
-> - Genuinely different scene summaries still appear as Action text
+> - **Robust deduplication** — the exporter now tracks every text already exported for a beat (the beat outline + each scene's text). A scene whose summary or script text merely repeats something already exported is skipped entirely — no heading, no body
+> - **Normalized comparison** — case-insensitive, whitespace-collapsed matching catches near-duplicates
+> - **Beats match exactly** — each beat appears once in the outline with its written text; scenes appear once each, in order, with only genuinely unique content
 > 
-> **Full Changelog**: https://github.com/MPC2026/CreateIT/compare/v3.3b78...v3.3b79
+> **Full Changelog**: https://github.com/MPC206/CreateIT/compare/v3.3b79...v3.3b80
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b79)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b80)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
