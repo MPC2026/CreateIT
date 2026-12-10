@@ -179,6 +179,13 @@ enum FDTemplateExporter {
         }
 
         for beat in wizard.beats {
+            // The beat's outline text (written entry or framework purpose).
+            // Scenes seeded from this beat carry the SAME text as their
+            // summary — we pass it down so scene paragraphs can skip the
+            // duplicated summary and only show genuinely new content.
+            let written = wizard.entries[beat.key]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let beatOutlineText = written.isEmpty ? beat.purpose : written
+
             if options.includeOutline {
                 appendOutlineParagraphs(for: beat, wizard: wizard, options: options, to: content)
             }
@@ -186,7 +193,9 @@ enum FDTemplateExporter {
             // Screenplay scenes for this beat.
             if let scenes = scenesByBeat[beat.key] {
                 for scene in scenes {
-                    appendSceneParagraphs(for: scene, to: content)
+                    appendSceneParagraphs(for: scene,
+                                          beatOutlineText: beatOutlineText,
+                                          to: content)
                 }
             }
         }
@@ -234,11 +243,16 @@ enum FDTemplateExporter {
     /// template or duplicated text:
     /// 1. If the scene has script editor text (written in the app), use it as
     ///    the scene's pages (with a Scene Heading from the scene title).
-    /// 2. Otherwise fall back to the scene summary as Action text.
+    /// 2. Otherwise fall back to the scene summary as Action text — but ONLY
+    ///    when the summary differs from the beat's outline text (scenes seeded
+    ///    from a beat carry the beat text as their summary; repeating it here
+    ///    would duplicate the beat sheet).
     ///
     /// Structured card fields (POV, location, conflict, etc.) are only included
     /// when the scene has NO script text, so written pages stay clean.
-    private static func appendSceneParagraphs(for scene: SceneOutlineScene, to content: XMLElement) {
+    private static func appendSceneParagraphs(for scene: SceneOutlineScene,
+                                              beatOutlineText: String,
+                                              to content: XMLElement) {
         let script = scene.scriptText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
 
         // Scene heading from the user's scene title (skip generic placeholders
@@ -262,9 +276,12 @@ enum FDTemplateExporter {
             return
         }
 
-        // No script text: fall back to the scene summary as Action.
+        // No script text: fall back to the scene summary as Action — but skip
+        // it when it just repeats the beat's outline text (deduplication).
         let summary = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !summary.isEmpty {
+        let duplicatesBeatOutline = !summary.isEmpty
+            && summary.caseInsensitiveCompare(beatOutlineText) == .orderedSame
+        if !summary.isEmpty && !duplicatesBeatOutline {
             content.addChild(makeParagraph(type: "Action", text: summary))
         }
 
