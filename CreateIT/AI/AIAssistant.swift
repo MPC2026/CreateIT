@@ -1292,15 +1292,62 @@ final class AIAssistant: ObservableObject {
                 temperature: min(temperature, 0.7),
                 maxTokens: 200)
 
-            let cleaned = result.trimmingCharacters(in: .whitespacesAndNewlines)
-                .replacingOccurrences(of: "\"", with: "")
-
+            let cleaned = Self.extractLogline(from: result)
             return cleaned.isEmpty ? nil : cleaned
         } catch {
             if Self.isCancellation(error) { return nil }
             connection = .failed(error.localizedDescription)
             return nil
         }
+    }
+
+    /// Pulls just the logline sentence out of a model response. Some models
+    /// wrap the logline in commentary ("Count: A(1) stubborn(2)…", "Maybe
+    /// tighten: …", word-count notes). Strategy:
+    /// 1. Take the first non-empty line that looks like a sentence (starts
+    ///    with a capital letter, ends with . ! or ?).
+    /// 2. Strip common prefixes like "Logline:" or "Maybe tighten:".
+    /// 3. If the line contains word-count annotations like "A(1) word(2)",
+    ///    strip the parenthetical numbers.
+    static func extractLogline(from response: String) -> String {
+        let lines = response.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+
+        // Prefixes models commonly attach before the actual logline.
+        let prefixes = ["logline:", "logline -", "maybe tighten:", "tighten:",
+                        "here's the logline:", "here is the logline:",
+                        "final logline:", "result:"]
+
+        for line in lines {
+            var candidate = line
+
+            // Strip a leading prefix (case-insensitive).
+            for prefix in prefixes where candidate.lowercased().hasPrefix(prefix) {
+                candidate = String(candidate.dropFirst(prefix.count)).trimmingCharacters(in: .whitespaces)
+            }
+
+            // Strip word-count annotations: "A(1) stubborn(2) young(3)…"
+            if candidate.range(of: #"\(\d+\)"#, options: .regularExpression) != nil {
+                candidate = candidate.replacingOccurrences(
+                    of: #"\s*\(\d+\)"#, with: "", options: .regularExpression)
+                    .trimmingCharacters(in: .whitespaces)
+            }
+
+            candidate = candidate.replacingOccurrences(of: "\"", with: "")
+                .trimmingCharacters(in: .whitespaces)
+
+            // Must look like a sentence to be the logline.
+            guard let first = candidate.first, first.isUppercase,
+                  candidate.count > 15 else { continue }
+            if candidate.hasSuffix(".") || candidate.hasSuffix("!") || candidate.hasSuffix("?") {
+                return candidate
+            }
+        }
+
+        // Fallback: first line, quotes stripped.
+        return lines.first?.replacingOccurrences(of: "\"", with: "")
+            .trimmingCharacters(in: .whitespaces) ?? ""
     }
 
     /// Generates multiple logline variations for the writer to choose from.
@@ -1383,6 +1430,12 @@ final class AIAssistant: ObservableObject {
                     var cleaned = line
                     if let dotIndex = cleaned.firstIndex(of: ".") {
                         cleaned = String(cleaned[cleaned.index(after: dotIndex)...]).trimmingCharacters(in: .whitespaces)
+                    }
+                    // Strip word-count annotations the model may have appended.
+                    if cleaned.range(of: #"\(\d+\)"#, options: .regularExpression) != nil {
+                        cleaned = cleaned.replacingOccurrences(
+                            of: #"\s*\(\d+\)"#, with: "", options: .regularExpression)
+                            .trimmingCharacters(in: .whitespaces)
                     }
                     return cleaned.replacingOccurrences(of: "\"", with: "")
                 }
