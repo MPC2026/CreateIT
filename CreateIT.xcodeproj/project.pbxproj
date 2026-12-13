@@ -28,6 +28,7 @@
 		530C87E6034E5E6F6F5A4AD3 /* WizardState.swift.bak3 in Resources */ = {isa = PBXBuildFile; fileRef = C780A766B82A49B08FDBF3B6 /* WizardState.swift.bak3 */; };
 		53814B6505432A12D821FB6B /* SaveTheCatFramework.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B484D35404266F4A99654D5 /* SaveTheCatFramework.swift */; };
 		55B34A24CDD449213F5BB093 /* sample_List.json in Resources */ = {isa = PBXBuildFile; fileRef = 9BF1A5F5E946DA6483686113 /* sample_List.json */; };
+		5B516216551DAFCE89B1DC3C /* PlotHelperView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 710341C0B48C2B3B61F01E33 /* PlotHelperView.swift */; };
 		5C6E2F228BDABF91D444086E /* CreateITApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20EAB205881F2C62D98C2F58 /* CreateITApp.swift */; };
 		6001DC272B24546092DA1A8C /* GenreModeStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F25FBA9C4381634506D3990 /* GenreModeStepView.swift */; };
 		6272FF0686B3BA4FE8334D4B /* GitHubUpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE95C45E901ADD64A7C197CA /* GitHubUpdateService.swift */; };
@@ -93,6 +94,7 @@
 		6B01F34AD2390189324059BB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		6E9E93BC8FE34D5146FBCE8E /* ReleasePreviewTemplate.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = ReleasePreviewTemplate.md; sourceTree = "<group>"; };
 		6F25FBA9C4381634506D3990 /* GenreModeStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenreModeStepView.swift; sourceTree = "<group>"; };
+		710341C0B48C2B3B61F01E33 /* PlotHelperView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlotHelperView.swift; sourceTree = "<group>"; };
 		74F250393D31E48F800B57B8 /* UpdateCenterView.swift.bak4 */ = {isa = PBXFileReference; path = UpdateCenterView.swift.bak4; sourceTree = "<group>"; };
 		78D154A183D0D1C96A991DD8 /* GitHubUpdateService.swift.bak2 */ = {isa = PBXFileReference; path = GitHubUpdateService.swift.bak2; sourceTree = "<group>"; };
 		8D219D4F4FB2E73704778285 /* Beat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Beat.swift; sourceTree = "<group>"; };
@@ -237,6 +239,7 @@
 				B1DF57EA8C64E5A6AA461F26 /* LoglineAssistantView.swift */,
 				8F895E6B7E44A18CD2DDF28B /* OutlineStepView.swift */,
 				AB8F98C746C42E82FA4B1B90 /* PlotAnalysisView.swift */,
+				710341C0B48C2B3B61F01E33 /* PlotHelperView.swift */,
 				6818992677CCE804A6E70568 /* PlotStepView.swift */,
 				49F99CA29E57B856B6A1AD20 /* PlotStepView.swift.bak */,
 				49C79D0FF80AADAF002F8DC0 /* SecondaryGenreStepView.swift */,
@@ -384,6 +387,7 @@
 				DDF7FB0B91F0C0389B8D4764 /* LoglineAssistantView.swift in Sources */,
 				C2605EFF0EB9862BC540364A /* OutlineStepView.swift in Sources */,
 				C989FD5647194BAF9B68EC54 /* PlotAnalysisView.swift in Sources */,
+				5B516216551DAFCE89B1DC3C /* PlotHelperView.swift in Sources */,
 				7FC7916684AEEF14FD2DF72B /* PlotStepView.swift in Sources */,
 				BD67BE172BC4287F0E4BF590 /* ReleaseNotes.swift in Sources */,
 				93672D9BDBC2CDB46B51EEC7 /* ReleasePreviewFormatter.swift in Sources */,
@@ -440,7 +444,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 83;
+				CURRENT_PROJECT_VERSION = 84;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -499,7 +503,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 83;
+				CURRENT_PROJECT_VERSION = 84;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;

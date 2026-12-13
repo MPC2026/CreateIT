@@ -150,6 +150,10 @@ struct TemplateStepView: View {
                     Text("Connect a local LLM in the AI menu")
                         .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
+                } else if !wizard.hasPlot {
+                    Text("Write a plot first (Step 5) to unlock AI beat help")
+                        .font(.system(size: settings.scaled(10)))
+                        .foregroundStyle(.orange)
                 }
             }
 
@@ -213,7 +217,7 @@ struct TemplateStepView: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(isPrompting || assistantPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !ai.isConfigured || selectedBeat == nil)
+                .disabled(isPrompting || assistantPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !ai.isConfigured || selectedBeat == nil || !wizard.hasPlot)
 
                 Button {
                     startAIAction { await draftSelectedBeat() }
@@ -228,7 +232,7 @@ struct TemplateStepView: View {
                     }
                 }
                 .buttonStyle(.bordered)
-                .disabled(isPrompting || !ai.isConfigured || selectedBeat == nil)
+                .disabled(isPrompting || !ai.isConfigured || selectedBeat == nil || !wizard.hasPlot)
 
                 if activeAIActionID != nil {
                     Button("Cancel AI") {
@@ -337,7 +341,7 @@ struct TemplateStepView: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(isBuildingOutline || !ai.isConfigured)
+                .disabled(isBuildingOutline || !ai.isConfigured || !wizard.hasPlot)
 
                 if activeAIActionID != nil {
                     Button("Cancel AI") {

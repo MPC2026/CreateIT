@@ -61,7 +61,7 @@ struct OutlineStepView: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(isDraftingScenes || !ai.isConfigured || wizard.beats.isEmpty)
+                .disabled(isDraftingScenes || !ai.isConfigured || wizard.beats.isEmpty || !wizard.hasPlot)
 
                 Button {
                     wizard.seedSceneOutlineFromBeats(replacing: true)
@@ -1031,13 +1031,17 @@ struct OutlineStepView: View {
                                     Label("Draft with AI", systemImage: "sparkles")
                                 }
                             }
-                            .disabled(isDraftingScenes || activeSceneAIDraftID != nil || !ai.isConfigured)
+                            .disabled(isDraftingScenes || activeSceneAIDraftID != nil || !ai.isConfigured || !wizard.hasPlot)
                             .controlSize(.small)
 
                             if !ai.isConfigured {
                                 Text("Connect a local LLM in the AI menu")
                                     .font(.system(size: settings.scaled(10)))
                                     .foregroundStyle(.secondary)
+                            } else if !wizard.hasPlot {
+                                Text("Write a plot first (Step 5) to unlock AI scene help")
+                                    .font(.system(size: settings.scaled(10)))
+                                    .foregroundStyle(.orange)
                             }
 
                             Spacer(minLength: 0)
@@ -1374,7 +1378,7 @@ struct OutlineStepView: View {
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.regular)
-                    .disabled(isDraftingScenes || activeSceneAIDraftID != nil || !ai.isConfigured)
+                    .disabled(isDraftingScenes || activeSceneAIDraftID != nil || !ai.isConfigured || !wizard.hasPlot)
 
                     Spacer()
                 }

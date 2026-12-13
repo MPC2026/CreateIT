@@ -1394,4 +1394,120 @@ final class AIAssistant: ObservableObject {
             return []
         }
     }
+
+    /// Reviews the writer's plot-helper answers for completeness against what
+    /// the beat sheet will need. The AI only REPORTS gaps — it never writes
+    /// or rewrites the plot itself.
+    func reviewPlotCompleteness(
+        setup: String,
+        incitingIncident: String,
+        protagonistWant: String,
+        antagonistForce: String,
+        risingObstacles: String,
+        midpointReversal: String,
+        darkestMoment: String,
+        climax: String,
+        payoff: String,
+        resolution: String,
+        wizard: WizardState
+    ) async -> String? {
+        guard !model.isEmpty else {
+            connection = .failed("Choose a model first.")
+            return nil
+        }
+
+        func clean(_ text: String) -> String {
+            text.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        let answers: [(String, String)] = [
+            ("Setup", clean(setup)),
+            ("Inciting Incident", clean(incitingIncident)),
+            ("Protagonist's Want", clean(protagonistWant)),
+            ("Opposing Force", clean(antagonistForce)),
+            ("Rising Obstacles", clean(risingObstacles)),
+            ("Midpoint Reversal", clean(midpointReversal)),
+            ("Darkest Moment", clean(darkestMoment)),
+            ("Climax", clean(climax)),
+            ("Payoff", clean(payoff)),
+            ("Resolution", clean(resolution))
+        ]
+        let answered = answers.filter { !$0.1.isEmpty }
+        guard !answered.isEmpty else {
+            connection = .failed("Answer at least one story question first.")
+            return nil
+        }
+
+        let context = projectContext(for: wizard)
+
+        // The beats are the source of truth for what the plot must supply.
+        let beatNeeds = wizard.beats.map { "  - \($0.title): \($0.purpose)" }.joined(separator: "\n")
+
+        let answerList = answered.map { "- \($0.0): \($0.1)" }.joined(separator: "\n")
+        let unanswered = answers.filter { $0.1.isEmpty }.map { $0.0 }
+        let unansweredList = unanswered.isEmpty
+            ? "None — all questions answered."
+            : unanswered.joined(separator: ", ")
+
+        let user = """
+            Project context:
+            \(context)
+
+            Writer's answers (their own words):
+            \(answerList)
+
+            Questions still unanswered:
+            \(unansweredList)
+
+            The beats this plot must support:
+            \(beatNeeds.isEmpty ? "(beat sheet not built yet)" : beatNeeds)
+
+            Review the writer's answers for completeness.
+            """
+
+        let system = """
+            You are a screenwriting STORY ANALYST checking whether a writer's plot \
+            is complete enough to support a beat sheet. The beats need: a clear \
+            setup, an inciting incident, a concrete want, an opposing force, \
+            escalating obstacles, a midpoint reversal, a low point, a climax, a \
+            payoff that answers the setup, and a resolution showing change.
+
+            RULES:
+            1. Do NOT write or rewrite the plot. Use the writer's own words.
+            2. Do NOT invent story content — only point at gaps.
+            3. For each gap, ask a short specific QUESTION the writer can answer \
+               (e.g., "What does the protagonist lose at the low point?").
+            4. Note any CONTRADICTIONS between answers (e.g., a goal that changes \
+               without explanation, an antagonist who disappears mid-story).
+
+            Respond in this exact plain-text format:
+
+            VERDICT: one of READY / ALMOST / GAPS
+
+            STRENGTHS:
+            - one line per thing the plot already covers well
+
+            GAPS:
+            - A specific question the writer should answer (or "NONE")
+
+            CONTRADICTIONS:
+            - one line per inconsistency (or "NONE")
+
+            Keep the whole response under 200 words.
+            """
+
+        do {
+            let result = try await LMStudioClient(baseURL: baseURL).complete(
+                model: model,
+                system: system,
+                user: user,
+                temperature: min(temperature, 0.4),
+                maxTokens: 600)
+            let cleaned = result.trimmingCharacters(in: .whitespacesAndNewlines)
+            return cleaned.isEmpty ? nil : cleaned
+        } catch {
+            if Self.isCancellation(error) { return nil }
+            connection = .failed(error.localizedDescription)
+            return nil
+        }
+    }
 }
