@@ -40,6 +40,7 @@ struct OutlineStepView: View {
                     title: "Scenes",
                     subtitle: "Browse and edit individual scenes. Click a scene card to open it for editing.")
                 Spacer(minLength: 16)
+                ClearArchiveControls(target: .scenes)
                 scenesExportMenu
             }
 

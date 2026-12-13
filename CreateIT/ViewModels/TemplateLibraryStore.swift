@@ -139,11 +139,37 @@ struct SavedTemplate: Identifiable, Codable, Equatable {
     }
 }
 
+/// A cleared beat or scene kept in the archive so it can be restored later.
+struct ArchivedItem: Identifiable, Codable, Equatable {
+    enum Kind: String, Codable { case beat, scene }
+
+    let id: UUID
+    var kind: Kind
+    /// Beat key (for beats) or scene title (for scenes).
+    var label: String
+    /// Human-readable name shown in the archive UI (beat title or scene title).
+    var displayLabel: String
+    var text: String
+    var archivedAt: Date
+
+    init(id: UUID = UUID(), kind: Kind, label: String, text: String,
+         displayLabel: String? = nil, archivedAt: Date = .now) {
+        self.id = id
+        self.kind = kind
+        self.label = label
+        self.displayLabel = displayLabel ?? label
+        self.text = text
+        self.archivedAt = archivedAt
+    }
+}
+
 @MainActor
 final class TemplateLibraryStore: ObservableObject {
     @Published private(set) var templates: [SavedTemplate] = []
     @Published var selectedTemplateID: UUID?
     @Published var projectOpenToken = UUID()
+    /// Cleared beats/scenes awaiting possible restore.
+    @Published private(set) var archive: [ArchivedItem] = []
 
     private var encoder: JSONEncoder {
         let encoder = JSONEncoder()
@@ -228,14 +254,25 @@ final class TemplateLibraryStore: ObservableObject {
     private func load() {
         guard let url = storageURL, let data = try? Data(contentsOf: url) else {
             templates = []
+            archive = []
             return
         }
 
         do {
-            templates = try decoder.decode([SavedTemplate].self, from: data)
+            let payload = try decoder.decode(StorePayload.self, from: data)
+            templates = payload.templates
+            archive = payload.archive
             sortTemplates()
         } catch {
-            templates = []
+            // Fall back to the legacy plain-array format.
+            if let legacy = try? decoder.decode([SavedTemplate].self, from: data) {
+                templates = legacy
+                archive = []
+                sortTemplates()
+            } else {
+                templates = []
+                archive = []
+            }
         }
     }
 
@@ -246,15 +283,110 @@ final class TemplateLibraryStore: ObservableObject {
                 at: url.deletingLastPathComponent(),
                 withIntermediateDirectories: true
             )
-            let data = try encoder.encode(templates)
+            let data = try encoder.encode(StorePayload(templates: templates, archive: archive))
             try data.write(to: url, options: [.atomic])
         } catch {
             // Intentionally ignore persistence failures for local drafts.
         }
     }
 
+    /// On-disk shape: templates plus the beat/scene archive.
+    private struct StorePayload: Codable {
+        var templates: [SavedTemplate]
+        var archive: [ArchivedItem]
+    }
+
     private func sortTemplates() {
         templates.sort { $0.updatedAt > $1.updatedAt }
+    }
+
+    // MARK: - Archive (safe clear for beats & scenes)
+
+    /// Archives the given items and removes them from the wizard.
+    /// For beats, `label` holds the beat key and `displayLabel` the beat title.
+    func archiveItems(_ items: [ArchivedItem], from wizard: WizardState) {
+        archive.insert(contentsOf: items, at: 0)
+        for item in items {
+            switch item.kind {
+            case .beat:
+                wizard.entries.removeValue(forKey: item.label)
+            case .scene:
+                wizard.scenes.removeAll { $0.id == item.id }
+            }
+        }
+        wizard.normalizeSceneOutline()
+        wizard.scheduleChangeDetection()
+        persist()
+    }
+
+    /// Clears all beats (entries) into the archive.
+    func archiveAllBeats(from wizard: WizardState) {
+        let items = wizard.entries
+            .filter { !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            .map { key, value in
+                let title = wizard.beats.first(where: { $0.key == key })?.title ?? key
+                return ArchivedItem(kind: .beat, label: key, text: value, displayLabel: title)
+            }
+        guard !items.isEmpty else { return }
+        archiveItems(items, from: wizard)
+    }
+
+    /// Clears all scenes into the archive.
+    func archiveAllScenes(from wizard: WizardState) {
+        let items = wizard.scenes.map { scene in
+            ArchivedItem(id: scene.id, kind: .scene, label: scene.title,
+                         text: scene.summary, displayLabel: scene.title)
+        }
+        guard !items.isEmpty else { return }
+        archiveItems(items, from: wizard)
+    }
+
+    /// Restores one archived item back into the wizard. When a beat already
+    /// has content, the restored text is appended so nothing is lost.
+    @discardableResult
+    func restoreItem(_ item: ArchivedItem, into wizard: WizardState) -> Bool {
+        switch item.kind {
+        case .beat:
+            let existing = wizard.entries[item.label]?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if existing.isEmpty {
+                wizard.entries[item.label] = item.text
+            } else {
+                wizard.entries[item.label] = existing + "\n\n" + item.text
+            }
+        case .scene:
+            let scene = SceneOutlineScene(
+                id: item.id,
+                act: wizard.scenes.last?.act ?? 1,
+                beatKey: wizard.scenes.last?.beatKey,
+                beatSceneNumber: wizard.nextSceneNumber(for: wizard.scenes.last?.beatKey ?? ""),
+                title: item.displayLabel.isEmpty ? "Restored Scene" : item.displayLabel,
+                summary: item.text)
+            wizard.scenes.append(scene)
+            wizard.normalizeSceneOutline()
+        }
+        archive.removeAll { $0.id == item.id }
+        wizard.scheduleChangeDetection()
+        persist()
+        return true
+    }
+
+    /// Restores every archived item of one kind.
+    func restoreAll(_ kind: ArchivedItem.Kind, into wizard: WizardState) {
+        for item in archive.filter({ $0.kind == kind }) {
+            restoreItem(item, into: wizard)
+        }
+    }
+
+    /// Permanently deletes archived items.
+    func deleteArchived(_ ids: [UUID]) {
+        archive.removeAll { ids.contains($0.id) }
+        persist()
+    }
+
+    func deleteAllArchived(_ kind: ArchivedItem.Kind) {
+        archive.removeAll { $0.kind == kind }
+        persist()
     }
 
     private var storageURL: URL? {

@@ -22,6 +22,7 @@
 		3636C8C0A2D282833B385FCF /* UpdateCenterView.swift.bak6 in Resources */ = {isa = PBXBuildFile; fileRef = F5293F19460A261E786989FA /* UpdateCenterView.swift.bak6 */; };
 		3FDE4B502892F68139A2D3D5 /* StructureStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31812703FE0996CD40A12BEF /* StructureStepView.swift */; };
 		442137E81A4544C579D32AED /* AIAssistant.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3C4DF6B964D3434DA952F2F /* AIAssistant.swift */; };
+		462CE50B77DF43C98ADA64DD /* ArchiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4469044A118C4729536036F6 /* ArchiveView.swift */; };
 		4956DA060B59C6108B313452 /* FDTemplateExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E39B9AF49ED02990CC047F0E /* FDTemplateExporter.swift */; };
 		4A5A97914C8E76387661FA4C /* BackupRestoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2F76A65186C9CC92CF62B97 /* BackupRestoreView.swift */; };
 		4C484B625FE1AE9E28517679 /* FDXExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE15A836F41A96713260A342 /* FDXExporter.swift */; };
@@ -80,6 +81,7 @@
 		3B484D35404266F4A99654D5 /* SaveTheCatFramework.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveTheCatFramework.swift; sourceTree = "<group>"; };
 		3CB8A652AE2E04473D7F6AFF /* TemplateStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemplateStepView.swift; sourceTree = "<group>"; };
 		3DD19359C1A68BE48555377B /* ReleaseNotes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseNotes.swift; sourceTree = "<group>"; };
+		4469044A118C4729536036F6 /* ArchiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveView.swift; sourceTree = "<group>"; };
 		49C79D0FF80AADAF002F8DC0 /* SecondaryGenreStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecondaryGenreStepView.swift; sourceTree = "<group>"; };
 		49F99CA29E57B856B6A1AD20 /* PlotStepView.swift.bak */ = {isa = PBXFileReference; path = PlotStepView.swift.bak; sourceTree = "<group>"; };
 		4C9268371922760085848CB4 /* WizardState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WizardState.swift; sourceTree = "<group>"; };
@@ -226,6 +228,7 @@
 			isa = PBXGroup;
 			children = (
 				EE3DBFD4DCE72214721F76B8 /* AISettingsView.swift */,
+				4469044A118C4729536036F6 /* ArchiveView.swift */,
 				D2F76A65186C9CC92CF62B97 /* BackupRestoreView.swift */,
 				1C7535FD11B0991BE68C99BF /* BeatDetailView.swift */,
 				05ABD7B2FDFDC98B6CB2C6DF /* Components.swift */,
@@ -367,6 +370,7 @@
 				9291D4A9048FBF47D4F2F697 /* AISettingsView.swift in Sources */,
 				A96E2E760370C5D31559A47C /* AppInfo.swift in Sources */,
 				0DE76C09D3B0CB18E7AEB0D5 /* AppSettings.swift in Sources */,
+				462CE50B77DF43C98ADA64DD /* ArchiveView.swift in Sources */,
 				C62F9FB0F8CFA405051C028E /* BackupManager.swift in Sources */,
 				4A5A97914C8E76387661FA4C /* BackupRestoreView.swift in Sources */,
 				81DF55C65EE613E5047CE6F0 /* Beat.swift in Sources */,
@@ -444,7 +448,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 87;
+				CURRENT_PROJECT_VERSION = 88;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -503,7 +507,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 87;
+				CURRENT_PROJECT_VERSION = 88;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
