@@ -44,15 +44,26 @@ struct ClearArchiveControls: View {
             .controlSize(.small)
             .disabled(liveCount == 0)
 
+            // Archive link — always visible when something is archived, so the
+            // writer can spot recoverable content at a glance.
             if !archivedItems.isEmpty {
                 Button {
                     showArchive = true
                 } label: {
-                    Label("Archive (\(archivedItems.count))", systemImage: "archivebox")
-                        .font(.system(size: settings.scaled(10)))
+                    HStack(spacing: 4) {
+                        Image(systemName: "archivebox.fill")
+                            .font(.system(size: settings.scaled(10), weight: .semibold))
+                        Text("\(archivedItems.count) archived \(target.title.lowercased())")
+                            .font(.system(size: settings.scaled(10), weight: .medium))
+                    }
+                    .foregroundStyle(.tint)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(
+                        Capsule().fill(Color.accentColor.opacity(0.12)))
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+                .buttonStyle(.plain)
+                .help("Open the archive to restore \(target.title.lowercased())")
             }
         }
         .confirmationDialog(
