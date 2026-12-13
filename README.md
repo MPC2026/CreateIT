@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.3b89**
+> **v3.3b91**
 >
 > *Published December 13, 2026*
 >
-> > Auto-save everywhere: title, logline, plot, beats, and scenes persist automatically ~0.8s after you stop typing. Window close and step changes flush pending changes silently. The unsaved-changes prompt is gone.
+> > The Archive button is now a prominent tinted link ('N archived beats/scenes') that appears on the Beats, Scenes, and Plot pages whenever archived content is available — one click opens the restore sheet.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b89)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b91)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
