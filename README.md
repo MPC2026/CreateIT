@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.3b83**
+> **v3.3b85**
 >
 > *Published December 13, 2026*
 >
-> > Fix: AI scene drafting passes already-written sibling scenes in the same beat to the model, so each scene covers new story ground instead of repeating the same summary.
+> > Removed the orange 'required for AI beats & scenes' warning labels. The plot gate still works — AI buttons just stay disabled until a plot is written.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b83)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b85)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
