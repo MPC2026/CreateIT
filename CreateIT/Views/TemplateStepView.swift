@@ -150,10 +150,6 @@ struct TemplateStepView: View {
                     Text("Connect a local LLM in the AI menu")
                         .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
-                } else if !wizard.hasPlot {
-                    Text("Write a plot first (Step 5) to unlock AI beat help")
-                        .font(.system(size: settings.scaled(10)))
-                        .foregroundStyle(.orange)
                 }
             }
 

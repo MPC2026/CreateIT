@@ -97,11 +97,6 @@ struct PlotStepView: View {
                 HStack {
                     Text("Plot")
                         .font(.system(size: settings.scaled(13)))
-                    if !wizard.hasPlot {
-                        Text("required for AI beats & scenes")
-                            .font(.system(size: settings.scaled(10), weight: .medium))
-                            .foregroundStyle(.orange)
-                    }
                     Spacer()
                     Button {
                         showPlotHelper = true
@@ -198,12 +193,6 @@ struct PlotStepView: View {
             }
             .buttonStyle(.borderedProminent)
             .disabled(isDraftingStoryline || !ai.isConfigured || !wizard.hasPlot)
-
-            if !wizard.hasPlot {
-                Text("Write a plot first — beats and scenes are built from it.")
-                    .font(.system(size: settings.scaled(10)))
-                    .foregroundStyle(.orange)
-            }
 
             Button {
                 wizard.forceNext()
