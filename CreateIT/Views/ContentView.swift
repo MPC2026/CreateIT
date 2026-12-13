@@ -31,8 +31,7 @@ struct ContentView: View {
     @State private var loadedProjectTitle = ""
     @State private var showProjectLoadedPulse = false
     @State private var outlineScrollTargetBeatKey: String?
-    @State private var showUnsavedChangesAlert = false
-    /// Temporarily suppresses the unsaved-changes alert while a project is loading.
+    /// Temporarily suppresses change detection while a project is loading.
     @State private var suppressUnsavedAlert = false
 
     var body: some View {
@@ -162,30 +161,16 @@ struct ContentView: View {
             didBootstrapUpdates = true
             await updates.refresh()
         }
-        .sheet(isPresented: $showUnsavedChangesAlert) {
-            UnsavedChangesSheet(isPresented: $showUnsavedChangesAlert)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { notification in
-            guard wizard.hasUnsavedChanges else { return }
-            // Check if this is the main window closing.
-            if let window = notification.object as? NSWindow,
-               window.identifier?.rawValue.contains("main") == true || window.title.isEmpty {
-                showUnsavedChangesAlert = true
+        // Auto-save covers persistence; flush any pending changes when the
+        // window closes or the step changes instead of prompting.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { _ in
+            if wizard.hasUnsavedChanges {
+                templateLibrary.saveCurrent(from: wizard)
             }
         }
-        // Intercept step navigation — prompt to save if there are unsaved changes.
-        .onChange(of: wizard.step) { oldValue, newValue in
-            guard oldValue != newValue else { return }
-            // Skip the alert if a project was just opened or we're in the suppression window.
-            guard !suppressUnsavedAlert else { return }
-            // The step already changed; if there are unsaved changes, show the alert.
-            // We use a small delay so the view settles before presenting the sheet.
+        .onChange(of: wizard.step) { _, _ in
             if wizard.hasUnsavedChanges {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-                    if !suppressUnsavedAlert {
-                        showUnsavedChangesAlert = true
-                    }
-                }
+                templateLibrary.saveCurrent(from: wizard)
             }
         }
     }

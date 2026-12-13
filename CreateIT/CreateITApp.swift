@@ -9,9 +9,6 @@ struct CreateITApp: App {
     @StateObject private var templateLibrary = TemplateLibraryStore()
     @StateObject private var appSettings = AppSettings()
 
-    // Track unsaved changes for window close interception.
-    @State private var showUnsavedChangesAlert = false
-
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -20,18 +17,12 @@ struct CreateITApp: App {
                 .environmentObject(updates)
                 .environmentObject(templateLibrary)
                 .environmentObject(appSettings)
-                .sheet(isPresented: $showUnsavedChangesAlert) {
-                    UnsavedChangesSheet(isPresented: $showUnsavedChangesAlert)
-                }
-                .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
-                    if wizard.hasUnsavedChanges {
-                        // Prevent termination and show alert.
-                        DispatchQueue.main.async {
-                            showUnsavedChangesAlert = true
-                        }
-                    }
-                }
                 .task {
+                    // Auto-save: persist the project whenever content changes,
+                    // so the writer never sees a save prompt.
+                    wizard.onAutoSave = {
+                        templateLibrary.saveCurrent(from: wizard)
+                    }
                     // Proactively check for updates in the background so the
                     // writer is told when a new release exists.
                     updates.startBackgroundChecks()

@@ -77,6 +77,10 @@ final class WizardState: ObservableObject {
     /// Timer for debounced change detection.
     private var changeDetectionTimer: DispatchWorkItem?
 
+    /// Optional auto-save hook, installed by the app. When set, change
+    /// detection persists the project automatically instead of prompting.
+    var onAutoSave: (() -> Void)?
+
     /// Marks the current state as saved (call after save operations).
     func markSaved() {
         lastSavedSnapshot = snapshot()
@@ -84,15 +88,22 @@ final class WizardState: ObservableObject {
     }
 
     /// Schedules a debounced check for unsaved changes. Call this from any @Published setter or onChange.
+    /// When an auto-save hook is installed, changed content is persisted
+    /// automatically (debounced) instead of prompting the user.
     func scheduleChangeDetection() {
         changeDetectionTimer?.cancel()
         let work = DispatchWorkItem { [weak self] in
             Task { @MainActor in
-                self?.checkForUnsavedChanges()
+                guard let self else { return }
+                if let onAutoSave = self.onAutoSave, self.hasUserContent() {
+                    onAutoSave()
+                } else {
+                    self.checkForUnsavedChanges()
+                }
             }
         }
         changeDetectionTimer = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8, execute: work)
     }
 
     /// Checks if current state differs from last saved snapshot.
