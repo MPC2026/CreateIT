@@ -729,9 +729,14 @@ struct OutlineStepView: View {
     private func isUserAddedScene(_ scene: SceneOutlineScene) -> Bool {
         let summary = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
         let title = scene.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let beatTitle = scene.beatKey.flatMap { key in
+            wizard.beats.first(where: { $0.key == key })?.title
+        } ?? ""
         let genericTitle = title.isEmpty
             || title.caseInsensitiveCompare("New Scene") == .orderedSame
             || title.caseInsensitiveCompare("Scene \(scene.beatSceneNumber)") == .orderedSame
+            || (!beatTitle.isEmpty
+                && title.caseInsensitiveCompare("\(beatTitle), Scene \(scene.beatSceneNumber)") == .orderedSame)
         return summary.isEmpty && genericTitle
     }
 
@@ -773,10 +778,18 @@ struct OutlineStepView: View {
 
                 // Scene title — only shown when it differs from the generic "Scene N"
                 // placeholder, so cards don't repeat the scene number twice.
+                // Also hides titles that merely restate the beat title + scene
+                // number (e.g. "Opening Image, Scene 1"), which duplicated the
+                // header info on AI-seeded scenes.
                 let trimmedTitle = scene.title.trimmingCharacters(in: .whitespacesAndNewlines)
+                let beatTitle = scene.beatKey.flatMap { key in
+                    wizard.beats.first(where: { $0.key == key })?.title
+                } ?? ""
                 let isGenericTitle = trimmedTitle.isEmpty
                     || trimmedTitle.caseInsensitiveCompare("Scene \(scene.beatSceneNumber)") == .orderedSame
                     || trimmedTitle == "New Scene"
+                    || (!beatTitle.isEmpty
+                        && trimmedTitle.caseInsensitiveCompare("\(beatTitle), Scene \(scene.beatSceneNumber)") == .orderedSame)
                 if !isGenericTitle {
                     Text(trimmedTitle)
                         .font(.system(size: settings.scaled(10), weight: .semibold))

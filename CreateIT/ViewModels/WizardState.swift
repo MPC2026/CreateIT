@@ -463,7 +463,9 @@ final class WizardState: ObservableObject {
     }
 
     private func defaultSceneTitle(for beat: BeatTemplate, sceneNumber: Int, sceneCount: Int) -> String {
-        "\(beat.title), Scene \(sceneNumber)"
+        // Just "Scene N" — the card header already shows the beat title and
+        // scene number, so repeating them in the title was duplicate info.
+        "Scene \(sceneNumber)"
     }
 
     private func sceneSeedText(for beat: BeatTemplate, sceneNumber: Int, sceneCount: Int) -> String {
