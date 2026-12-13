@@ -77,17 +77,60 @@ struct ContentView: View {
                 .frame(minWidth: 450, minHeight: 350)
         }
         .overlay(alignment: .bottom) {
-            if showProjectLoadedToast {
-                Text("Loaded \(loadedProjectTitle)")
-                    .font(.system(size: settings.scaled(12), weight: .medium))
-                    .padding(.horizontal, 16)
+            VStack(spacing: 8) {
+                // Update announcement — shown automatically when a background
+                // check finds a newer release.
+                if let announcement = updates.pendingUpdateAnnouncement {
+                    HStack(spacing: 10) {
+                        Image(systemName: "arrow.down.circle.fill")
+                            .font(.system(size: settings.scaled(14), weight: .semibold))
+                            .foregroundStyle(.orange)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Update available: \(announcement.tagName)")
+                                .font(.system(size: settings.scaled(12), weight: .semibold))
+                            Text("You're on \(AppInfo.displayVersion). Open Updates to install.")
+                                .font(.system(size: settings.scaled(10)))
+                                .foregroundStyle(.secondary)
+                        }
+                        Button("View") {
+                            updates.consumeUpdateAnnouncement()
+                            showUpdates = true
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                        Button {
+                            updates.consumeUpdateAnnouncement()
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: settings.scaled(10), weight: .semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.horizontal, 14)
                     .padding(.vertical, 10)
-                    .background(Capsule().fill(.black.opacity(0.84)))
-                    .foregroundStyle(.white)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(.black.opacity(0.88)))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(Color.orange.opacity(0.4)))
                     .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .padding(.bottom, 14)
+                }
+
+                if showProjectLoadedToast {
+                    Text("Loaded \(loadedProjectTitle)")
+                        .font(.system(size: settings.scaled(12), weight: .medium))
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(Capsule().fill(.black.opacity(0.84)))
+                        .foregroundStyle(.white)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
             }
+            .padding(.bottom, 14)
         }
+        .animation(.easeInOut(duration: 0.24), value: updates.pendingUpdateAnnouncement?.tagName)
         .onChange(of: templateLibrary.projectOpenToken) { _, _ in
             guard let template = templateLibrary.selectedTemplate else { return }
             loadedProjectTitle = template.displayTitle
