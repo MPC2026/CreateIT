@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.3b87**
+> **v3.3b89**
 >
 > *Published December 13, 2026*
 >
-> > Plot Helper: simplified intro copy, and a Save button that persists your answers so you can stop midway and pick up where you left off — answers auto-restore next time you open the helper.
+> > Auto-save everywhere: title, logline, plot, beats, and scenes persist automatically ~0.8s after you stop typing. Window close and step changes flush pending changes silently. The unsaved-changes prompt is gone.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b87)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b89)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
