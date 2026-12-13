@@ -31,6 +31,10 @@ struct PlotHelperView: View {
     @State private var reviewResult: String?
     @State private var errorMessage: String?
 
+    // Save state.
+    @State private var saveStatus: String?
+    @State private var didLoadSaved = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             // Header
@@ -49,7 +53,7 @@ struct PlotHelperView: View {
                 .buttonStyle(.plain)
             }
 
-            Text("Answer these story questions in your own words. The AI won't write your plot — it checks whether your answers cover everything the beats will need, and tells you what's missing.")
+            Text("Answer these story questions to guide your plot from first idea to full story. Save anytime — come back whenever you're ready.")
                 .font(.system(size: settings.scaled(12)))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -96,7 +100,7 @@ struct PlotHelperView: View {
                         Spacer()
                     }
 
-                    // Review button
+                    // Actions
                     HStack(spacing: 12) {
                         Button {
                             reviewCompleteness()
@@ -112,6 +116,20 @@ struct PlotHelperView: View {
                         }
                         .buttonStyle(.borderedProminent)
                         .disabled(isReviewing || !ai.isConfigured || answeredCount == 0)
+
+                        Button {
+                            saveAnswers()
+                        } label: {
+                            Label("Save", systemImage: "square.and.arrow.down")
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(answeredCount == 0)
+
+                        if let saveStatus {
+                            Text(saveStatus)
+                                .font(.system(size: settings.scaled(10)))
+                                .foregroundStyle(.secondary)
+                        }
 
                         if !ai.isConfigured {
                             Text("Connect a local LLM in the AI menu")
@@ -181,7 +199,15 @@ struct PlotHelperView: View {
         }
         .padding(20)
         .frame(minWidth: 680, idealWidth: 780, minHeight: 560, idealHeight: 680)
-        .onAppear { prefillFromPlot() }
+        .onAppear {
+            guard !didLoadSaved else { return }
+            didLoadSaved = true
+            if restoreAnswers() {
+                // Saved answers exist — use them instead of the plot prefill.
+            } else {
+                prefillFromPlot()
+            }
+        }
     }
 
     // MARK: - Computed
@@ -230,6 +256,85 @@ struct PlotHelperView: View {
                     }
                 }
         }
+    }
+
+    // MARK: - Persistence
+
+    /// Where the in-progress answers live between sessions.
+    private static var storageURL: URL? {
+        guard let base = FileManager.default.urls(for: .applicationSupportDirectory,
+                                                  in: .userDomainMask).first else { return nil }
+        return base.appendingPathComponent("CreateIT", isDirectory: true)
+            .appendingPathComponent("plotHelper.json")
+    }
+
+    private struct Answers: Codable {
+        var setup: String
+        var incitingIncident: String
+        var protagonistWant: String
+        var antagonistForce: String
+        var risingObstacles: String
+        var midpointReversal: String
+        var darkestMoment: String
+        var climax: String
+        var payoff: String
+        var resolution: String
+        var savedAt: Date
+    }
+
+    private var currentAnswers: Answers {
+        Answers(setup: setup, incitingIncident: incitingIncident,
+                protagonistWant: protagonistWant, antagonistForce: antagonistForce,
+                risingObstacles: risingObstacles, midpointReversal: midpointReversal,
+                darkestMoment: darkestMoment, climax: climax, payoff: payoff,
+                resolution: resolution, savedAt: .now)
+    }
+
+    private func apply(_ answers: Answers) {
+        setup = answers.setup
+        incitingIncident = answers.incitingIncident
+        protagonistWant = answers.protagonistWant
+        antagonistForce = answers.antagonistForce
+        risingObstacles = answers.risingObstacles
+        midpointReversal = answers.midpointReversal
+        darkestMoment = answers.darkestMoment
+        climax = answers.climax
+        payoff = answers.payoff
+        resolution = answers.resolution
+    }
+
+    /// Saves the current answers so the writer can come back later.
+    private func saveAnswers() {
+        guard let url = Self.storageURL else { return }
+        do {
+            try FileManager.default.createDirectory(
+                at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted]
+            encoder.dateEncodingStrategy = .iso8601
+            let data = try encoder.encode(currentAnswers)
+            try data.write(to: url, options: [.atomic])
+            let formatter = DateFormatter()
+            formatter.timeStyle = .short
+            saveStatus = "Saved \(formatter.string(from: .now))"
+        } catch {
+            saveStatus = "Save failed"
+        }
+    }
+
+    /// Restores previously saved answers. Returns true when something was loaded.
+    @discardableResult
+    private func restoreAnswers() -> Bool {
+        guard let url = Self.storageURL, let data = try? Data(contentsOf: url) else { return false }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        guard let answers = try? decoder.decode(Answers.self, from: data) else { return false }
+        apply(answers)
+        let formatter = DateFormatter()
+        formatter.dateStyle = .short
+        formatter.timeStyle = .short
+        saveStatus = "Restored from \(formatter.string(from: answers.savedAt))"
+        return true
     }
 
     // MARK: - Actions
