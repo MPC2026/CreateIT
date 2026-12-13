@@ -226,9 +226,15 @@ struct EditSceneView: View {
                                 }
                             }
                             .buttonStyle(.borderedProminent)
-                            .disabled(isDraftingWithAI || !ai.isConfigured)
+                            .disabled(isDraftingWithAI || !ai.isConfigured || !wizard.hasPlot)
 
                             Spacer()
+                        }
+
+                        if !wizard.hasPlot {
+                            Text("Write a plot first (Step 5) to unlock AI scene help")
+                                .font(.system(size: settings.scaled(10)))
+                                .foregroundStyle(.orange)
                         }
 
                         if let draftStatus {

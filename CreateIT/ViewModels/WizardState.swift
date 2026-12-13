@@ -376,6 +376,13 @@ final class WizardState: ObservableObject {
         (scenes.filter { $0.beatKey == beatKey }.count) + 1
     }
 
+    /// True when the plot has been written. AI beat/scene assistance requires
+    /// this — beats and scenes are derived from the plot, so drafting them
+    /// without one produces generic filler.
+    var hasPlot: Bool {
+        !plot.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     var orderedScenes: [SceneOutlineScene] {
         let beatOrder = Dictionary(uniqueKeysWithValues: beats.enumerated().map { ($1.key, $0) })
         return scenes.sorted {
