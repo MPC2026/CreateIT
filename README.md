@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.3b85**
+> **v3.3b87**
 >
 > *Published December 13, 2026*
 >
-> > Removed the orange 'required for AI beats & scenes' warning labels. The plot gate still works — AI buttons just stay disabled until a plot is written.
+> > Plot Helper: simplified intro copy, and a Save button that persists your answers so you can stop midway and pick up where you left off — answers auto-restore next time you open the helper.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b85)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b87)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
