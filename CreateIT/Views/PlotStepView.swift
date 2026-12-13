@@ -4,6 +4,7 @@ struct PlotStepView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var ai: AIAssistant
+    @EnvironmentObject private var templateLibrary: TemplateLibraryStore
     @State private var isDraftingStoryline = false
     @State private var storylineError: String?
     @State private var isAnalyzingPlot = false
@@ -163,6 +164,12 @@ struct PlotStepView: View {
             Text("When the plot feels ready, draft the storyline with AI or jump into beats.")
                 .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
+
+            // Safe-clear controls for downstream content built from this plot.
+            HStack(spacing: 8) {
+                ClearArchiveControls(target: .beats)
+                ClearArchiveControls(target: .scenes)
+            }
 
             Button {
                 analyzePlotWithAI()
