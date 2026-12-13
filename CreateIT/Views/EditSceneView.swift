@@ -405,13 +405,18 @@ struct EditSceneView: View {
                     return
                 }
                 
-                // Draft the scene summary using AI
+                // Draft the scene summary using AI. Pass sibling scenes in the
+                // same beat so the draft doesn't repeat their content.
+                let siblings = wizard.scenes
+                    .filter { $0.id != scene.id && $0.beatKey == scene.beatKey }
+                    .map { $0.summary }
                 let draft = await ai.draftSceneOutline(
                     for: beat,
                     sceneID: scene.id,
                     sceneIndex: scene.beatSceneNumber,
                     sceneCount: 1,
                     seedText: summary.trimmingCharacters(in: .whitespacesAndNewlines),
+                    siblingSummaries: siblings,
                     wizard: wizard
                 )
                 

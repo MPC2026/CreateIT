@@ -1543,12 +1543,19 @@ struct OutlineStepView: View {
                         sceneDraftStatus = "Drafting \(beat.title) scene \(scenePosition + 1) of \(beatScenes.count)"
                         let seed = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
                         let input = seed.isEmpty ? beat.purpose : seed
+                        // Sibling scenes in this beat that already have content —
+                        // passed to the AI so each scene covers new ground instead
+                        // of repeating the same summary.
+                        let siblings = beatScenes
+                            .filter { $0 != sceneIndex }
+                            .map { wizard.scenes[$0].summary }
                         let summary = await ai.draftSceneOutline(
                             for: beat,
                             sceneID: scene.id,
                             sceneIndex: scene.beatSceneNumber,
                             sceneCount: beatScenes.count,
                             seedText: input,
+                            siblingSummaries: siblings,
                             wizard: wizard)
                         applySceneDraft(summary ?? input, fallback: input, to: sceneIndex)
                         if wizard.scenes[sceneIndex].title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || wizard.scenes[sceneIndex].title == "New Scene" {
@@ -1607,12 +1614,16 @@ struct OutlineStepView: View {
             let seed = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
             let input = seed.isEmpty ? beat.purpose : seed
 
+            let siblings = wizard.scenes.enumerated()
+                .filter { $0.element.beatKey == beat.key && $0.offset != index }
+                .map { $0.element.summary }
             guard let summary = await ai.draftSceneOutline(
                 for: beat,
                 sceneID: sceneID,
                 sceneIndex: scene.beatSceneNumber,
                 sceneCount: wizard.scenes.filter { $0.beatKey == beat.key }.count,
                 seedText: input,
+                siblingSummaries: siblings,
                 wizard: wizard)
             else {
                 return

@@ -455,6 +455,7 @@ final class AIAssistant: ObservableObject {
         sceneIndex: Int,
         sceneCount: Int,
         seedText: String,
+        siblingSummaries: [String] = [],
         wizard: WizardState
     ) async -> String? {
         guard !model.isEmpty else {
@@ -473,7 +474,7 @@ final class AIAssistant: ObservableObject {
 
         let context = projectContext(for: wizard)
 
-        let user = """
+        var user = """
             Project context:
             \(context)
 
@@ -485,10 +486,37 @@ final class AIAssistant: ObservableObject {
 
             Beat material for this specific scene:
             \(trimmedSeed)
+            """
+
+        // Include sibling scenes so the model can differentiate instead of
+        // repeating the same summary for every scene in the beat.
+        let uniqueSiblings = siblingSummaries
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        if !uniqueSiblings.isEmpty {
+            let siblingList = uniqueSiblings.enumerated().map { idx, text in
+                "  \(idx + 1). \(text)"
+            }.joined(separator: "\n")
+            user += """
+
+
+            Other scenes in this beat (ALREADY WRITTEN — do NOT repeat their content):
+            \(siblingList)
+
+            Write a unique scene outline entry for THIS scene that covers NEW story
+            ground not present in the scenes above. Advance the beat's progression
+            step by step: each scene should move the story forward from where the
+            previous one left off. Never restate the same events, action, or outcome
+            as a sibling scene.
+            """
+        } else {
+            user += """
+
 
             Write a unique scene outline entry for this specific scene in the beat's sequence.
             Make sure this scene is different from other scenes in the same beat and contributes uniquely to the beat's progression.
             """
+        }
 
         // Use the unified OpenAI-compatible client.
          do {
