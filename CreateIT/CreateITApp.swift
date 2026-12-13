@@ -31,6 +31,11 @@ struct CreateITApp: App {
                         }
                     }
                 }
+                .task {
+                    // Proactively check for updates in the background so the
+                    // writer is told when a new release exists.
+                    updates.startBackgroundChecks()
+                }
         }
         .defaultSize(width: 860, height: 620)
         .commands {

@@ -105,6 +105,52 @@ final class GitHubUpdateService: ObservableObject {
     @Published private(set) var isUpdateAvailable = false
     @Published private(set) var showInstallConfirmation = false
     @Published private(set) var downloadProgress: DownloadProgress?
+    /// Set when a background check discovers a new release, so the UI can
+    /// proactively tell the writer instead of waiting to be clicked.
+    @Published var pendingUpdateAnnouncement: Release?
+
+    /// How often background checks run while the app is open.
+    private static let backgroundCheckInterval: TimeInterval = 60 * 60 // 1 hour
+    private var backgroundCheckTask: Task<Void, Never>?
+
+    /// Starts a repeating background update check. Checks once shortly after
+    /// launch, then every hour. Announces new releases via
+    /// `pendingUpdateAnnouncement`.
+    func startBackgroundChecks() {
+        guard backgroundCheckTask == nil else { return }
+        backgroundCheckTask = Task { [weak self] in
+            // First check shortly after launch (let the UI settle).
+            try? await Task.sleep(nanoseconds: 8 * NSEC_PER_SEC)
+            while !Task.isCancelled {
+                guard let self else { return }
+                await self.performSilentCheck()
+                try? await Task.sleep(nanoseconds: UInt64(Self.backgroundCheckInterval * 1_000_000_000))
+            }
+        }
+    }
+
+    /// Lightweight check that only fetches the latest release tag and
+    /// announces it if newer than the running build. Never touches `state`
+    /// so the Update Center UI isn't disturbed.
+    func performSilentCheck() async {
+        do {
+            let release = try await fetchLatestRelease()
+            latestRelease = release
+            let isNewer = isNewerReleaseAvailable(currentVersion: AppInfo.displayVersion, latestTag: release?.tagName)
+            isUpdateAvailable = isNewer
+            lastChecked = Date()
+            if isNewer, pendingUpdateAnnouncement == nil {
+                pendingUpdateAnnouncement = release
+            }
+        } catch {
+            // Silent — background failures shouldn't surface in the UI.
+        }
+    }
+
+    /// Clears the announcement once the UI has shown it.
+    func consumeUpdateAnnouncement() {
+        pendingUpdateAnnouncement = nil
+    }
 
     func refresh() async {
         state = .loading
