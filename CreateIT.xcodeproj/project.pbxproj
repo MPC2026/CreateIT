@@ -45,6 +45,7 @@
 		8BDEF132E980EFD5FDC7F0CE /* SampleListData.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = C8B4E1C1143AC95CCB1EEF16 /* SampleListData.swift.bak */; };
 		9291D4A9048FBF47D4F2F697 /* AISettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE3DBFD4DCE72214721F76B8 /* AISettingsView.swift */; };
 		93672D9BDBC2CDB46B51EEC7 /* ReleasePreviewFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF2DC18D29E39A9C020C4EFA /* ReleasePreviewFormatter.swift */; };
+		9A2C87BD2688DC46D2F3EC1F /* StoryEntitiesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF79D79A769BC02E904CA2EE /* StoryEntitiesView.swift */; };
 		9D39957417C07C08FAE2A865 /* ContentView.swift.bak3 in Resources */ = {isa = PBXBuildFile; fileRef = EFBAC91AF589902B7590E584 /* ContentView.swift.bak3 */; };
 		9EAF820A6168B8CAAD512339 /* WizardState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C9268371922760085848CB4 /* WizardState.swift */; };
 		A2D0E83DCDAE95B3CB6C5F86 /* UpdateCenterView.swift.bak5 in Resources */ = {isa = PBXBuildFile; fileRef = 95D49AD4470402A3B62488DA /* UpdateCenterView.swift.bak5 */; };
@@ -112,6 +113,7 @@
 		AE15A836F41A96713260A342 /* FDXExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FDXExporter.swift; sourceTree = "<group>"; };
 		B1DF57EA8C64E5A6AA461F26 /* LoglineAssistantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoglineAssistantView.swift; sourceTree = "<group>"; };
 		B267B4607BC379F684C2A507 /* GitHubUpdateService.swift.backup2 */ = {isa = PBXFileReference; path = GitHubUpdateService.swift.backup2; sourceTree = "<group>"; };
+		BF79D79A769BC02E904CA2EE /* StoryEntitiesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryEntitiesView.swift; sourceTree = "<group>"; };
 		C780A766B82A49B08FDBF3B6 /* WizardState.swift.bak3 */ = {isa = PBXFileReference; path = WizardState.swift.bak3; sourceTree = "<group>"; };
 		C87BE152A1F1AABB238DBE0D /* GenreStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenreStepView.swift; sourceTree = "<group>"; };
 		C8B4E1C1143AC95CCB1EEF16 /* SampleListData.swift.bak */ = {isa = PBXFileReference; path = SampleListData.swift.bak; sourceTree = "<group>"; };
@@ -249,6 +251,7 @@
 				49F99CA29E57B856B6A1AD20 /* PlotStepView.swift.bak */,
 				49C79D0FF80AADAF002F8DC0 /* SecondaryGenreStepView.swift */,
 				45E4CCFEEE02FCEEA3F9F3A0 /* StoryClockView.swift */,
+				BF79D79A769BC02E904CA2EE /* StoryEntitiesView.swift */,
 				31812703FE0996CD40A12BEF /* StructureStepView.swift */,
 				EBF1825E5B57FB2FBBD60A5F /* TemplateLibrarySidebarView.swift */,
 				3CB8A652AE2E04473D7F6AFF /* TemplateStepView.swift */,
@@ -403,6 +406,7 @@
 				884A34853DF2D6DB54936F7C /* ScriptModels.swift in Sources */,
 				8B17B4F8CEF0D4F0F9880A32 /* SecondaryGenreStepView.swift in Sources */,
 				285CE540BDD67ED3399ADD31 /* StoryClockView.swift in Sources */,
+				9A2C87BD2688DC46D2F3EC1F /* StoryEntitiesView.swift in Sources */,
 				3FDE4B502892F68139A2D3D5 /* StructureStepView.swift in Sources */,
 				A92B101BB1775A77DFB92299 /* TemplateLibrarySidebarView.swift in Sources */,
 				EF80FC8A5CA4636AB4618185 /* TemplateLibraryStore.swift in Sources */,
@@ -452,7 +456,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 101;
+				CURRENT_PROJECT_VERSION = 102;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -511,7 +515,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 101;
+				CURRENT_PROJECT_VERSION = 102;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;

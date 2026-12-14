@@ -139,6 +139,34 @@ struct SavedTemplate: Identifiable, Codable, Equatable {
     }
 }
 
+/// A character or location tracked for the project. Entries can come from
+/// AI extraction over beats/scripts or be added by hand.
+struct StoryEntity: Identifiable, Codable, Equatable {
+    enum Kind: String, Codable { case character, location }
+
+    let id: UUID
+    var kind: Kind
+    var name: String
+    /// Short description — role, traits, or what the place is.
+    var notes: String
+    /// Where it was found: beat title, scene title, or "manual".
+    var source: String
+    /// True when AI extracted it (vs typed by the user).
+    var isAIFound: Bool
+    var createdAt: Date
+
+    init(id: UUID = UUID(), kind: Kind, name: String, notes: String = "",
+         source: String = "manual", isAIFound: Bool = false, createdAt: Date = .now) {
+        self.id = id
+        self.kind = kind
+        self.name = name
+        self.notes = notes
+        self.source = source
+        self.isAIFound = isAIFound
+        self.createdAt = createdAt
+    }
+}
+
 /// A cleared beat or scene kept in the archive so it can be restored later.
 struct ArchivedItem: Identifiable, Codable, Equatable {
     enum Kind: String, Codable { case beat, scene }
@@ -170,6 +198,8 @@ final class TemplateLibraryStore: ObservableObject {
     @Published var projectOpenToken = UUID()
     /// Cleared beats/scenes awaiting possible restore.
     @Published private(set) var archive: [ArchivedItem] = []
+    /// Characters and locations tracked for the project.
+    @Published private(set) var entities: [StoryEntity] = []
 
     private var encoder: JSONEncoder {
         let encoder = JSONEncoder()
@@ -255,6 +285,7 @@ final class TemplateLibraryStore: ObservableObject {
         guard let url = storageURL, let data = try? Data(contentsOf: url) else {
             templates = []
             archive = []
+            entities = []
             return
         }
 
@@ -262,16 +293,19 @@ final class TemplateLibraryStore: ObservableObject {
             let payload = try decoder.decode(StorePayload.self, from: data)
             templates = payload.templates
             archive = payload.archive
+            entities = payload.entities ?? []
             sortTemplates()
         } catch {
             // Fall back to the legacy plain-array format.
             if let legacy = try? decoder.decode([SavedTemplate].self, from: data) {
                 templates = legacy
                 archive = []
+                entities = []
                 sortTemplates()
             } else {
                 templates = []
                 archive = []
+                entities = []
             }
         }
     }
@@ -283,17 +317,54 @@ final class TemplateLibraryStore: ObservableObject {
                 at: url.deletingLastPathComponent(),
                 withIntermediateDirectories: true
             )
-            let data = try encoder.encode(StorePayload(templates: templates, archive: archive))
+            let data = try encoder.encode(
+                StorePayload(templates: templates, archive: archive, entities: entities))
             try data.write(to: url, options: [.atomic])
         } catch {
             // Intentionally ignore persistence failures for local drafts.
         }
     }
 
-    /// On-disk shape: templates plus the beat/scene archive.
+    /// On-disk shape: templates, the beat/scene archive, and story entities.
     private struct StorePayload: Codable {
         var templates: [SavedTemplate]
         var archive: [ArchivedItem]
+        var entities: [StoryEntity]?
+    }
+
+    // MARK: - Story entities (characters & locations)
+
+    /// Adds an entity, skipping duplicates (case-insensitive name match
+    /// within the same kind). Returns true when newly added.
+    @discardableResult
+    func addEntity(_ entity: StoryEntity) -> Bool {
+        let isDuplicate = entities.contains {
+            $0.kind == entity.kind &&
+            $0.name.trimmingCharacters(in: .whitespacesAndNewlines)
+                .caseInsensitiveCompare(entity.name.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame
+        }
+        guard !isDuplicate,
+              !entity.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        entities.append(entity)
+        persist()
+        return true
+    }
+
+    func updateEntity(_ entity: StoryEntity) {
+        guard let index = entities.firstIndex(where: { $0.id == entity.id }) else { return }
+        entities[index] = entity
+        persist()
+    }
+
+    func deleteEntity(_ entity: StoryEntity) {
+        entities.removeAll { $0.id == entity.id }
+        persist()
+    }
+
+    func entities(of kind: StoryEntity.Kind) -> [StoryEntity] {
+        entities
+            .filter { $0.kind == kind }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
     private func sortTemplates() {

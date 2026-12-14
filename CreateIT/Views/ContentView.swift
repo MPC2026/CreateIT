@@ -25,6 +25,7 @@ struct ContentView: View {
     @State private var showAppSettings = false
     @State private var showUpdates = false
     @State private var showBackupRestore = false
+    @State private var showStoryEntities = false
     @State private var didBootstrapUpdates = false
     @State private var showTemplatePanel = true
     @State private var showProjectLoadedToast = false
@@ -74,6 +75,9 @@ struct ContentView: View {
         .sheet(isPresented: $showBackupRestore) {
             BackupRestoreView()
                 .frame(minWidth: 450, minHeight: 350)
+        }
+        .sheet(isPresented: $showStoryEntities) {
+            StoryEntitiesView()
         }
         .overlay(alignment: .bottom) {
             VStack(spacing: 8) {
@@ -203,6 +207,13 @@ struct ContentView: View {
             Spacer(minLength: 8)
 
             HStack(spacing: 8) {
+                Button {
+                    showStoryEntities = true
+                } label: {
+                    Image(systemName: "person.2.circlepath")
+                }
+                .help("Characters & Locations")
+
                 Button {
                     showAISettings = true
                 } label: {

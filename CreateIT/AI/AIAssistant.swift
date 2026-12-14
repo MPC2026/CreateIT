@@ -1563,4 +1563,130 @@ final class AIAssistant: ObservableObject {
             return nil
         }
     }
+
+    // MARK: - Character & location extraction
+
+    /// Reads the beats and scene scripts and extracts the characters and
+    /// locations mentioned, with a one-line note for each.
+    func extractStoryEntities(wizard: WizardState) async -> (characters: [StoryEntity], locations: [StoryEntity]) {
+        guard !model.isEmpty else {
+            connection = .failed("Choose a model first.")
+            return ([], [])
+        }
+
+        // Gather all written material: beat drafts + scene summaries + scripts.
+        var material = ""
+        for beat in wizard.beats {
+            let written = wizard.entries[beat.key]?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !written.isEmpty {
+                material += "BEAT — \(beat.title):\n\(written)\n\n"
+            }
+        }
+        for scene in wizard.scenes {
+            let summary = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
+            let script = scene.scriptText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !summary.isEmpty || !script.isEmpty {
+                material += "SCENE — \(scene.title):\n"
+                if !summary.isEmpty { material += "\(summary)\n" }
+                if !script.isEmpty { material += "\(script)\n" }
+                material += "\n"
+            }
+        }
+
+        guard !material.isEmpty else {
+            connection = .failed("Write some beats or scenes first — there's nothing to read.")
+            return ([], [])
+        }
+
+        let context = projectContext(for: wizard)
+
+        let user = """
+            Project context:
+            \(context)
+
+            Story material:
+            \(material)
+
+            List every CHARACTER and every LOCATION that appears in the material above.
+            """
+
+        let system = """
+            You are a story analyst. Read the beat drafts and scene material and \
+            extract the CHARACTERS and LOCATIONS that appear in them.
+
+            RULES:
+            1. Only include names actually present in the material — do not invent.
+            2. For each entry give a ONE-LINE note: for characters, who they are \
+            and their role; for locations, what the place is.
+            3. Use the name as written (capitalize proper nouns).
+            4. Skip generic references ("the boy", "a man") unless no name exists — \
+            then use the descriptor as the name.
+
+            Respond in this EXACT plain-text format:
+
+            CHARACTERS:
+            - Name | one-line note
+            - Name | one-line note
+
+            LOCATIONS:
+            - Name | one-line note
+
+            If a category has no entries, write "NONE" after the header.
+            """
+
+        do {
+            let result = try await LMStudioClient(baseURL: baseURL).complete(
+                model: model,
+                system: system,
+                user: user,
+                temperature: min(temperature, 0.3),
+                maxTokens: 1200)
+
+            return Self.parseEntityList(result)
+        } catch {
+            if Self.isCancellation(error) { return ([], []) }
+            connection = .failed(error.localizedDescription)
+            return ([], [])
+        }
+    }
+
+    /// Parses the CHARACTERS:/LOCATIONS: response into StoryEntity arrays.
+    static func parseEntityList(_ text: String) -> (characters: [StoryEntity], locations: [StoryEntity]) {
+        var characters: [StoryEntity] = []
+        var locations: [StoryEntity] = []
+        var section: StoryEntity.Kind? = nil
+
+        for rawLine in text.components(separatedBy: .newlines) {
+            let line = rawLine.trimmingCharacters(in: .whitespaces)
+            guard !line.isEmpty else { continue }
+
+            let upper = line.uppercased()
+            if upper.hasPrefix("CHARACTERS:") { section = .character; continue }
+            if upper.hasPrefix("LOCATIONS:") { section = .location; continue }
+
+            guard let kind = section else { continue }
+            guard line.hasPrefix("-") || line.hasPrefix("•") else { continue }
+
+            let body = String(line.dropFirst()).trimmingCharacters(in: .whitespaces)
+            guard !body.isEmpty, body.uppercased() != "NONE" else { continue }
+
+            let parts = body.split(separator: "|", maxSplits: 1).map {
+                $0.trimmingCharacters(in: .whitespaces)
+            }
+            let name = parts[0]
+            let notes = parts.count > 1 ? parts[1] : ""
+            guard !name.isEmpty else { continue }
+
+            let entity = StoryEntity(kind: kind, name: name, notes: notes,
+                                     source: "AI extraction", isAIFound: true)
+            if kind == .character {
+                characters.append(entity)
+            } else {
+                locations.append(entity)
+            }
+        }
+
+        return (characters, locations)
+    }
 }
