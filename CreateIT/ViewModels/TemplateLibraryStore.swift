@@ -196,6 +196,51 @@ struct StoryEntity: Identifiable, Codable, Equatable {
         self.change = change
     }
 
+    enum CodingKeys: String, CodingKey {
+        case id, kind, name, notes, source, isAIFound, createdAt
+        case want, goal, flaw, emotionStart, emotionEnd, change, arcReviewResult
+    }
+
+    /// Lenient decoder: the development fields (want/goal/flaw/…) were added
+    /// AFTER entities were first saved, so older files lack those keys.
+    /// Without this, one missing key fails the ENTIRE templates.json decode
+    /// and every project appears lost.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        kind = try c.decode(Kind.self, forKey: .kind)
+        name = try c.decode(String.self, forKey: .name)
+        notes = try c.decodeIfPresent(String.self, forKey: .notes) ?? ""
+        source = try c.decodeIfPresent(String.self, forKey: .source) ?? "manual"
+        isAIFound = try c.decodeIfPresent(Bool.self, forKey: .isAIFound) ?? false
+        createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? .now
+        want = try c.decodeIfPresent(String.self, forKey: .want) ?? ""
+        goal = try c.decodeIfPresent(String.self, forKey: .goal) ?? ""
+        flaw = try c.decodeIfPresent(String.self, forKey: .flaw) ?? ""
+        emotionStart = try c.decodeIfPresent(String.self, forKey: .emotionStart) ?? ""
+        emotionEnd = try c.decodeIfPresent(String.self, forKey: .emotionEnd) ?? ""
+        change = try c.decodeIfPresent(String.self, forKey: .change) ?? ""
+        arcReviewResult = try c.decodeIfPresent(String.self, forKey: .arcReviewResult)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(kind, forKey: .kind)
+        try c.encode(name, forKey: .name)
+        try c.encode(notes, forKey: .notes)
+        try c.encode(source, forKey: .source)
+        try c.encode(isAIFound, forKey: .isAIFound)
+        try c.encode(createdAt, forKey: .createdAt)
+        try c.encode(want, forKey: .want)
+        try c.encode(goal, forKey: .goal)
+        try c.encode(flaw, forKey: .flaw)
+        try c.encode(emotionStart, forKey: .emotionStart)
+        try c.encode(emotionEnd, forKey: .emotionEnd)
+        try c.encode(change, forKey: .change)
+        try c.encodeIfPresent(arcReviewResult, forKey: .arcReviewResult)
+    }
+
     /// True when any character development field has content.
     var hasDevelopment: Bool {
         kind == .character &&
@@ -351,9 +396,13 @@ final class TemplateLibraryStore: ObservableObject {
                 entities = []
                 sortTemplates()
             } else {
-                templates = []
-                archive = []
-                entities = []
+                // Last resort: decode templates and archive individually so a
+                // single bad section (e.g. entities with unknown fields) can
+                // never wipe the whole library.
+                templates = (try? decoder.decode([SavedTemplate].self, from: data)) ?? []
+                archive = (try? decoder.decode([ArchivedItem].self, from: data)) ?? []
+                entities = (try? decoder.decode([StoryEntity].self, from: data)) ?? []
+                sortTemplates()
             }
         }
     }
