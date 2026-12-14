@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.3b106**
+> **v3.3b108**
 >
 > *Published December 14, 2026*
 >
-> > Character development goes interactive: 'Interview' button runs an AI interview that asks one question at a time (want → goal → flaw → emotion start → end → change) and fills each field as you answer. 'Check Arc' reviews the character for stalled arcs, want-vs-goal tension, and flaw→change links — the verdict is saved on the character.
+> > The header button now reads 'Characters & Locations' instead of just 'Characters'.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b106)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b108)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
