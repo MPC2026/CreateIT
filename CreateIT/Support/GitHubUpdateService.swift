@@ -519,10 +519,15 @@ final class GitHubUpdateService: ObservableObject {
         echo "✨ Done! Closing this window..."
         sleep 2
 
-        # Self-close: kill the shell running this script. Terminal then shows
-        # its "Terminal is running a process / Terminate?" alert for the window
-        # — the behavior the user prefers: the update completes correctly and
-        # the only remaining step is clicking Terminate.
+        # Close the window: kill the PARENT shell (the window's own zsh), not
+        # this script. Killing $$ only kills the script — zsh survives, prints
+        # "killed", and the window stays open at a prompt. Killing the parent
+        # zsh ends the session and Terminal shows its "Terminate?" alert, the
+        # behavior the user prefers: update completes, one click to dismiss.
+        PARENT_PID=$(ps -o ppid= -p $$ | tr -d ' ')
+        if [ -n "$PARENT_PID" ]; then
+            kill -9 "$PARENT_PID" 2>/dev/null || true
+        fi
         kill -9 $$ 2>/dev/null || true
         exit 0
         """
