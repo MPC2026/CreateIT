@@ -141,6 +141,10 @@ struct SavedTemplate: Identifiable, Codable, Equatable {
 
 /// A character or location tracked for the project. Entries can come from
 /// AI extraction over beats/scripts or be added by hand.
+///
+/// Characters carry development fields a writer needs: what drives them,
+/// what they want, the arc they travel, and the emotional change across
+/// the story.
 struct StoryEntity: Identifiable, Codable, Equatable {
     enum Kind: String, Codable { case character, location }
 
@@ -155,8 +159,25 @@ struct StoryEntity: Identifiable, Codable, Equatable {
     var isAIFound: Bool
     var createdAt: Date
 
+    // MARK: Character development fields (characters only)
+
+    /// What makes the audience care — the hook, wound, or contradiction.
+    var want: String
+    /// The external/concrete goal driving the story.
+    var goal: String
+    /// The internal lack or lie the character believes.
+    var flaw: String
+    /// Emotional state at the start of the story.
+    var emotionStart: String
+    /// Emotional state at the end — the arc's destination.
+    var emotionEnd: String
+    /// What changes them by the end (the lesson paid off).
+    var change: String
+
     init(id: UUID = UUID(), kind: Kind, name: String, notes: String = "",
-         source: String = "manual", isAIFound: Bool = false, createdAt: Date = .now) {
+         source: String = "manual", isAIFound: Bool = false, createdAt: Date = .now,
+         want: String = "", goal: String = "", flaw: String = "",
+         emotionStart: String = "", emotionEnd: String = "", change: String = "") {
         self.id = id
         self.kind = kind
         self.name = name
@@ -164,6 +185,30 @@ struct StoryEntity: Identifiable, Codable, Equatable {
         self.source = source
         self.isAIFound = isAIFound
         self.createdAt = createdAt
+        self.want = want
+        self.goal = goal
+        self.flaw = flaw
+        self.emotionStart = emotionStart
+        self.emotionEnd = emotionEnd
+        self.change = change
+    }
+
+    /// True when any character development field has content.
+    var hasDevelopment: Bool {
+        kind == .character &&
+        [want, goal, flaw, emotionStart, emotionEnd, change]
+            .contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
+    /// A one-line emotional arc summary, e.g. "afraid → defiant".
+    var emotionalArcLine: String? {
+        guard kind == .character else { return nil }
+        let start = emotionStart.trimmingCharacters(in: .whitespacesAndNewlines)
+        let end = emotionEnd.trimmingCharacters(in: .whitespacesAndNewlines)
+        if start.isEmpty && end.isEmpty { return nil }
+        if start.isEmpty { return "→ \(end)" }
+        if end.isEmpty { return "\(start) → ?" }
+        return "\(start) → \(end)"
     }
 }
 
