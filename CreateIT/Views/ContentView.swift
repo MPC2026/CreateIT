@@ -210,7 +210,7 @@ struct ContentView: View {
                 Button {
                     showStoryEntities = true
                 } label: {
-                    Label("Characters", systemImage: "person.2.circlepath")
+                    Label("Characters & Locations", systemImage: "person.2.circlepath")
                         .font(.system(size: settings.scaled(11)))
                 }
                 .help("Characters & Locations")
