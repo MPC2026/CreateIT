@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.3b92**
+> **v3.3b94**
 >
 > *Published December 14, 2026*
 >
-> > Clear Scenes now keeps the default scene structure: scenes with entered details are archived and reset to empty shells, while untouched default scenes stay put. Restore brings the details back.
+> > Story Clock marks now show a short scene description on each mark (like the reference PDFs), plus a closure badge: 'closed' when an opposite/closure scene exists later, 'open' when no closure is needed, and 'no opposite' (orange) when the scene has content but no opposing scene was found — a pacing check flag.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b92)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b94)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
