@@ -15,6 +15,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Work on the default branch directly. Checking out the release
+          # tag gives a detached HEAD whose README can conflict with main
+          # (the bot's own previous update), which made the rebase/push
+          # retry loop fail. The release payload carries all release info,
+          # so the tag checkout was never needed.
+          ref: main
 
       - name: Update README preview
         uses: actions/github-script@v7
@@ -83,14 +90,11 @@ jobs:
           git add README.md
           if ! git diff --cached --quiet; then
             git commit -m "Update README release preview"
-            # Push to the default branch (main) since we're on a detached HEAD
-            # from the release tag. Rebase over any commits that landed on main
-            # while this run was executing (e.g. a release pushed moments ago),
-            # then retry — a plain push gets rejected when main moved.
+            # We're on main directly. Pull --rebase (ours wins on conflict)
+            # over anything that landed while this run executed, then push.
             for attempt in 1 2 3; do
-              git fetch origin main
-              git rebase origin/main || { git rebase --abort; git pull --rebase origin/main -X theirs; }
-              if git push origin HEAD:main; then
+              git pull --rebase -X theirs origin main || { git rebase --abort; git pull -X theirs origin main; }
+              if git push origin main; then
                 exit 0
               fi
               echo "Push attempt $attempt failed; retrying in 3s…"

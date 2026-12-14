@@ -334,9 +334,25 @@ final class TemplateLibraryStore: ObservableObject {
             templates.insert(saved, at: 0)
             selectedTemplateID = saved.id
         }
+        // Adopt any entities that were added before the project existed
+        // (projectID == nil) so they belong to this project, not all of them.
+        adoptUnscopedEntities()
         sortTemplates()
         persist()
         wizard.markSaved()  // Mark state as saved after successful persistence.
+    }
+
+    /// Assigns the current project to every entity that has no project yet.
+    /// Called when the project is first saved so AI-found and hand-added
+    /// entities stop leaking into other projects.
+    private func adoptUnscopedEntities() {
+        guard let selectedTemplateID else { return }
+        var changed = false
+        for index in entities.indices where entities[index].projectID == nil {
+            entities[index].projectID = selectedTemplateID
+            changed = true
+        }
+        if changed { persist() }
     }
 
     func open(_ template: SavedTemplate, into wizard: WizardState) {
@@ -363,6 +379,23 @@ final class TemplateLibraryStore: ObservableObject {
     }
 
     func startNewDraft(with wizard: WizardState) {
+        // Flush the outgoing project's changes first so its content stays
+        // attached to it, not the new draft.
+        if selectedTemplateID != nil, wizard.hasUnsavedChanges {
+            saveCurrent(from: wizard)
+        }
+        // Drop a placeholder project that only exists because entities were
+        // added to it before any content was written.
+        if let selectedTemplate,
+           selectedTemplate.projectTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           selectedTemplate.logline.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           selectedTemplate.plot.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           selectedTemplate.entries.isEmpty,
+           selectedTemplate.scenes.isEmpty {
+            let placeholderID = selectedTemplate.id
+            templates.removeAll { $0.id == placeholderID }
+            entities.removeAll { $0.projectID == placeholderID }
+        }
         selectedTemplateID = nil
         // Suppress the unsaved-changes alert while the new draft resets state,
         // so switching to a fresh project never prompts to save.
@@ -373,6 +406,8 @@ final class TemplateLibraryStore: ObservableObject {
 
     func delete(_ template: SavedTemplate) {
         templates.removeAll { $0.id == template.id }
+        // Remove the project's characters/locations too — they belong to it.
+        entities.removeAll { $0.projectID == template.id }
         if selectedTemplateID == template.id {
             selectedTemplateID = nil
         }
@@ -451,7 +486,12 @@ final class TemplateLibraryStore: ObservableObject {
     @discardableResult
     func addEntity(_ entity: StoryEntity) -> Bool {
         var scoped = entity
-        if scoped.projectID == nil { scoped.projectID = selectedTemplateID }
+        if scoped.projectID == nil {
+            // Scope to the open project; if none is open yet, create a
+            // placeholder project so the entity is never shared by all
+            // projects. It gets adopted properly on first save.
+            scoped.projectID = selectedTemplateID ?? ensurePlaceholderProject()
+        }
         let isDuplicate = entities.contains {
             $0.kind == scoped.kind &&
             $0.projectID == scoped.projectID &&
@@ -471,17 +511,40 @@ final class TemplateLibraryStore: ObservableObject {
         persist()
     }
 
+    /// Creates an empty placeholder project so entities added before the
+    /// first save still get a project scope. Returns its id.
+    private func ensurePlaceholderProject() -> UUID {
+        let placeholder = SavedTemplate(
+            projectTitle: "Untitled Beat",
+            logline: "",
+            plot: "",
+            structure: nil,
+            medium: nil,
+            runtime: nil,
+            selectedGenres: [],
+            entries: [:],
+            scenes: [])
+        templates.insert(placeholder, at: 0)
+        selectedTemplateID = placeholder.id
+        return placeholder.id
+    }
+
     func deleteEntity(_ entity: StoryEntity) {
         entities.removeAll { $0.id == entity.id }
         persist()
     }
 
-    /// Entities for the current project. Legacy entities (projectID == nil)
-    /// are included so nothing disappears after the scoping change.
+    /// Entities for the current project. When a project is open, ONLY its
+    /// entities show — unscoped (projectID == nil) entities are adopted into
+    /// the project on first save instead of appearing everywhere. With no
+    /// project open, unscoped entities show so nothing is lost.
     func entities(of kind: StoryEntity.Kind) -> [StoryEntity] {
         let projectID = selectedTemplateID
         return entities
-            .filter { $0.kind == kind && ($0.projectID == nil || $0.projectID == projectID) }
+            .filter { entity in
+                entity.kind == kind &&
+                (projectID != nil ? entity.projectID == projectID : entity.projectID == nil)
+            }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
