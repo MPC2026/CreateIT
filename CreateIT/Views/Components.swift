@@ -96,10 +96,10 @@ struct StepIndicator: View {
                                 .foregroundStyle(isActive ? .primary : .secondary)
                                 .multilineTextAlignment(.center)
                                 .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                                .frame(width: 46, alignment: .center)
+                                .minimumScaleFactor(0.7)
+                                .frame(width: 58, alignment: .center)
                         }
-                        .frame(width: 52)
+                        .frame(width: 64)
                         .padding(.vertical, 2)
                     }
                     .buttonStyle(.plain)
