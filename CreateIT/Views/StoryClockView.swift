@@ -51,6 +51,15 @@ struct StoryClockView: View {
                 legendDot(actColor(3), "Act 2B")
                 legendDot(actColor(4), "Act 3")
                 Spacer()
+                Label("closed = opposite exists", systemImage: "arrow.left.arrow.right")
+                    .font(.system(size: settings.scaled(9)))
+                    .foregroundStyle(.green)
+                Label("open = no closure needed", systemImage: "circle.dashed")
+                    .font(.system(size: settings.scaled(9)))
+                    .foregroundStyle(.secondary)
+                Label("no opposite = check this", systemImage: "exclamationmark.triangle")
+                    .font(.system(size: settings.scaled(9)))
+                    .foregroundStyle(.orange)
                 Text("\(scenes.count) scenes")
                     .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
@@ -66,7 +75,7 @@ struct StoryClockView: View {
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height - 4)
             let center = CGPoint(x: geo.size.width / 2, y: (geo.size.height - 4) / 2)
-            let radius = side / 2 - 46
+            let radius = side / 2 - 120
 
             ZStack {
                 // Clock face rings.
@@ -86,14 +95,16 @@ struct StoryClockView: View {
                         .opacity(0.25)
                 }
 
-                // Scene dots + labels.
+                // Scene marks: dot + short description + closure badge,
+                // arranged radially like the reference PDFs.
                 ForEach(Array(scenes.enumerated()), id: \.element.id) { index, scene in
                     let angle = angle(for: index, count: scenes.count)
                     let point = CGPoint(
                         x: center.x + radius * cos(angle),
                         y: center.y + radius * sin(angle))
 
-                    sceneDot(index: index + 1, scene: scene, at: point, center: center, radius: radius)
+                    sceneMark(index: index + 1, scene: scene, angle: angle,
+                              point: point, center: center, radius: radius)
                 }
 
                 // Center summary.
@@ -162,25 +173,159 @@ struct StoryClockView: View {
         return path
     }
 
-    // MARK: - Scene dot
+    // MARK: - Scene mark (dot + description + closure badge)
 
-    private func sceneDot(index: Int, scene: SceneOutlineScene, at point: CGPoint,
-                         center: CGPoint, radius: CGFloat) -> some View {
+    /// A scene's mark on the clock: the numbered dot on the ring, a short
+    /// description label outside it, and a closure badge showing whether the
+    /// scene has an opposite/closure scene later in the story.
+    private func sceneMark(index: Int, scene: SceneOutlineScene, angle: CGFloat,
+                          point: CGPoint, center: CGPoint, radius: CGFloat) -> some View {
         let hasContent = !scene.summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let tint = actColor(scene.act)
+        let closure = closureStatus(for: scene)
+
+        // Description label sits just outside the dot, radially aligned.
+        let labelRadius = radius + 34
+        let labelPoint = CGPoint(
+            x: center.x + labelRadius * cos(angle),
+            y: center.y + labelRadius * sin(angle))
+
+        // Keep the label upright but nudge its alignment by which side of the
+        // clock it's on so text doesn't run into the ring.
+        let normalized = (angle + 2 * .pi).truncatingRemainder(dividingBy: 2 * .pi)
+        let isRightSide = normalized < .pi / 2 || normalized > 3 * .pi / 2
+        let isTop = normalized > 1.25 * .pi && normalized < 1.75 * .pi
 
         return ZStack {
-            Circle()
-                .fill(hasContent ? tint : tint.opacity(0.35))
-                .frame(width: 18, height: 18)
-                .overlay(
-                    Circle().strokeBorder(Color.white.opacity(0.5), lineWidth: 1))
-            Text("\(index)")
-                .font(.system(size: 8, weight: .bold))
-                .foregroundStyle(.white)
+            // Connector line from dot toward the label.
+            Path { path in
+                path.move(to: point)
+                path.addLine(to: labelPoint)
+            }
+            .stroke(tint.opacity(0.35), lineWidth: 1)
+
+            // The dot itself.
+            ZStack {
+                Circle()
+                    .fill(hasContent ? tint : tint.opacity(0.35))
+                    .frame(width: 18, height: 18)
+                    .overlay(
+                        Circle().strokeBorder(Color.white.opacity(0.5), lineWidth: 1))
+                Text("\(index)")
+                    .font(.system(size: 8, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+            .position(point)
+
+            // Short description + closure badge.
+            VStack(alignment: isRightSide ? .leading : .trailing, spacing: 2) {
+                Text(shortDescription(for: scene))
+                    .font(.system(size: 8.5, weight: .medium))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(isRightSide ? .leading : .trailing)
+
+                closureBadge(closure, tint: tint)
+            }
+            .frame(width: 92, alignment: isRightSide ? .leading : .trailing)
+            .position(labelPoint)
         }
-        .position(point)
         .help("\(index). \(scene.title)\n\(scene.summary)")
+    }
+
+    /// A compact one-line description of the scene for the clock label.
+    private func shortDescription(for scene: SceneOutlineScene) -> String {
+        let summary = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !summary.isEmpty {
+            // First sentence, capped.
+            let firstSentence = summary.components(separatedBy: CharacterSet(charactersIn: ".!?"))
+                .first { !$0.trimmingCharacters(in: .whitespaces).isEmpty } ?? summary
+            let trimmed = firstSentence.trimmingCharacters(in: .whitespaces)
+            return trimmed.count > 60 ? String(trimmed.prefix(57)) + "…" : trimmed
+        }
+        let title = scene.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return title.isEmpty ? "Untitled scene" : title
+    }
+
+    /// Whether this scene has an opposite/closure later in the story.
+    /// Heuristic: a scene "closes" when a LATER scene in the same beat or a
+    /// later act reverses its emotional direction (emotionalChangeEnd of the
+    /// earlier scene vs emotionalChangeStart of the later one), or when the
+    /// later scene's outcome references the earlier scene's outcome.
+    private enum ClosureStatus {
+        case closed        // an opposite/closure scene exists later
+        case open          // no closure needed (e.g. setup, connector scenes)
+        case pending       // content exists but no opposite found yet
+    }
+
+    private func closureStatus(for scene: SceneOutlineScene) -> ClosureStatus {
+        guard let index = scenes.firstIndex(where: { $0.id == scene.id }) else { return .open }
+        let hasContent = !scene.summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        guard hasContent else { return .open }
+
+        let laterScenes = Array(scenes[(index + 1)...])
+        guard !laterScenes.isEmpty else { return .pending }
+
+        let startEmotion = scene.emotionalChangeStart?
+            .trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+        let endEmotion = scene.emotionalChangeEnd?
+            .trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+
+        // Look for a later scene whose opening emotion opposes this scene's
+        // ending emotion (e.g. "hopeful" → later "desperate"), or whose
+        // outcome explicitly reverses this scene's outcome.
+        for later in laterScenes {
+            let laterStart = later.emotionalChangeStart?
+                .trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+            let laterOutcome = later.outcome?
+                .trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+            let thisOutcome = scene.outcome?
+                .trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+
+            // Direct emotional opposition: this scene ends on X, a later scene
+            // opens on a different state and the story moved on.
+            if !endEmotion.isEmpty && !laterStart.isEmpty && endEmotion != laterStart {
+                return .closed
+            }
+            // Outcome reversal: later outcome mentions this scene's outcome.
+            if !thisOutcome.isEmpty && !laterOutcome.isEmpty
+                && laterOutcome.contains(thisOutcome) {
+                return .closed
+            }
+        }
+
+        // Final scene of the story never needs a closure.
+        if index == scenes.count - 1 { return .open }
+
+        return .pending
+    }
+
+    @ViewBuilder
+    private func closureBadge(_ status: ClosureStatus, tint: Color) -> some View {
+        switch status {
+        case .closed:
+            Label("closed", systemImage: "arrow.left.arrow.right")
+                .font(.system(size: 7.5, weight: .semibold))
+                .foregroundStyle(.green)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 1.5)
+                .background(Capsule().fill(Color.green.opacity(0.15)))
+        case .open:
+            Label("open", systemImage: "circle.dashed")
+                .font(.system(size: 7.5, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 1.5)
+                .background(Capsule().fill(Color.secondary.opacity(0.12)))
+        case .pending:
+            Label("no opposite", systemImage: "exclamationmark.triangle")
+                .font(.system(size: 7.5, weight: .semibold))
+                .foregroundStyle(.orange)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 1.5)
+                .background(Capsule().fill(Color.orange.opacity(0.15)))
+        }
     }
 
     private func legendDot(_ color: Color, _ label: String) -> some View {
