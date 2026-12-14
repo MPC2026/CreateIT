@@ -90,7 +90,7 @@ struct TemplateLibrarySidebarView: View {
             ),
             presenting: deleteCandidate
         ) { template in
-            Button("Archive", role: .destructive) {
+            Button("Archive (safe delete)") {
                 library.archiveProject(template)
                 deleteCandidate = nil
             }
@@ -100,8 +100,9 @@ struct TemplateLibrarySidebarView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: { template in
-            Text("\"\(template.displayTitle)\" can be archived (restored later from the " +
-                 "archive) or deleted permanently. Your current draft stays open.")
+            Text("Archive keeps \"\(template.displayTitle)\" and its characters/locations " +
+                 "so you can restore it later. Delete Permanently removes it for good. " +
+                 "Your current draft stays open.")
         }
         .confirmationDialog(
             "Delete permanently?",
@@ -176,7 +177,7 @@ struct TemplateLibrarySidebarView: View {
                     .background(Capsule().fill(Color.accentColor.opacity(0.16)))
                     .foregroundStyle(.tint)
                 
-                // Backup/Restore dropdown
+                // Backup/Restore/Archive dropdown
                 Menu {
                     Button(action: { Task { await performBackup() } }) {
                         Label("Save Backup", systemImage: "archivebox.fill")
@@ -184,6 +185,13 @@ struct TemplateLibrarySidebarView: View {
                     Button(action: { showRestoreAlert = true }) {
                         Label("Restore from Backup", systemImage: "tray.and.arrow.up")
                     }
+                    Divider()
+                    Button {
+                        showProjectArchive = true
+                    } label: {
+                        Label("Archived Projects…", systemImage: "archivebox")
+                    }
+                    .disabled(library.projectArchive.isEmpty)
                 } label: {
                     Image(systemName: "ellipsis.circle")
                         .font(.system(size: settings.scaled(14)))
@@ -285,10 +293,11 @@ struct TemplateLibrarySidebarView: View {
             Button("Open") {
                 library.open(template, into: wizard)
             }
+            Divider()
             Button {
                 library.archiveProject(template)
             } label: {
-                Label("Archive", systemImage: "archivebox")
+                Label("Archive (safe delete)", systemImage: "archivebox")
             }
             Button(role: .destructive) {
                 deleteCandidate = template
@@ -328,7 +337,8 @@ struct ProjectArchiveSheet: View {
             }
 
             Text("Archived projects keep their content and characters/locations. " +
-                 "Restore one to bring it back, or delete it permanently.")
+                 "Restore one to bring it back, or delete it permanently. " +
+                 "Archiving is the safe delete — nothing is lost until you delete forever.")
                 .font(.system(size: settings.scaled(11)))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
