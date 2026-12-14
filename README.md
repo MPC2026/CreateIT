@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.3b91**
+> **v3.3b92**
 >
-> *Published December 13, 2026*
+> *Published December 14, 2026*
 >
-> > The Archive button is now a prominent tinted link ('N archived beats/scenes') that appears on the Beats, Scenes, and Plot pages whenever archived content is available — one click opens the restore sheet.
+> > Clear Scenes now keeps the default scene structure: scenes with entered details are archived and reset to empty shells, while untouched default scenes stay put. Restore brings the details back.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b91)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b92)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
