@@ -331,14 +331,50 @@ final class TemplateLibraryStore: ObservableObject {
         archiveItems(items, from: wizard)
     }
 
-    /// Clears all scenes into the archive.
+    /// Clears scene DETAILS into the archive but keeps the default scene
+    /// shells. A scene is "default" when it has no written summary and still
+    /// carries the generic placeholder title ("Scene N" / "New Scene") — those
+    /// come from seeding and should survive a clear. Scenes with written
+    /// content are archived and reset back to their empty default shell.
     func archiveAllScenes(from wizard: WizardState) {
-        let items = wizard.scenes.map { scene in
-            ArchivedItem(id: scene.id, kind: .scene, label: scene.title,
-                         text: scene.summary, displayLabel: scene.title)
+        var items: [ArchivedItem] = []
+        var resetIDs: Set<UUID> = []
+
+        for scene in wizard.scenes {
+            let summary = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
+            let title = scene.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            let isGenericTitle = title.isEmpty
+                || title.caseInsensitiveCompare("New Scene") == .orderedSame
+                || title.caseInsensitiveCompare("Scene \(scene.beatSceneNumber)") == .orderedSame
+
+            // Only archive scenes that actually have entered details.
+            guard !summary.isEmpty || !isGenericTitle else { continue }
+
+            items.append(ArchivedItem(id: scene.id, kind: .scene, label: scene.title,
+                                      text: scene.summary, displayLabel: scene.title))
+            resetIDs.insert(scene.id)
         }
         guard !items.isEmpty else { return }
-        archiveItems(items, from: wizard)
+
+        archive.insert(contentsOf: items, at: 0)
+        for id in resetIDs {
+            guard let index = wizard.scenes.firstIndex(where: { $0.id == id }) else { continue }
+            // Keep the scene shell, wipe the entered details.
+            wizard.scenes[index].summary = ""
+            wizard.scenes[index].title = "Scene \(wizard.scenes[index].beatSceneNumber)"
+            wizard.scenes[index].storyBeat = nil
+            wizard.scenes[index].povCharacter = nil
+            wizard.scenes[index].locationTime = nil
+            wizard.scenes[index].action = nil
+            wizard.scenes[index].conflict = nil
+            wizard.scenes[index].emotionalChangeStart = nil
+            wizard.scenes[index].emotionalChangeEnd = nil
+            wizard.scenes[index].outcome = nil
+            wizard.scenes[index].scriptText = nil
+        }
+        wizard.normalizeSceneOutline()
+        wizard.scheduleChangeDetection()
+        persist()
     }
 
     /// Restores one archived item back into the wizard. When a beat already
