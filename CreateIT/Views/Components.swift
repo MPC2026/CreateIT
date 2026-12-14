@@ -69,7 +69,7 @@ struct StepIndicator: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 5) {
-                ForEach(WizardStep.allCases, id: \.rawValue) { item in
+                ForEach(WizardStep.visibleCases, id: \.rawValue) { item in
                     let isActive = item == wizard.step
                     let isDone = item.rawValue < wizard.step.rawValue
                     Button {
@@ -105,7 +105,7 @@ struct StepIndicator: View {
                     .buttonStyle(.plain)
                     .disabled(item.rawValue > wizard.step.rawValue + 1 || (item.rawValue == wizard.step.rawValue + 1 && !wizard.canAdvance))
 
-                    if item != WizardStep.allCases.last {
+                    if item != WizardStep.visibleCases.last {
                         Rectangle()
                             .fill(Color.secondary.opacity(0.18))
                             .frame(width: 10, height: 1)

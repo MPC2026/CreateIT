@@ -4,8 +4,8 @@ import SwiftUI
 enum WizardStep: Int, CaseIterable, Codable {
     case structure
     case format
-    case genreMode  // Select Primary Only or Primary & Secondary
-    case genre      // Select primary genre(s)
+    case genreMode  // Legacy: kept for saved-state decoding; merged into .genre
+    case genre      // Combined: pick mode + genres on one page
     case plot
     case template  // Note: .sample step was removed in v3.0b24 — no sample selection step
     case outline
@@ -22,6 +22,11 @@ enum WizardStep: Int, CaseIterable, Codable {
         case .outline:   return "Scenes"
         case .finalDraft:return "Final Draft"
         }
+    }
+
+    /// Steps shown in the indicator — genreMode is merged into genre.
+    static var visibleCases: [WizardStep] {
+        allCases.filter { $0 != .genreMode }
     }
 }
 
@@ -184,9 +189,11 @@ final class WizardState: ObservableObject {
         case .format:    return medium != nil && runtime != nil
         case .genreMode: return genreMode != nil
         case .genre:
+            // Combined step: mode must be chosen AND enough genres selected.
+            guard genreMode != nil else { return false }
             // For Primary Only mode, need at least 1 genre
             // For Primary & Secondary mode, need exactly 2 genres
-            if let mode = genreMode, mode == .primarySecondary {
+            if genreMode == .primarySecondary {
                 return selectedGenres.count == 2
             } else {
                 return selectedGenres.count >= 1

@@ -606,7 +606,8 @@ struct ContentView: View {
         switch wizard.step {
         case .structure: StructureStepView()
         case .format:    FormatStepView()
-        case .genreMode: GenreModeStepView()
+        // Legacy saved state may land on .genreMode — show the combined page.
+        case .genreMode: GenreStepView()
         case .genre:     GenreStepView()
         case .plot:      PlotStepView()
         case .template:  TemplateStepView()
