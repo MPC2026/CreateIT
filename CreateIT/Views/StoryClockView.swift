@@ -15,6 +15,13 @@ struct StoryClockView: View {
     /// Accumulated magnification during an in-flight magnify gesture.
     @State private var gestureZoomBase: CGFloat = 1.0
 
+    /// Display filters — which closure statuses are shown on the clock.
+    @State private var showClosed = true
+    @State private var showOpen = true
+    @State private var showNoOpposite = true
+    /// Whether act arc bands are drawn.
+    @State private var showActBands = true
+
     private static let minZoom: CGFloat = 0.5
     private static let maxZoom: CGFloat = 6.0
 
@@ -102,22 +109,39 @@ struct StoryClockView: View {
 
             Divider()
 
+            // Display filter checkboxes — toggle what shows on the clock.
             HStack(spacing: 14) {
-                legendDot(actColor(1), "Act 1")
-                legendDot(actColor(2), "Act 2A")
-                legendDot(actColor(3), "Act 2B")
-                legendDot(actColor(4), "Act 3")
+                Toggle(isOn: $showClosed) {
+                    Label("closed", systemImage: "arrow.left.arrow.right")
+                        .font(.system(size: settings.scaled(10), weight: .medium))
+                        .foregroundStyle(.green)
+                }
+                .toggleStyle(.checkbox)
+
+                Toggle(isOn: $showOpen) {
+                    Label("open", systemImage: "circle.dashed")
+                        .font(.system(size: settings.scaled(10), weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+                .toggleStyle(.checkbox)
+
+                Toggle(isOn: $showNoOpposite) {
+                    Label("no opposite", systemImage: "exclamationmark.triangle")
+                        .font(.system(size: settings.scaled(10), weight: .medium))
+                        .foregroundStyle(.orange)
+                }
+                .toggleStyle(.checkbox)
+
+                Toggle(isOn: $showActBands) {
+                    Label("act bands", systemImage: "circle.dotted")
+                        .font(.system(size: settings.scaled(10), weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+                .toggleStyle(.checkbox)
+
                 Spacer()
-                Label("closed = opposite exists", systemImage: "arrow.left.arrow.right")
-                    .font(.system(size: settings.scaled(9)))
-                    .foregroundStyle(.green)
-                Label("open = no closure needed", systemImage: "circle.dashed")
-                    .font(.system(size: settings.scaled(9)))
-                    .foregroundStyle(.secondary)
-                Label("no opposite = check this", systemImage: "exclamationmark.triangle")
-                    .font(.system(size: settings.scaled(9)))
-                    .foregroundStyle(.orange)
-                Text("\(scenes.count) scenes")
+
+                Text("\(visibleSceneCount) of \(scenes.count) shown")
                     .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
             }
@@ -146,22 +170,33 @@ struct StoryClockView: View {
                     .scaleEffect(0.44)
 
                 // Act arc bands behind the scene dots.
-                ForEach(actArcs, id: \.act) { arc in
-                    arcPath(arc: arc, center: center, radius: radius)
-                        .stroke(actColor(arc.act), style: StrokeStyle(lineWidth: 10, lineCap: .round))
-                        .opacity(0.25)
+                if showActBands {
+                    ForEach(actArcs, id: \.act) { arc in
+                        arcPath(arc: arc, center: center, radius: radius)
+                            .stroke(actColor(arc.act), style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                            .opacity(0.25)
+                    }
                 }
 
                 // Scene marks: dot + short description + closure badge,
-                // arranged radially like the reference PDFs.
+                // arranged radially like the reference PDFs. Hidden marks
+                // still occupy their angle so positions stay stable.
                 ForEach(Array(scenes.enumerated()), id: \.element.id) { index, scene in
                     let angle = angle(for: index, count: scenes.count)
                     let point = CGPoint(
                         x: center.x + radius * cos(angle),
                         y: center.y + radius * sin(angle))
 
-                    sceneMark(index: index + 1, scene: scene, angle: angle,
-                              point: point, center: center, radius: radius)
+                    if isMarkVisible(closureStatus(for: scene)) {
+                        sceneMark(index: index + 1, scene: scene, angle: angle,
+                                  point: point, center: center, radius: radius)
+                    } else {
+                        // Faint placeholder dot so the rhythm stays readable.
+                        Circle()
+                            .fill(Color.primary.opacity(0.08))
+                            .frame(width: 8, height: 8)
+                            .position(point)
+                    }
                 }
 
                 // Center summary.
@@ -210,6 +245,20 @@ struct StoryClockView: View {
     private func angle(for index: Int, count: Int) -> CGFloat {
         let step = (2 * CGFloat.pi) / CGFloat(max(count, 1))
         return -CGFloat.pi / 2 + CGFloat(index) * step
+    }
+
+    /// Whether a scene's mark is visible under the current filter checkboxes.
+    private func isMarkVisible(_ status: ClosureStatus) -> Bool {
+        switch status {
+        case .closed: return showClosed
+        case .open: return showOpen
+        case .pending: return showNoOpposite
+        }
+    }
+
+    /// Number of scene marks currently visible.
+    private var visibleSceneCount: Int {
+        scenes.filter { isMarkVisible(closureStatus(for: $0)) }.count
     }
 
     private func actColor(_ act: Int) -> Color {
