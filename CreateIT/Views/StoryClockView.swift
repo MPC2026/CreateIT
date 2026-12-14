@@ -234,7 +234,7 @@ struct StoryClockView: View {
             }
         }
         .padding(20)
-        .frame(minWidth: 720, idealWidth: 820, minHeight: 640, idealHeight: 760)
+        .frame(minWidth: 980, idealWidth: 1100, minHeight: 780, idealHeight: 900)
     }
 
     // MARK: - Clock
@@ -243,7 +243,7 @@ struct StoryClockView: View {
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height - 4)
             let center = CGPoint(x: geo.size.width / 2, y: (geo.size.height - 4) / 2)
-            let radius = side / 2 - 120
+            let radius = side / 2 - 150
             let marks = clockMarks
 
             ZStack {
@@ -379,7 +379,7 @@ struct StoryClockView: View {
         let tint = actColor(mark.act)
 
         // Label sits just outside the dot, radially aligned.
-        let labelRadius = radius + 34
+        let labelRadius = radius + 48
         let labelPoint = CGPoint(
             x: center.x + labelRadius * cos(angle),
             y: center.y + labelRadius * sin(angle))
@@ -399,11 +399,11 @@ struct StoryClockView: View {
             ZStack {
                 Circle()
                     .fill(mark.hasContent ? tint : tint.opacity(0.35))
-                    .frame(width: 18, height: 18)
+                    .frame(width: 24, height: 24)
                     .overlay(
-                        Circle().strokeBorder(Color.white.opacity(0.5), lineWidth: 1))
+                        Circle().strokeBorder(Color.white.opacity(0.5), lineWidth: 1.5))
                 Text("\(index)")
-                    .font(.system(size: 8, weight: .bold))
+                    .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(.white)
             }
             .position(point)
@@ -411,13 +411,13 @@ struct StoryClockView: View {
             // Label: beat title (+ scene count) or scene description.
             VStack(alignment: isRightSide ? .leading : .trailing, spacing: 2) {
                 Text(labelText(for: mark))
-                    .font(.system(size: 9.5, weight: .medium))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(isRightSide ? .leading : .trailing)
             }
-            .frame(width: 110, alignment: isRightSide ? .leading : .trailing)
+            .frame(width: 150, alignment: isRightSide ? .leading : .trailing)
             .position(labelPoint)
         }
         .help(helpText(for: mark))
