@@ -193,6 +193,28 @@ struct StoryEntitiesView: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                // Character development summary chips.
+                if entity.kind == .character {
+                    HStack(spacing: 6) {
+                        if let arc = entity.emotionalArcLine {
+                            chip("arc", arc, symbol: "arrow.right")
+                        }
+                        if !entity.want.isEmpty {
+                            chip("want", entity.want, symbol: "target")
+                        }
+                        if !entity.flaw.isEmpty {
+                            chip("flaw", entity.flaw, symbol: "bolt")
+                        }
+                    }
+                    if entity.hasDevelopment {
+                        Text("developed")
+                            .font(.system(size: settings.scaled(8), weight: .semibold))
+                            .foregroundStyle(.green)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1.5)
+                            .background(Capsule().fill(Color.green.opacity(0.15)))
+                    }
+                }
                 Text("from \(entity.source)")
                     .font(.system(size: settings.scaled(9)))
                     .foregroundStyle(.tertiary)
@@ -228,6 +250,20 @@ struct StoryEntitiesView: View {
         .overlay(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.08)))
+    }
+
+    private func chip(_ label: String, _ value: String, symbol: String) -> some View {
+        HStack(spacing: 3) {
+            Image(systemName: symbol)
+                .font(.system(size: settings.scaled(7)))
+            Text("\(label): \(value.count > 30 ? String(value.prefix(27)) + "…" : value)")
+                .font(.system(size: settings.scaled(9)))
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .background(Capsule().fill(Color.accentColor.opacity(0.10)))
+        .foregroundStyle(.tint)
     }
 
     // MARK: - Actions
@@ -282,12 +318,24 @@ private struct EntityEditorSheet: View {
 
     @State private var name: String
     @State private var notes: String
+    @State private var want: String
+    @State private var goal: String
+    @State private var flaw: String
+    @State private var emotionStart: String
+    @State private var emotionEnd: String
+    @State private var change: String
 
     init(entity: StoryEntity, onSave: @escaping (StoryEntity) -> Void) {
         self.entity = entity
         self.onSave = onSave
         _name = State(initialValue: entity.name)
         _notes = State(initialValue: entity.notes)
+        _want = State(initialValue: entity.want)
+        _goal = State(initialValue: entity.goal)
+        _flaw = State(initialValue: entity.flaw)
+        _emotionStart = State(initialValue: entity.emotionStart)
+        _emotionEnd = State(initialValue: entity.emotionEnd)
+        _change = State(initialValue: entity.change)
     }
 
     var body: some View {
@@ -295,28 +343,44 @@ private struct EntityEditorSheet: View {
             Text("Edit \(entity.kind == .character ? "Character" : "Location")")
                 .font(.title3.weight(.bold))
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Name")
-                    .font(.system(size: settings.scaled(11), weight: .medium))
-                    .foregroundStyle(.secondary)
-                TextField("Name", text: $name)
-                    .textFieldStyle(.roundedBorder)
-            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    field("Name", text: $name, placeholder: "Character name")
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Notes")
-                    .font(.system(size: settings.scaled(11), weight: .medium))
-                    .foregroundStyle(.secondary)
-                TextEditor(text: $notes)
-                    .font(.system(size: settings.scaled(12)))
-                    .frame(minHeight: 100)
-                    .padding(6)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(Color(nsColor: .textBackgroundColor)))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .strokeBorder(Color.primary.opacity(0.1)))
+                    field("Notes", text: $notes, placeholder: "Role, traits, what the place is…", minHeight: 70)
+
+                    if entity.kind == .character {
+                        Divider()
+                        Text("Character Development")
+                            .font(.system(size: settings.scaled(12), weight: .semibold))
+                            .foregroundStyle(.tint)
+
+                        field("Want — what makes us care (the hook, wound, or contradiction)",
+                              text: $want,
+                              placeholder: "e.g. a boy who talks to trees because his father taught them to listen…",
+                              minHeight: 56)
+                        field("Goal — the concrete external goal",
+                              text: $goal,
+                              placeholder: "e.g. keep the tree standing before the cutter comes…",
+                              minHeight: 56)
+                        field("Flaw — the internal lack or lie they believe",
+                              text: $flaw,
+                              placeholder: "e.g. believes he must face everything alone…",
+                              minHeight: 56)
+
+                        HStack(spacing: 10) {
+                            field("Emotion Start", text: $emotionStart,
+                                  placeholder: "e.g. numb", minHeight: 44)
+                            field("Emotion End", text: $emotionEnd,
+                                  placeholder: "e.g. defiant", minHeight: 44)
+                        }
+
+                        field("Change — what changes them by the end (the lesson paid off)",
+                              text: $change,
+                              placeholder: "e.g. learns to ask for help — the tree becomes a bridge, not a wall…",
+                              minHeight: 56)
+                    }
+                }
             }
 
             HStack {
@@ -327,6 +391,12 @@ private struct EntityEditorSheet: View {
                     var updated = entity
                     updated.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
                     updated.notes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+                    updated.want = want.trimmingCharacters(in: .whitespacesAndNewlines)
+                    updated.goal = goal.trimmingCharacters(in: .whitespacesAndNewlines)
+                    updated.flaw = flaw.trimmingCharacters(in: .whitespacesAndNewlines)
+                    updated.emotionStart = emotionStart.trimmingCharacters(in: .whitespacesAndNewlines)
+                    updated.emotionEnd = emotionEnd.trimmingCharacters(in: .whitespacesAndNewlines)
+                    updated.change = change.trimmingCharacters(in: .whitespacesAndNewlines)
                     onSave(updated)
                     dismiss()
                 }
@@ -335,6 +405,34 @@ private struct EntityEditorSheet: View {
             }
         }
         .padding(20)
-        .frame(minWidth: 420, idealWidth: 480, minHeight: 300)
+        .frame(minWidth: 480, idealWidth: 560, minHeight: 420, idealHeight: 560)
+    }
+
+    private func field(_ label: String, text: Binding<String>, placeholder: String, minHeight: CGFloat = 44) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label)
+                .font(.system(size: settings.scaled(11), weight: .medium))
+                .foregroundStyle(.secondary)
+            TextEditor(text: text)
+                .font(.system(size: settings.scaled(12)))
+                .frame(minHeight: minHeight)
+                .padding(6)
+                .background(
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color(nsColor: .textBackgroundColor)))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(Color.primary.opacity(0.1)))
+                .overlay(alignment: .topLeading) {
+                    if text.wrappedValue.isEmpty {
+                        Text(placeholder)
+                            .font(.system(size: settings.scaled(11)))
+                            .foregroundStyle(.tertiary)
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 12)
+                            .allowsHitTesting(false)
+                    }
+                }
+        }
     }
 }
