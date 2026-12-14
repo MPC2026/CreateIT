@@ -8,6 +8,14 @@ struct StoryClockView: View {
     @EnvironmentObject private var wizard: WizardState
     @Environment(\.dismiss) private var dismiss
 
+    /// Zoom level for the clock face. 1.0 = fit; larger = zoom in.
+    @State private var zoom: CGFloat = 1.0
+    /// Pan offset while zoomed in.
+    @State private var panOffset: CGSize = .zero
+
+    private static let minZoom: CGFloat = 0.5
+    private static let maxZoom: CGFloat = 3.0
+
     private var scenes: [SceneOutlineScene] { wizard.orderedScenes }
 
     var body: some View {
@@ -41,6 +49,53 @@ struct StoryClockView: View {
                 Spacer()
             } else {
                 clockBody
+            }
+
+            // Zoom controls.
+            if !scenes.isEmpty {
+                HStack(spacing: 10) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.15)) { zoom = max(Self.minZoom, zoom - 0.25) }
+                    } label: {
+                        Image(systemName: "minus.magnifyingglass")
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .disabled(zoom <= Self.minZoom)
+
+                    Text("\(Int(zoom * 100))%")
+                        .font(.system(size: settings.scaled(10), weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 40)
+
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.15)) { zoom = min(Self.maxZoom, zoom + 0.25) }
+                    } label: {
+                        Image(systemName: "plus.magnifyingglass")
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .disabled(zoom >= Self.maxZoom)
+
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.15)) {
+                            zoom = 1.0
+                            panOffset = .zero
+                        }
+                    } label: {
+                        Label("Fit", systemImage: "arrow.up.left.and.arrow.down.right")
+                            .font(.system(size: settings.scaled(10)))
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .disabled(zoom == 1.0 && panOffset == .zero)
+
+                    Spacer()
+
+                    Text("Scroll to zoom · drag to pan")
+                        .font(.system(size: settings.scaled(9)))
+                        .foregroundStyle(.tertiary)
+                }
             }
 
             Divider()
@@ -117,6 +172,28 @@ struct StoryClockView: View {
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
+            // Apply zoom + pan to the whole clock face.
+            .scaleEffect(zoom)
+            .offset(panOffset)
+            .clipped()
+            // Scroll-wheel zoom.
+            .gesture(
+                MagnifyGesture()
+                    .onChanged { value in
+                        let newZoom = zoom * value.magnification
+                        zoom = min(max(newZoom, Self.minZoom), Self.maxZoom)
+                    }
+            )
+            .simultaneousGesture(
+                DragGesture()
+                    .onChanged { value in
+                        guard zoom > 1.0 else { return }
+                        panOffset = value.translation
+                    }
+                    .onEnded { value in
+                        panOffset = value.translation
+                    }
+            )
         }
     }
 
