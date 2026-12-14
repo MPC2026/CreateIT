@@ -15,9 +15,9 @@ struct StoryEntitiesView: View {
     @State private var extractStatus: String?
     @State private var extractError: String?
 
-    /// Entity being edited, or nil when adding a new one.
+    /// Entity being edited — the sheet is presented from this directly so
+    /// the editor always has a valid entity (no stale showEditor flag).
     @State private var editingEntity: StoryEntity?
-    @State private var showEditor = false
 
     /// AI interview state — character being interviewed and the Q&A thread.
     @State private var interviewEntity: StoryEntity?
@@ -172,11 +172,9 @@ struct StoryEntitiesView: View {
         }
         .padding(20)
         .frame(minWidth: 680, idealWidth: 780, minHeight: 520, idealHeight: 640)
-        .sheet(isPresented: $showEditor) {
-            if let entity = editingEntity {
-                EntityEditorSheet(entity: entity) { updated in
-                    library.updateEntity(updated)
-                }
+        .sheet(item: $editingEntity) { entity in
+            EntityEditorSheet(entity: entity) { updated in
+                library.updateEntity(updated)
             }
         }
         .sheet(item: $interviewEntity) { entity in
@@ -297,7 +295,6 @@ struct StoryEntitiesView: View {
 
             Button {
                 editingEntity = entity
-                showEditor = true
             } label: {
                 Image(systemName: "pencil")
                     .font(.system(size: settings.scaled(10)))

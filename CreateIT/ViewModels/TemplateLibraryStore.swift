@@ -177,10 +177,16 @@ struct StoryEntity: Identifiable, Codable, Equatable {
     /// The last AI arc review result, shown in the Arc Check sheet.
     var arcReviewResult: String?
 
+    /// The project (template) this entity belongs to. nil = legacy entity
+    /// saved before per-project scoping; shown in every project until the
+    /// user re-assigns it.
+    var projectID: UUID?
+
     init(id: UUID = UUID(), kind: Kind, name: String, notes: String = "",
          source: String = "manual", isAIFound: Bool = false, createdAt: Date = .now,
          want: String = "", goal: String = "", flaw: String = "",
-         emotionStart: String = "", emotionEnd: String = "", change: String = "") {
+         emotionStart: String = "", emotionEnd: String = "", change: String = "",
+         projectID: UUID? = nil) {
         self.id = id
         self.kind = kind
         self.name = name
@@ -194,11 +200,13 @@ struct StoryEntity: Identifiable, Codable, Equatable {
         self.emotionStart = emotionStart
         self.emotionEnd = emotionEnd
         self.change = change
+        self.projectID = projectID
     }
 
     enum CodingKeys: String, CodingKey {
         case id, kind, name, notes, source, isAIFound, createdAt
         case want, goal, flaw, emotionStart, emotionEnd, change, arcReviewResult
+        case projectID
     }
 
     /// Lenient decoder: the development fields (want/goal/flaw/…) were added
@@ -221,6 +229,7 @@ struct StoryEntity: Identifiable, Codable, Equatable {
         emotionEnd = try c.decodeIfPresent(String.self, forKey: .emotionEnd) ?? ""
         change = try c.decodeIfPresent(String.self, forKey: .change) ?? ""
         arcReviewResult = try c.decodeIfPresent(String.self, forKey: .arcReviewResult)
+        projectID = try c.decodeIfPresent(UUID.self, forKey: .projectID)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -239,6 +248,7 @@ struct StoryEntity: Identifiable, Codable, Equatable {
         try c.encode(emotionEnd, forKey: .emotionEnd)
         try c.encode(change, forKey: .change)
         try c.encodeIfPresent(arcReviewResult, forKey: .arcReviewResult)
+        try c.encodeIfPresent(projectID, forKey: .projectID)
     }
 
     /// True when any character development field has content.
@@ -431,18 +441,26 @@ final class TemplateLibraryStore: ObservableObject {
 
     // MARK: - Story entities (characters & locations)
 
-    /// Adds an entity, skipping duplicates (case-insensitive name match
-    /// within the same kind). Returns true when newly added.
+    /// The project entities belong to — the currently selected template.
+    /// nil when no project is open (entities then show unscoped).
+    var currentProjectID: UUID? { selectedTemplateID }
+
+    /// Adds an entity scoped to the current project, skipping duplicates
+    /// (case-insensitive name match within the same kind, same project).
+    /// Returns true when newly added.
     @discardableResult
     func addEntity(_ entity: StoryEntity) -> Bool {
+        var scoped = entity
+        if scoped.projectID == nil { scoped.projectID = selectedTemplateID }
         let isDuplicate = entities.contains {
-            $0.kind == entity.kind &&
+            $0.kind == scoped.kind &&
+            $0.projectID == scoped.projectID &&
             $0.name.trimmingCharacters(in: .whitespacesAndNewlines)
-                .caseInsensitiveCompare(entity.name.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame
+                .caseInsensitiveCompare(scoped.name.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame
         }
         guard !isDuplicate,
-              !entity.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
-        entities.append(entity)
+              !scoped.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        entities.append(scoped)
         persist()
         return true
     }
@@ -458,9 +476,12 @@ final class TemplateLibraryStore: ObservableObject {
         persist()
     }
 
+    /// Entities for the current project. Legacy entities (projectID == nil)
+    /// are included so nothing disappears after the scoping change.
     func entities(of kind: StoryEntity.Kind) -> [StoryEntity] {
-        entities
-            .filter { $0.kind == kind }
+        let projectID = selectedTemplateID
+        return entities
+            .filter { $0.kind == kind && ($0.projectID == nil || $0.projectID == projectID) }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
