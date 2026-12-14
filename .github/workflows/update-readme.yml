@@ -83,6 +83,19 @@ jobs:
           git add README.md
           if ! git diff --cached --quiet; then
             git commit -m "Update README release preview"
-            # Push to the default branch (main) since we're on a detached HEAD from the release tag.
-            git push origin HEAD:main
+            # Push to the default branch (main) since we're on a detached HEAD
+            # from the release tag. Rebase over any commits that landed on main
+            # while this run was executing (e.g. a release pushed moments ago),
+            # then retry — a plain push gets rejected when main moved.
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main || { git rebase --abort; git pull --rebase origin/main -X theirs; }
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Push attempt $attempt failed; retrying in 3s…"
+              sleep 3
+            done
+            echo "Push failed after 3 attempts."
+            exit 1
           fi
