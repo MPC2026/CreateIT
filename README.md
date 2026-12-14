@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.3b100**
+> **v3.3b102**
 >
 > *Published December 14, 2026*
 >
-> > Story Clock rebuilt: the clock now shows BEATS (one mark per beat, labeled with scene count) instead of scenes. Removed the closed/open/no-opposite filters. New controls: Summarized/Detailed segmented toggle (detailed = one mark per scene with its description), per-beat show/hide chips with eye icons, and act bands toggle. Hover a beat mark to see all its scenes.
+> > New: Characters & Locations section (person icon in the header). AI reads your beat drafts and scene scripts to extract characters and locations with one-line notes; add/edit/delete by hand too. Entries persist per project, AI-found ones are badged, duplicates are skipped.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b100)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b102)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
