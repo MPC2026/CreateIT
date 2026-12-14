@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.3b102**
+> **v3.3b104**
 >
 > *Published December 14, 2026*
 >
-> > New: Characters & Locations section (person icon in the header). AI reads your beat drafts and scene scripts to extract characters and locations with one-line notes; add/edit/delete by hand too. Entries persist per project, AI-found ones are badged, duplicates are skipped.
+> > Genre Mode and Genre are now ONE step: the selection-mode cards sit on top, and the genre grid below unlocks once a mode is picked. The step indicator drops from 8 steps to 7 — no more duplicate 'Genre' entries. Old saved projects on the legacy Genre Mode step still open correctly.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b102)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b104)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
