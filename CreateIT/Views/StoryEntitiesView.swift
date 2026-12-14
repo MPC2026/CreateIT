@@ -34,6 +34,9 @@ struct StoryEntitiesView: View {
     @State private var newName = ""
     @State private var newNotes = ""
 
+    /// Confirmation for clearing the current section.
+    @State private var showClearConfirmation = false
+
     enum Section: String, CaseIterable, Identifiable {
         case characters, locations
         var id: String { rawValue }
@@ -110,6 +113,17 @@ struct StoryEntitiesView: View {
                 .buttonStyle(.borderedProminent)
                 .disabled(isExtracting || !ai.isConfigured)
 
+                // Clear the current section's entries for THIS project only.
+                Button(role: .destructive) {
+                    showClearConfirmation = true
+                } label: {
+                    Label("Clear \(section.title)", systemImage: "trash")
+                        .font(.system(size: settings.scaled(10)))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(items.isEmpty)
+
                 if let extractStatus {
                     Text(extractStatus)
                         .font(.system(size: settings.scaled(10)))
@@ -172,6 +186,18 @@ struct StoryEntitiesView: View {
         }
         .padding(20)
         .frame(minWidth: 680, idealWidth: 780, minHeight: 520, idealHeight: 640)
+        .confirmationDialog(
+            "Clear all \(section.title.lowercased())?",
+            isPresented: $showClearConfirmation,
+            titleVisibility: .visible) {
+                Button("Clear \(section.title)", role: .destructive) {
+                    library.clearEntities(of: section.kind)
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Removes the \(section.title.lowercased()) listed here from this project. " +
+                     "Other projects keep theirs.")
+            }
         .sheet(item: $editingEntity) { entity in
             EntityEditorSheet(entity: entity) { updated in
                 library.updateEntity(updated)

@@ -534,6 +534,17 @@ final class TemplateLibraryStore: ObservableObject {
         persist()
     }
 
+    /// Deletes every entity of the given kind scoped to the CURRENT project.
+    /// Entities belonging to other projects are untouched.
+    func clearEntities(of kind: StoryEntity.Kind) {
+        let projectID = selectedTemplateID
+        entities.removeAll { entity in
+            entity.kind == kind &&
+            (projectID != nil ? entity.projectID == projectID : entity.projectID == nil)
+        }
+        persist()
+    }
+
     /// Entities for the current project. When a project is open, ONLY its
     /// entities show — unscoped (projectID == nil) entities are adopted into
     /// the project on first save instead of appearing everywhere. With no
