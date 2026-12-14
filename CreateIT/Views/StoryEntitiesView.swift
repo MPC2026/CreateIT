@@ -246,14 +246,6 @@ struct StoryEntitiesView: View {
                 HStack(spacing: 6) {
                     Text(entity.name)
                         .font(.system(size: settings.scaled(13), weight: .semibold))
-                    if entity.isAIFound {
-                        Label("AI", systemImage: "sparkles")
-                            .font(.system(size: settings.scaled(8), weight: .semibold))
-                            .foregroundStyle(.purple)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1.5)
-                            .background(Capsule().fill(Color.purple.opacity(0.15)))
-                    }
                 }
                 if !entity.notes.isEmpty {
                     Text(entity.notes)
