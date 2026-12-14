@@ -10,6 +10,8 @@ struct TemplateLibrarySidebarView: View {
     @State private var loadedToastTitle = ""
     @State private var isProcessingBackup = false
     @State private var showRestoreAlert = false
+    @State private var showProjectArchive = false
+    @State private var archivedDeleteCandidate: ArchivedProject?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -50,24 +52,75 @@ struct TemplateLibrarySidebarView: View {
                 }
             }
 
+            // Archived projects link — visible when anything is archived.
+            if !library.projectArchive.isEmpty {
+                Button {
+                    showProjectArchive = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "archivebox.fill")
+                            .font(.system(size: settings.scaled(10), weight: .semibold))
+                        Text("\(library.projectArchive.count) archived project\(library.projectArchive.count == 1 ? "" : "s")")
+                            .font(.system(size: settings.scaled(10), weight: .medium))
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: settings.scaled(8), weight: .bold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .foregroundStyle(.tint)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(Color.accentColor.opacity(0.10)))
+                }
+                .buttonStyle(.plain)
+                .help("Open the project archive to restore or delete")
+            }
+
             Spacer(minLength: 0)
         }
         .padding(12)
         .frame(minWidth: 240, idealWidth: 260, maxWidth: 280)
         .confirmationDialog(
-            "Delete this beat?",
+            "Delete this project?",
             isPresented: Binding(
                 get: { deleteCandidate != nil },
                 set: { if !$0 { deleteCandidate = nil } }
             ),
             presenting: deleteCandidate
         ) { template in
-            Button("Delete", role: .destructive) {
+            Button("Archive", role: .destructive) {
+                library.archiveProject(template)
+                deleteCandidate = nil
+            }
+            Button("Delete Permanently", role: .destructive) {
                 library.delete(template)
                 deleteCandidate = nil
             }
+            Button("Cancel", role: .cancel) {}
         } message: { template in
-            Text("This removes \"\(template.displayTitle)\" from your saved projects. Your current draft stays open.")
+            Text("\"\(template.displayTitle)\" can be archived (restored later from the " +
+                 "archive) or deleted permanently. Your current draft stays open.")
+        }
+        .confirmationDialog(
+            "Delete permanently?",
+            isPresented: Binding(
+                get: { archivedDeleteCandidate != nil },
+                set: { if !$0 { archivedDeleteCandidate = nil } }
+            ),
+            presenting: archivedDeleteCandidate
+        ) { archived in
+            Button("Delete Forever", role: .destructive) {
+                library.deleteArchivedProject(archived)
+                archivedDeleteCandidate = nil
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { archived in
+            Text("\"\(archived.displayTitle)\" and its characters/locations are removed for good.")
+        }
+        .sheet(isPresented: $showProjectArchive) {
+            ProjectArchiveSheet()
         }
         .overlay(alignment: .bottom) {
             if showLoadedToast {
@@ -232,11 +285,148 @@ struct TemplateLibrarySidebarView: View {
             Button("Open") {
                 library.open(template, into: wizard)
             }
+            Button {
+                library.archiveProject(template)
+            } label: {
+                Label("Archive", systemImage: "archivebox")
+            }
             Button(role: .destructive) {
                 deleteCandidate = template
             } label: {
-                Label("Delete", systemImage: "trash")
+                Label("Delete…", systemImage: "trash")
             }
         }
+    }
+}
+
+// MARK: - Project Archive Sheet
+
+/// Lists archived projects with restore and permanent-delete options.
+struct ProjectArchiveSheet: View {
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var wizard: WizardState
+    @EnvironmentObject private var library: TemplateLibraryStore
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var deleteCandidate: ArchivedProject?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Image(systemName: "archivebox")
+                    .font(.title2)
+                    .foregroundStyle(.tint)
+                Text("Archived Projects")
+                    .font(.title2.weight(.bold))
+                Spacer()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+
+            Text("Archived projects keep their content and characters/locations. " +
+                 "Restore one to bring it back, or delete it permanently.")
+                .font(.system(size: settings.scaled(11)))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Divider()
+
+            if library.projectArchive.isEmpty {
+                Spacer()
+                Text("Nothing archived yet.")
+                    .font(.system(size: settings.scaled(12)))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                Spacer()
+            } else {
+                ScrollView {
+                    VStack(spacing: 8) {
+                        ForEach(library.projectArchive) { archived in
+                            archivedRow(archived)
+                        }
+                    }
+                }
+            }
+
+            Divider()
+
+            HStack {
+                Text("\(library.projectArchive.count) archived")
+                    .font(.system(size: settings.scaled(10)))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Done") { dismiss() }
+                    .buttonStyle(.bordered)
+            }
+        }
+        .padding(20)
+        .frame(minWidth: 560, idealWidth: 640, minHeight: 420, idealHeight: 520)
+        .confirmationDialog(
+            "Delete permanently?",
+            isPresented: Binding(
+                get: { deleteCandidate != nil },
+                set: { if !$0 { deleteCandidate = nil } }
+            ),
+            presenting: deleteCandidate
+        ) { archived in
+            Button("Delete Forever", role: .destructive) {
+                library.deleteArchivedProject(archived)
+                deleteCandidate = nil
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { archived in
+            Text("\"\(archived.displayTitle)\" and its characters/locations are removed for good.")
+        }
+    }
+
+    private func archivedRow(_ archived: ArchivedProject) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(archived.displayTitle)
+                    .font(.system(size: settings.scaled(13), weight: .semibold))
+                Text(archived.template.subtitle)
+                    .font(.system(size: settings.scaled(10)))
+                    .foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    Text("\(archived.template.beatCount) beats")
+                    Text("\(archived.entities.count) characters/locations")
+                    Text("archived \(archived.archivedAt.formatted(date: .abbreviated, time: .shortened))")
+                }
+                .font(.system(size: settings.scaled(9)))
+                .foregroundStyle(.tertiary)
+            }
+
+            Spacer(minLength: 0)
+
+            Button {
+                library.unarchiveProject(archived)
+            } label: {
+                Label("Restore", systemImage: "arrow.uturn.backward")
+                    .font(.system(size: settings.scaled(10)))
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+
+            Button(role: .destructive) {
+                deleteCandidate = archived
+            } label: {
+                Image(systemName: "trash")
+                    .font(.system(size: settings.scaled(10)))
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .help("Delete permanently")
+        }
+        .padding(10)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color(nsColor: .controlBackgroundColor)))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08)))
     }
 }

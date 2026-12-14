@@ -270,6 +270,25 @@ struct StoryEntity: Identifiable, Codable, Equatable {
     }
 }
 
+/// An archived project — the saved template plus its characters/locations,
+/// kept on disk so the project can be restored or permanently deleted later.
+struct ArchivedProject: Identifiable, Codable, Equatable {
+    let id: UUID
+    var template: SavedTemplate
+    var entities: [StoryEntity]
+    var archivedAt: Date
+
+    init(id: UUID = UUID(), template: SavedTemplate, entities: [StoryEntity] = [],
+         archivedAt: Date = .now) {
+        self.id = id
+        self.template = template
+        self.entities = entities
+        self.archivedAt = archivedAt
+    }
+
+    var displayTitle: String { template.displayTitle }
+}
+
 /// A cleared beat or scene kept in the archive so it can be restored later.
 struct ArchivedItem: Identifiable, Codable, Equatable {
     enum Kind: String, Codable { case beat, scene }
@@ -303,6 +322,8 @@ final class TemplateLibraryStore: ObservableObject {
     @Published private(set) var archive: [ArchivedItem] = []
     /// Characters and locations tracked for the project.
     @Published private(set) var entities: [StoryEntity] = []
+    /// Archived projects awaiting possible restore or permanent delete.
+    @Published private(set) var projectArchive: [ArchivedProject] = []
 
     private var encoder: JSONEncoder {
         let encoder = JSONEncoder()
@@ -419,11 +440,46 @@ final class TemplateLibraryStore: ObservableObject {
         delete(selectedTemplate)
     }
 
+    // MARK: - Project archive (safe delete)
+
+    /// Moves a project into the archive instead of deleting it. The project
+    /// and its characters/locations are kept on disk and can be restored.
+    func archiveProject(_ template: SavedTemplate) {
+        guard let index = templates.firstIndex(where: { $0.id == template.id }) else { return }
+        let archived = ArchivedProject(
+            template: templates[index],
+            entities: entities.filter { $0.projectID == template.id })
+        projectArchive.insert(archived, at: 0)
+        templates.remove(at: index)
+        entities.removeAll { $0.projectID == template.id }
+        if selectedTemplateID == template.id {
+            selectedTemplateID = nil
+        }
+        persist()
+    }
+
+    /// Restores an archived project back into the library.
+    func unarchiveProject(_ archived: ArchivedProject) {
+        guard let index = projectArchive.firstIndex(where: { $0.id == archived.id }) else { return }
+        templates.insert(archived.template, at: 0)
+        entities.append(contentsOf: archived.entities)
+        projectArchive.remove(at: index)
+        sortTemplates()
+        persist()
+    }
+
+    /// Permanently deletes an archived project.
+    func deleteArchivedProject(_ archived: ArchivedProject) {
+        projectArchive.removeAll { $0.id == archived.id }
+        persist()
+    }
+
     private func load() {
         guard let url = storageURL, let data = try? Data(contentsOf: url) else {
             templates = []
             archive = []
             entities = []
+            projectArchive = []
             return
         }
 
@@ -432,6 +488,7 @@ final class TemplateLibraryStore: ObservableObject {
             templates = payload.templates
             archive = payload.archive
             entities = payload.entities ?? []
+            projectArchive = payload.projectArchive ?? []
             sortTemplates()
         } catch {
             // Fall back to the legacy plain-array format.
@@ -439,6 +496,7 @@ final class TemplateLibraryStore: ObservableObject {
                 templates = legacy
                 archive = []
                 entities = []
+                projectArchive = []
                 sortTemplates()
             } else {
                 // Last resort: decode templates and archive individually so a
@@ -447,6 +505,7 @@ final class TemplateLibraryStore: ObservableObject {
                 templates = (try? decoder.decode([SavedTemplate].self, from: data)) ?? []
                 archive = (try? decoder.decode([ArchivedItem].self, from: data)) ?? []
                 entities = (try? decoder.decode([StoryEntity].self, from: data)) ?? []
+                projectArchive = (try? decoder.decode([ArchivedProject].self, from: data)) ?? []
                 sortTemplates()
             }
         }
@@ -460,18 +519,21 @@ final class TemplateLibraryStore: ObservableObject {
                 withIntermediateDirectories: true
             )
             let data = try encoder.encode(
-                StorePayload(templates: templates, archive: archive, entities: entities))
+                StorePayload(templates: templates, archive: archive,
+                             entities: entities, projectArchive: projectArchive))
             try data.write(to: url, options: [.atomic])
         } catch {
             // Intentionally ignore persistence failures for local drafts.
         }
     }
 
-    /// On-disk shape: templates, the beat/scene archive, and story entities.
+    /// On-disk shape: templates, the beat/scene archive, story entities,
+    /// and archived projects.
     private struct StorePayload: Codable {
         var templates: [SavedTemplate]
         var archive: [ArchivedItem]
         var entities: [StoryEntity]?
+        var projectArchive: [ArchivedProject]?
     }
 
     // MARK: - Story entities (characters & locations)
