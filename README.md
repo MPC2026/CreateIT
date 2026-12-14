@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.3b104**
+> **v3.3b106**
 >
 > *Published December 14, 2026*
 >
-> > Genre Mode and Genre are now ONE step: the selection-mode cards sit on top, and the genre grid below unlocks once a mode is picked. The step indicator drops from 8 steps to 7 — no more duplicate 'Genre' entries. Old saved projects on the legacy Genre Mode step still open correctly.
+> > Character development goes interactive: 'Interview' button runs an AI interview that asks one question at a time (want → goal → flaw → emotion start → end → change) and fills each field as you answer. 'Check Arc' reviews the character for stalled arcs, want-vs-goal tension, and flaw→change links — the verdict is saved on the character.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b104)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b106)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
