@@ -52,32 +52,6 @@ struct TemplateLibrarySidebarView: View {
                 }
             }
 
-            // Archived projects link — visible when anything is archived.
-            if !library.projectArchive.isEmpty {
-                Button {
-                    showProjectArchive = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "archivebox.fill")
-                            .font(.system(size: settings.scaled(10), weight: .semibold))
-                        Text("\(library.projectArchive.count) archived project\(library.projectArchive.count == 1 ? "" : "s")")
-                            .font(.system(size: settings.scaled(10), weight: .medium))
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: settings.scaled(8), weight: .bold))
-                            .foregroundStyle(.secondary)
-                    }
-                    .foregroundStyle(.tint)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(Color.accentColor.opacity(0.10)))
-                }
-                .buttonStyle(.plain)
-                .help("Open the project archive to restore or delete")
-            }
-
             Spacer(minLength: 0)
         }
         .padding(12)
