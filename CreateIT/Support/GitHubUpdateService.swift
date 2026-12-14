@@ -417,12 +417,9 @@ final class GitHubUpdateService: ObservableObject {
 
             // Launch the installer in its OWN Terminal window so progress is visible
             // and it fully survives this app quitting. The script quits CreateIT,
-            // installs the DMG, relaunches the app, and closes its own window.
-            //
-            // Close strategy: the script ends with `exit`, and the window is
-            // launched with `do script "...; exit"`. When the shell exits,
-            // Terminal closes the window automatically — the simplest, most
-            // reliable path with no window-id plumbing.
+            // installs the DMG, relaunches the app, and kills its own shell —
+            // Terminal then shows its "Terminate?" alert, which is the behavior
+            // the user prefers (update completes, one click to dismiss).
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
             let scriptPath = scriptURL.path
@@ -430,7 +427,7 @@ final class GitHubUpdateService: ObservableObject {
                 "-e",
                 "tell application \"Terminal\" to activate",
                 "-e",
-                "tell application \"Terminal\" to do script \"\(scriptPath); exit\"",
+                "tell application \"Terminal\" to do script \"\(scriptPath)\"",
             ]
             try process.run()
 
