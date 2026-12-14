@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.3b94**
+> **v3.3b96**
 >
 > *Published December 14, 2026*
 >
-> > Story Clock marks now show a short scene description on each mark (like the reference PDFs), plus a closure badge: 'closed' when an opposite/closure scene exists later, 'open' when no closure is needed, and 'no opposite' (orange) when the scene has content but no opposing scene was found — a pacing check flag.
+> > Story Clock zoom is now actually readable: max zoom raised to 600%, scene labels enlarged (9.5pt, 3 lines, wider column), descriptions extended to 80 chars, and pinch-zoom anchoring fixed so the point under your fingers stays put.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b94)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b96)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
