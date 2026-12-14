@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.3b96**
+> **v3.3b98**
 >
 > *Published December 14, 2026*
 >
-> > Story Clock zoom is now actually readable: max zoom raised to 600%, scene labels enlarged (9.5pt, 3 lines, wider column), descriptions extended to 80 chars, and pinch-zoom anchoring fixed so the point under your fingers stays put.
+> > Story Clock bottom legend is now interactive: checkboxes toggle which marks display — closed, open, no-opposite, and act bands. Hidden marks leave faint placeholder dots so the rhythm stays readable, with a live 'N of M shown' count.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b96)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b98)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
