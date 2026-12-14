@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.3b110**
+> **v3.3b111**
 >
 > *Published December 14, 2026*
 >
-> > Characters & Locations: new 'Clear Characters' / 'Clear Locations' button (with confirmation) removes the listed entries from the CURRENT project only — other projects keep theirs. Entities are strictly project-scoped.
+> > Removed the purple 'AI' badge from character and location rows — AI was only used to FIND them, not create them.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b110)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b111)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
