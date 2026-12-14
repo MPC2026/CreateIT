@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.3b111**
+> **v3.3b112**
 >
 > *Published December 14, 2026*
 >
-> > Removed the purple 'AI' badge from character and location rows — AI was only used to FIND them, not create them.
+> > Projects can now be ARCHIVED instead of deleted: right-click a project → Archive (or the delete dialog offers Archive / Delete Permanently). Archived projects keep their content and characters/locations on disk. An 'N archived projects' link in the sidebar opens the archive sheet with Restore and Delete Forever (with confirmation) per project.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b111)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b112)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
