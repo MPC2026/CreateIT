@@ -23,6 +23,7 @@ struct OutlineStepView: View {
     /// Scene awaiting delete confirmation.
     @State private var scenePendingDelete: SceneOutlineScene?
     @State private var showDeleteConfirmation = false
+    @State private var showStoryClock = false
 
     /// Scene board layout option. Option 1 = card board (current),
     /// Option 2 = beat-sheet infographic (compact icon tiles per beat).
@@ -40,6 +41,17 @@ struct OutlineStepView: View {
                     title: "Scenes",
                     subtitle: "Browse and edit individual scenes. Click a scene card to open it for editing.")
                 Spacer(minLength: 16)
+                Button {
+                    showStoryClock = true
+                } label: {
+                    Label("Story Clock", systemImage: "clock.arrow.2.circlepath")
+                        .font(.system(size: settings.scaled(10)))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(wizard.scenes.isEmpty)
+                .help("View all scenes on a story clock for pacing check & balance")
+
                 ClearArchiveControls(target: .scenes)
                 scenesExportMenu
             }
@@ -171,6 +183,9 @@ struct OutlineStepView: View {
                 }
             }
             .frame(minWidth: 900, idealWidth: 1000, minHeight: 680, idealHeight: 750)
+        }
+        .sheet(isPresented: $showStoryClock) {
+            StoryClockView()
         }
         // Safe-delete confirmation for user-added scenes.
         .alert("Delete Scene?", isPresented: $showDeleteConfirmation, presenting: scenePendingDelete) { scene in
