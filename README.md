@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.3b108**
+> **v3.3b110**
 >
 > *Published December 14, 2026*
 >
-> > The header button now reads 'Characters & Locations' instead of just 'Characters'.
+> > Characters & Locations: new 'Clear Characters' / 'Clear Locations' button (with confirmation) removes the listed entries from the CURRENT project only — other projects keep theirs. Entities are strictly project-scoped.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b108)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.3b110)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
