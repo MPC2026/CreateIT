@@ -1689,4 +1689,174 @@ final class AIAssistant: ObservableObject {
 
         return (characters, locations)
     }
+
+    // MARK: - Character interview
+
+    /// The next interview question for a character, given what's already
+    /// filled in. The AI asks ONE question at a time, in story-developer
+    /// order: want → goal → flaw → emotion start → emotion end → change.
+    /// When all fields are filled it returns a final synthesis prompt.
+    func nextCharacterInterviewQuestion(for character: StoryEntity,
+                                        wizard: WizardState) async -> String? {
+        guard !model.isEmpty else {
+            connection = .failed("Choose a model first.")
+            return nil
+        }
+
+        func filled(_ text: String) -> Bool {
+            !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+
+        // Determine which field comes next.
+        let nextField: String
+        let answered: [String]
+        var answeredList: [String] = []
+        if !filled(character.want) {
+            nextField = "WANT — what makes the audience care: the hook, wound, or contradiction that draws us into this character"
+        } else if !filled(character.goal) {
+            nextField = "GOAL — the concrete external goal driving the story"
+            answeredList.append("Want: \(character.want)")
+        } else if !filled(character.flaw) {
+            nextField = "FLAW — the internal lack or lie the character believes about themselves or the world"
+            answeredList.append("Want: \(character.want)")
+            answeredList.append("Goal: \(character.goal)")
+        } else if !filled(character.emotionStart) {
+            nextField = "EMOTION START — their emotional state at the top of the story (one or two words)"
+            answeredList.append("Want: \(character.want)")
+            answeredList.append("Goal: \(character.goal)")
+            answeredList.append("Flaw: \(character.flaw)")
+        } else if !filled(character.emotionEnd) {
+            nextField = "EMOTION END — where their emotions land by the end (one or two words)"
+            answeredList.append("Want: \(character.want)")
+            answeredList.append("Goal: \(character.goal)")
+            answeredList.append("Flaw: \(character.flaw)")
+            answeredList.append("Emotion start: \(character.emotionStart)")
+        } else if !filled(character.change) {
+            nextField = "CHANGE — what changes them by the end; how the lesson gets paid off"
+            answeredList.append("Want: \(character.want)")
+            answeredList.append("Goal: \(character.goal)")
+            answeredList.append("Flaw: \(character.flaw)")
+            answeredList.append("Emotion start: \(character.emotionStart)")
+            answeredList.append("Emotion end: \(character.emotionEnd)")
+        } else {
+            nextField = "DONE"
+        }
+
+        let context = projectContext(for: wizard)
+        let answeredText = answeredList.isEmpty
+            ? "Nothing yet."
+            : answeredList.joined(separator: "\n")
+
+        let user = """
+            Project context:
+            \(context)
+
+            Character: \(character.name)
+            Notes: \(character.notes.isEmpty ? "None" : character.notes)
+
+            Already answered:
+            \(answeredText)
+
+            Ask the next question for the field: \(nextField)
+            """
+
+        let system = """
+            You are a screenwriting INTERVIEWER developing a character. Ask the \
+            writer ONE short, specific question that draws out the next piece of \
+            information. Reference what they've already said when it helps. \
+            Plain text, one or two sentences, no headings, no preamble. \
+            If the field to ask about is marked DONE, instead write a single \
+            sentence summarizing the character in one line.
+            """
+
+        do {
+            let result = try await LMStudioClient(baseURL: baseURL).complete(
+                model: model,
+                system: system,
+                user: user,
+                temperature: min(temperature + 0.1, 0.9),
+                maxTokens: 150)
+            let cleaned = result.trimmingCharacters(in: .whitespacesAndNewlines)
+            return cleaned.isEmpty ? nil : cleaned
+        } catch {
+            if Self.isCancellation(error) { return nil }
+            connection = .failed(error.localizedDescription)
+            return nil
+        }
+    }
+
+    // MARK: - Character arc review
+
+    /// Reviews a character's development fields against the story material:
+    /// flags a stalled arc (emotion start == end, or no change noted) and
+    /// want-vs-goal tension. Reports only — never writes the character.
+    func reviewCharacterArc(_ character: StoryEntity,
+                            wizard: WizardState) async -> String? {
+        guard !model.isEmpty else {
+            connection = .failed("Choose a model first.")
+            return nil
+        }
+
+        let context = projectContext(for: wizard)
+
+        let fields = """
+            Name: \(character.name)
+            Notes: \(character.notes.isEmpty ? "—" : character.notes)
+            Want: \(character.want.isEmpty ? "—" : character.want)
+            Goal: \(character.goal.isEmpty ? "—" : character.goal)
+            Flaw: \(character.flaw.isEmpty ? "—" : character.flaw)
+            Emotion start: \(character.emotionStart.isEmpty ? "—" : character.emotionStart)
+            Emotion end: \(character.emotionEnd.isEmpty ? "—" : character.emotionEnd)
+            Change: \(character.change.isEmpty ? "—" : character.change)
+            """
+
+        let user = """
+            Project context:
+            \(context)
+
+            Character development:
+            \(fields)
+
+            Review this character's arc.
+            """
+
+        let system = """
+            You are a story analyst reviewing a character's development. Check:
+
+            1. ARC MOVEMENT — does the emotional state actually change between \
+            start and end? Flag a STALLED ARC when they're the same, missing, \
+            or the change field doesn't explain HOW the change happens.
+            2. WANT vs GOAL TENSION — do the want (the hook) and goal (the \
+            external drive) point in different directions? That tension is \
+            usually where the drama lives — note it, or flag when one is missing.
+            3. FLAW → CHANGE LINK — does the change actually answer the flaw? \
+            Flag when the character never confronts it.
+
+            Respond in this EXACT plain-text format:
+
+            VERDICT: STRONG / USABLE / NEEDS WORK
+
+            TENSION: one line on the want-vs-goal dynamic (or "NONE")
+
+            FLAGS:
+            - one line per problem (or "NONE")
+
+            Keep it under 120 words. Do NOT rewrite the character.
+            """
+
+        do {
+            let result = try await LMStudioClient(baseURL: baseURL).complete(
+                model: model,
+                system: system,
+                user: user,
+                temperature: min(temperature, 0.4),
+                maxTokens: 400)
+            let cleaned = result.trimmingCharacters(in: .whitespacesAndNewlines)
+            return cleaned.isEmpty ? nil : cleaned
+        } catch {
+            if Self.isCancellation(error) { return nil }
+            connection = .failed(error.localizedDescription)
+            return nil
+        }
+    }
 }

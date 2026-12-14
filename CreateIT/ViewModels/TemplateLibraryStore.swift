@@ -174,6 +174,9 @@ struct StoryEntity: Identifiable, Codable, Equatable {
     /// What changes them by the end (the lesson paid off).
     var change: String
 
+    /// The last AI arc review result, shown in the Arc Check sheet.
+    var arcReviewResult: String?
+
     init(id: UUID = UUID(), kind: Kind, name: String, notes: String = "",
          source: String = "manual", isAIFound: Bool = false, createdAt: Date = .now,
          want: String = "", goal: String = "", flaw: String = "",

@@ -19,6 +19,17 @@ struct StoryEntitiesView: View {
     @State private var editingEntity: StoryEntity?
     @State private var showEditor = false
 
+    /// AI interview state — character being interviewed and the Q&A thread.
+    @State private var interviewEntity: StoryEntity?
+    @State private var interviewThread: [(question: String, answer: String)] = []
+    @State private var interviewAnswer = ""
+    @State private var isInterviewing = false
+    @State private var interviewError: String?
+
+    /// Arc review state.
+    @State private var arcReviewEntity: StoryEntity?
+    @State private var isReviewingArc = false
+
     /// New-entity form fields.
     @State private var newName = ""
     @State private var newNotes = ""
@@ -168,6 +179,39 @@ struct StoryEntitiesView: View {
                 }
             }
         }
+        .sheet(item: $interviewEntity) { entity in
+            CharacterInterviewSheet(entity: entity) {
+                interviewThread = []
+                interviewAnswer = ""
+                interviewError = nil
+            }
+        }
+        .sheet(item: $arcReviewEntity) { entity in
+            ArcReviewSheet(entity: entity)
+        }
+    }
+
+    // MARK: - Interview / arc actions
+
+    private func startInterview(for entity: StoryEntity) {
+        interviewThread = []
+        interviewAnswer = ""
+        interviewError = nil
+        interviewEntity = entity
+    }
+
+    private func reviewArc(for entity: StoryEntity) {
+        arcReviewEntity = entity
+        isReviewingArc = true
+
+        Task { @MainActor in
+            defer { isReviewingArc = false }
+            if let result = await ai.reviewCharacterArc(entity, wizard: wizard) {
+                var updated = entity
+                updated.arcReviewResult = result
+                library.updateEntity(updated)
+            }
+        }
     }
 
     // MARK: - Rows
@@ -221,6 +265,35 @@ struct StoryEntitiesView: View {
             }
 
             Spacer(minLength: 0)
+
+            // Character-only AI actions.
+            if entity.kind == .character {
+                Button {
+                    startInterview(for: entity)
+                } label: {
+                    Label("Interview", systemImage: "bubble.left.and.bubble.right")
+                        .font(.system(size: settings.scaled(10)))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(isInterviewing || !ai.isConfigured)
+                .help("AI interview — answer one question at a time to develop this character")
+
+                Button {
+                    reviewArc(for: entity)
+                } label: {
+                    if arcReviewEntity?.id == entity.id && isReviewingArc {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Label("Check Arc", systemImage: "chart.line.uptrend.xyaxis")
+                            .font(.system(size: settings.scaled(10)))
+                    }
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(isReviewingArc || !ai.isConfigured)
+                .help("Check the arc for stalled movement and want-vs-goal tension")
+            }
 
             Button {
                 editingEntity = entity
@@ -434,5 +507,285 @@ private struct EntityEditorSheet: View {
                     }
                 }
         }
+    }
+}
+
+// MARK: - Character Interview Sheet
+
+/// AI interview — asks the writer ONE question at a time to develop the
+/// character's want, goal, flaw, emotional arc, and change. Answers are
+/// mapped into the character's fields as the interview progresses.
+private struct CharacterInterviewSheet: View {
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var ai: AIAssistant
+    @EnvironmentObject private var wizard: WizardState
+    @EnvironmentObject private var library: TemplateLibraryStore
+    @Environment(\.dismiss) private var dismiss
+
+    let entity: StoryEntity
+    /// Called when the sheet closes so the parent can reset its state.
+    let onClose: () -> Void
+
+    @State private var thread: [(question: String, answer: String)] = []
+    @State private var currentQuestion: String?
+    @State private var answerText = ""
+    @State private var isAsking = false
+    @State private var errorMessage: String?
+
+    /// The live character copy that accumulates answers.
+    @State private var working: StoryEntity
+
+    init(entity: StoryEntity, onClose: @escaping () -> Void) {
+        self.entity = entity
+        self.onClose = onClose
+        _working = State(initialValue: entity)
+    }
+
+    private var allFieldsDone: Bool {
+        !working.want.isEmpty && !working.goal.isEmpty && !working.flaw.isEmpty &&
+        !working.emotionStart.isEmpty && !working.emotionEnd.isEmpty && !working.change.isEmpty
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Image(systemName: "bubble.left.and.bubble.right")
+                    .font(.title2)
+                    .foregroundStyle(.tint)
+                Text("Interview: \(entity.name)")
+                    .font(.title2.weight(.bold))
+                Spacer()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+
+            Text("Answer one question at a time. Each answer fills in the character's development — you can edit everything afterward.")
+                .font(.system(size: settings.scaled(11)))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Divider()
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    // Q&A thread.
+                    ForEach(Array(thread.enumerated()), id: \.offset) { _, item in
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(item.question)
+                                .font(.system(size: settings.scaled(11), weight: .semibold))
+                                .foregroundStyle(.tint)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(item.answer)
+                                .font(.system(size: settings.scaled(12)))
+                                .foregroundStyle(.primary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(Color(nsColor: .controlBackgroundColor)))
+                    }
+
+                    // Current question.
+                    if let currentQuestion {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(currentQuestion)
+                                .font(.system(size: settings.scaled(12), weight: .semibold))
+                                .foregroundStyle(.primary)
+                                .fixedSize(horizontal: false, vertical: true)
+
+                            TextEditor(text: $answerText)
+                                .font(.system(size: settings.scaled(12)))
+                                .frame(minHeight: 70)
+                                .padding(6)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .fill(Color(nsColor: .textBackgroundColor)))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .strokeBorder(Color.primary.opacity(0.1)))
+
+                            HStack {
+                                Button {
+                                    submitAnswer()
+                                } label: {
+                                    if isAsking {
+                                        HStack(spacing: 6) {
+                                            ProgressView().controlSize(.small)
+                                            Text("Asking…")
+                                        }
+                                    } else {
+                                        Label(allFieldsDone ? "Finish" : "Answer",
+                                              systemImage: "arrow.up.circle")
+                                    }
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .disabled(isAsking || answerText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+                                if let errorMessage {
+                                    Text(errorMessage)
+                                        .font(.system(size: settings.scaled(10)))
+                                        .foregroundStyle(.orange)
+                                }
+
+                                Spacer()
+                            }
+                        }
+                        .padding(10)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(Color.accentColor.opacity(0.06)))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .strokeBorder(Color.accentColor.opacity(0.25)))
+                    } else if allFieldsDone {
+                        Text("Interview complete — all fields are filled. Close to save, or keep editing in the editor.")
+                            .font(.system(size: settings.scaled(12)))
+                            .foregroundStyle(.green)
+                    }
+                }
+            }
+
+            Divider()
+
+            HStack {
+                Button("Save & Close") {
+                    library.updateEntity(working)
+                    dismiss()
+                }
+                .buttonStyle(.borderedProminent)
+                Spacer()
+                Button("Close") { dismiss() }
+                    .buttonStyle(.bordered)
+            }
+        }
+        .padding(20)
+        .frame(minWidth: 560, idealWidth: 640, minHeight: 480, idealHeight: 600)
+        .onAppear {
+            guard currentQuestion == nil, thread.isEmpty else { return }
+            askNextQuestion()
+        }
+        .onDisappear { onClose() }
+    }
+
+    // MARK: - Actions
+
+    private func askNextQuestion() {
+        isAsking = true
+        errorMessage = nil
+
+        Task { @MainActor in
+            defer { isAsking = false }
+            if let question = await ai.nextCharacterInterviewQuestion(for: working, wizard: wizard) {
+                currentQuestion = question
+            } else if case .failed(let msg) = ai.connection {
+                errorMessage = msg
+            }
+        }
+    }
+
+    private func submitAnswer() {
+        let answer = answerText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !answer.isEmpty, let question = currentQuestion else { return }
+
+        thread.append((question: question, answer: answer))
+        answerText = ""
+        currentQuestion = nil
+
+        // Map the answer into the next empty field, in interview order.
+        if working.want.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            working.want = answer
+        } else if working.goal.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            working.goal = answer
+        } else if working.flaw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            working.flaw = answer
+        } else if working.emotionStart.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            working.emotionStart = answer
+        } else if working.emotionEnd.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            working.emotionEnd = answer
+        } else if working.change.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            working.change = answer
+        }
+
+        library.updateEntity(working)
+
+        // Ask the next question unless everything is filled.
+        let done = !working.want.isEmpty && !working.goal.isEmpty &&
+                   !working.flaw.isEmpty && !working.emotionStart.isEmpty &&
+                   !working.emotionEnd.isEmpty && !working.change.isEmpty
+        if !done {
+            askNextQuestion()
+        }
+    }
+}
+
+// MARK: - Arc Review Sheet
+
+/// Shows the AI's arc review for a character: verdict, want-vs-goal
+/// tension, and flags for stalled arcs or un-answered flaws.
+private struct ArcReviewSheet: View {
+    @EnvironmentObject private var settings: AppSettings
+    @Environment(\.dismiss) private var dismiss
+
+    let entity: StoryEntity
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Image(systemName: "chart.line.uptrend.xyaxis")
+                    .font(.title2)
+                    .foregroundStyle(.tint)
+                Text("Arc Check: \(entity.name)")
+                    .font(.title2.weight(.bold))
+                Spacer()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+
+            Divider()
+
+            if let result = entity.arcReviewResult {
+                ScrollView {
+                    Text(result)
+                        .font(.system(size: settings.scaled(12)))
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(Color.purple.opacity(0.08)))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .strokeBorder(Color.purple.opacity(0.2)))
+                }
+            } else {
+                Spacer()
+                Text("No review yet.")
+                    .font(.system(size: settings.scaled(12)))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                Spacer()
+            }
+
+            Divider()
+
+            HStack {
+                Spacer()
+                Button("Done") { dismiss() }
+                    .buttonStyle(.bordered)
+            }
+        }
+        .padding(20)
+        .frame(minWidth: 480, idealWidth: 560, minHeight: 340, idealHeight: 440)
     }
 }
