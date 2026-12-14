@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// A "story clock" — all scenes arranged around a circle in story order,
-/// colored by act, for checking and balancing pacing (Seth Worley-style
-/// scene-by-scene rhythm review). Opened from a link on the Scenes page.
+/// A "story clock" — BEATS arranged around a circle in story order, with
+/// their scenes summarized or detailed, for checking and balancing pacing
+/// (Seth Worley-style rhythm review). Opened from a link on the Scenes page.
 struct StoryClockView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
@@ -15,17 +15,78 @@ struct StoryClockView: View {
     /// Accumulated magnification during an in-flight magnify gesture.
     @State private var gestureZoomBase: CGFloat = 1.0
 
-    /// Display filters — which closure statuses are shown on the clock.
-    @State private var showClosed = true
-    @State private var showOpen = true
-    @State private var showNoOpposite = true
+    /// Which beats are hidden from the clock, keyed by beat key.
+    @State private var hiddenBeatKeys: Set<String> = []
+    /// Summarized (one mark per beat) vs detailed (one mark per scene).
+    @State private var detailedMode = false
     /// Whether act arc bands are drawn.
     @State private var showActBands = true
 
     private static let minZoom: CGFloat = 0.5
     private static let maxZoom: CGFloat = 6.0
 
-    private var scenes: [SceneOutlineScene] { wizard.orderedScenes }
+    /// Beats in story order that have at least one scene.
+    private var beatsWithScenes: [BeatTemplate] {
+        wizard.beats.filter { beat in
+            wizard.scenes.contains { $0.beatKey == beat.key }
+        }
+    }
+
+    /// Visible beats after the show/hide filter.
+    private var visibleBeats: [BeatTemplate] {
+        beatsWithScenes.filter { !hiddenBeatKeys.contains($0.key) }
+    }
+
+    /// The marks placed on the clock: one per beat in summarized mode,
+    /// one per scene in detailed mode.
+    private enum ClockMark: Identifiable {
+        case beat(BeatTemplate, sceneCount: Int)
+        case scene(SceneOutlineScene, beatTitle: String)
+
+        var id: String {
+            switch self {
+            case .beat(let beat, _): return "beat:\(beat.key)"
+            case .scene(let scene, _): return "scene:\(scene.id.uuidString)"
+            }
+        }
+
+        var act: Int {
+            switch self {
+            case .beat(let beat, _): return beat.act
+            case .scene(let scene, _): return scene.act
+            }
+        }
+
+        var hasContent: Bool {
+            switch self {
+            case .beat(_, let sceneCount): return sceneCount > 0
+            case .scene(let scene, _):
+                return !scene.summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            }
+        }
+    }
+
+    private var clockMarks: [ClockMark] {
+        if detailedMode {
+            return visibleBeats.flatMap { beat in
+                wizard.scenes
+                    .filter { $0.beatKey == beat.key }
+                    .sorted { $0.beatSceneNumber < $1.beatSceneNumber }
+                    .map { ClockMark.scene($0, beatTitle: beat.title) }
+            }
+        } else {
+            return visibleBeats.map { beat in
+                let count = wizard.scenes.filter { $0.beatKey == beat.key }.count
+                return ClockMark.beat(beat, sceneCount: count)
+            }
+        }
+    }
+
+    private var totalSceneCount: Int {
+        visibleBeats.reduce(0) { total, beat in
+            total + wizard.scenes.filter { $0.beatKey == beat.key }.count
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -44,12 +105,12 @@ struct StoryClockView: View {
                 .buttonStyle(.plain)
             }
 
-            Text("Every scene in story order, around the clock. Use it to check rhythm and balance — look for stretches of the same energy, missing reversals, or scenes that repeat each other's beat.")
+            Text("Beats around the clock in story order. Use it to check rhythm and balance — look for stretches of the same energy, missing reversals, or beats that repeat each other.")
                 .font(.system(size: settings.scaled(11)))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if scenes.isEmpty {
+            if beatsWithScenes.isEmpty {
                 Spacer()
                 Text("No scenes yet. Build the scene list first.")
                     .font(.system(size: settings.scaled(12)))
@@ -61,7 +122,7 @@ struct StoryClockView: View {
             }
 
             // Zoom controls.
-            if !scenes.isEmpty {
+            if !beatsWithScenes.isEmpty {
                 HStack(spacing: 10) {
                     Button {
                         withAnimation(.easeInOut(duration: 0.15)) { zoom = max(Self.minZoom, zoom / 1.3) }
@@ -109,28 +170,14 @@ struct StoryClockView: View {
 
             Divider()
 
-            // Display filter checkboxes — toggle what shows on the clock.
+            // Mode + act-band toggles.
             HStack(spacing: 14) {
-                Toggle(isOn: $showClosed) {
-                    Label("closed", systemImage: "arrow.left.arrow.right")
-                        .font(.system(size: settings.scaled(10), weight: .medium))
-                        .foregroundStyle(.green)
+                Picker("Detail", selection: $detailedMode) {
+                    Text("Summarized").tag(false)
+                    Text("Detailed").tag(true)
                 }
-                .toggleStyle(.checkbox)
-
-                Toggle(isOn: $showOpen) {
-                    Label("open", systemImage: "circle.dashed")
-                        .font(.system(size: settings.scaled(10), weight: .medium))
-                        .foregroundStyle(.secondary)
-                }
-                .toggleStyle(.checkbox)
-
-                Toggle(isOn: $showNoOpposite) {
-                    Label("no opposite", systemImage: "exclamationmark.triangle")
-                        .font(.system(size: settings.scaled(10), weight: .medium))
-                        .foregroundStyle(.orange)
-                }
-                .toggleStyle(.checkbox)
+                .pickerStyle(.segmented)
+                .frame(width: 220)
 
                 Toggle(isOn: $showActBands) {
                     Label("act bands", systemImage: "circle.dotted")
@@ -141,9 +188,49 @@ struct StoryClockView: View {
 
                 Spacer()
 
-                Text("\(visibleSceneCount) of \(scenes.count) shown")
+                Text("\(clockMarks.count) of \(detailedMode ? totalSceneCount : beatsWithScenes.count) shown")
                     .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
+            }
+
+            // Beat show/hide chips.
+            if !beatsWithScenes.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(beatsWithScenes) { beat in
+                            let isHidden = hiddenBeatKeys.contains(beat.key)
+                            Button {
+                                if isHidden {
+                                    hiddenBeatKeys.remove(beat.key)
+                                } else {
+                                    hiddenBeatKeys.insert(beat.key)
+                                }
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Circle()
+                                        .fill(actColor(beat.act))
+                                        .frame(width: 7, height: 7)
+                                    Text(beat.title)
+                                        .font(.system(size: settings.scaled(10), weight: .medium))
+                                        .lineLimit(1)
+                                    Image(systemName: isHidden ? "eye.slash" : "eye")
+                                        .font(.system(size: settings.scaled(8)))
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(
+                                    Capsule().fill(isHidden
+                                                   ? Color.primary.opacity(0.06)
+                                                   : actColor(beat.act).opacity(0.14)))
+                                .foregroundStyle(isHidden ? Color.secondary : .primary)
+                            }
+                            .buttonStyle(.plain)
+                            .help(isHidden ? "Show \(beat.title)" : "Hide \(beat.title)")
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
             }
         }
         .padding(20)
@@ -157,6 +244,7 @@ struct StoryClockView: View {
             let side = min(geo.size.width, geo.size.height - 4)
             let center = CGPoint(x: geo.size.width / 2, y: (geo.size.height - 4) / 2)
             let radius = side / 2 - 120
+            let marks = clockMarks
 
             ZStack {
                 // Clock face rings.
@@ -169,41 +257,31 @@ struct StoryClockView: View {
                     .strokeBorder(Color.primary.opacity(0.05), lineWidth: 1)
                     .scaleEffect(0.44)
 
-                // Act arc bands behind the scene dots.
+                // Act arc bands behind the marks.
                 if showActBands {
-                    ForEach(actArcs, id: \.act) { arc in
-                        arcPath(arc: arc, center: center, radius: radius)
+                    ForEach(actArcs(marks: marks), id: \.act) { arc in
+                        arcPath(arc: arc, count: marks.count, center: center, radius: radius)
                             .stroke(actColor(arc.act), style: StrokeStyle(lineWidth: 10, lineCap: .round))
                             .opacity(0.25)
                     }
                 }
 
-                // Scene marks: dot + short description + closure badge,
-                // arranged radially like the reference PDFs. Hidden marks
-                // still occupy their angle so positions stay stable.
-                ForEach(Array(scenes.enumerated()), id: \.element.id) { index, scene in
-                    let angle = angle(for: index, count: scenes.count)
+                // Marks: dot + label, arranged radially.
+                ForEach(Array(marks.enumerated()), id: \.element.id) { index, mark in
+                    let angle = angle(for: index, count: marks.count)
                     let point = CGPoint(
                         x: center.x + radius * cos(angle),
                         y: center.y + radius * sin(angle))
 
-                    if isMarkVisible(closureStatus(for: scene)) {
-                        sceneMark(index: index + 1, scene: scene, angle: angle,
-                                  point: point, center: center, radius: radius)
-                    } else {
-                        // Faint placeholder dot so the rhythm stays readable.
-                        Circle()
-                            .fill(Color.primary.opacity(0.08))
-                            .frame(width: 8, height: 8)
-                            .position(point)
-                    }
+                    markView(mark: mark, index: index + 1, angle: angle,
+                             point: point, center: center, radius: radius)
                 }
 
                 // Center summary.
                 VStack(spacing: 2) {
-                    Text("\(scenes.count)")
+                    Text("\(marks.count)")
                         .font(.system(size: settings.scaled(26), weight: .heavy, design: .rounded))
-                    Text("scenes")
+                    Text(detailedMode ? "scenes" : "beats")
                         .font(.system(size: settings.scaled(10)))
                         .foregroundStyle(.secondary)
                 }
@@ -240,25 +318,11 @@ struct StoryClockView: View {
         }
     }
 
-    /// Angle for scene `index` (0-based) of `count`, starting at 12 o'clock,
+    /// Angle for mark `index` (0-based) of `count`, starting at 12 o'clock,
     /// going clockwise.
     private func angle(for index: Int, count: Int) -> CGFloat {
         let step = (2 * CGFloat.pi) / CGFloat(max(count, 1))
         return -CGFloat.pi / 2 + CGFloat(index) * step
-    }
-
-    /// Whether a scene's mark is visible under the current filter checkboxes.
-    private func isMarkVisible(_ status: ClosureStatus) -> Bool {
-        switch status {
-        case .closed: return showClosed
-        case .open: return showOpen
-        case .pending: return showNoOpposite
-        }
-    }
-
-    /// Number of scene marks currently visible.
-    private var visibleSceneCount: Int {
-        scenes.filter { isMarkVisible(closureStatus(for: $0)) }.count
     }
 
     private func actColor(_ act: Int) -> Color {
@@ -279,58 +343,51 @@ struct StoryClockView: View {
         let endIndex: Int
     }
 
-    private var actArcs: [ActArc] {
+    private func actArcs(marks: [ClockMark]) -> [ActArc] {
         var arcs: [ActArc] = []
         var currentAct: Int? = nil
         var start = 0
-        for (index, scene) in scenes.enumerated() {
-            if scene.act != currentAct {
+        for (index, mark) in marks.enumerated() {
+            if mark.act != currentAct {
                 if let act = currentAct {
                     arcs.append(ActArc(act: act, startIndex: start, endIndex: index - 1))
                 }
-                currentAct = scene.act
+                currentAct = mark.act
                 start = index
             }
         }
         if let act = currentAct {
-            arcs.append(ActArc(act: act, startIndex: start, endIndex: scenes.count - 1))
+            arcs.append(ActArc(act: act, startIndex: start, endIndex: marks.count - 1))
         }
         return arcs
     }
 
-    private func arcPath(arc: ActArc, center: CGPoint, radius: CGFloat) -> Path {
+    private func arcPath(arc: ActArc, count: Int, center: CGPoint, radius: CGFloat) -> Path {
         var path = Path()
-        let startAngle = angle(for: arc.startIndex, count: scenes.count) - 0.02
-        let endAngle = angle(for: arc.endIndex, count: scenes.count) + 0.02
+        let startAngle = angle(for: arc.startIndex, count: count) - 0.02
+        let endAngle = angle(for: arc.endIndex, count: count) + 0.02
         path.addArc(center: center, radius: radius,
                     startAngle: .radians(startAngle), endAngle: .radians(endAngle), clockwise: false)
         return path
     }
 
-    // MARK: - Scene mark (dot + description + closure badge)
+    // MARK: - Marks
 
-    /// A scene's mark on the clock: the numbered dot on the ring, a short
-    /// description label outside it, and a closure badge showing whether the
-    /// scene has an opposite/closure scene later in the story.
-    private func sceneMark(index: Int, scene: SceneOutlineScene, angle: CGFloat,
+    @ViewBuilder
+    private func markView(mark: ClockMark, index: Int, angle: CGFloat,
                           point: CGPoint, center: CGPoint, radius: CGFloat) -> some View {
-        let hasContent = !scene.summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        let tint = actColor(scene.act)
-        let closure = closureStatus(for: scene)
+        let tint = actColor(mark.act)
 
-        // Description label sits just outside the dot, radially aligned.
+        // Label sits just outside the dot, radially aligned.
         let labelRadius = radius + 34
         let labelPoint = CGPoint(
             x: center.x + labelRadius * cos(angle),
             y: center.y + labelRadius * sin(angle))
 
-        // Keep the label upright but nudge its alignment by which side of the
-        // clock it's on so text doesn't run into the ring.
         let normalized = (angle + 2 * .pi).truncatingRemainder(dividingBy: 2 * .pi)
         let isRightSide = normalized < .pi / 2 || normalized > 3 * .pi / 2
-        let isTop = normalized > 1.25 * .pi && normalized < 1.75 * .pi
 
-        return ZStack {
+        ZStack {
             // Connector line from dot toward the label.
             Path { path in
                 path.move(to: point)
@@ -341,7 +398,7 @@ struct StoryClockView: View {
             // The dot itself.
             ZStack {
                 Circle()
-                    .fill(hasContent ? tint : tint.opacity(0.35))
+                    .fill(mark.hasContent ? tint : tint.opacity(0.35))
                     .frame(width: 18, height: 18)
                     .overlay(
                         Circle().strokeBorder(Color.white.opacity(0.5), lineWidth: 1))
@@ -351,21 +408,44 @@ struct StoryClockView: View {
             }
             .position(point)
 
-            // Short description + closure badge.
+            // Label: beat title (+ scene count) or scene description.
             VStack(alignment: isRightSide ? .leading : .trailing, spacing: 2) {
-                Text(shortDescription(for: scene))
+                Text(labelText(for: mark))
                     .font(.system(size: 9.5, weight: .medium))
                     .foregroundStyle(.primary)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(isRightSide ? .leading : .trailing)
-
-                closureBadge(closure, tint: tint)
             }
             .frame(width: 110, alignment: isRightSide ? .leading : .trailing)
             .position(labelPoint)
         }
-        .help("\(index). \(scene.title)\n\(scene.summary)")
+        .help(helpText(for: mark))
+    }
+
+    private func labelText(for mark: ClockMark) -> String {
+        switch mark {
+        case .beat(let beat, let sceneCount):
+            let plural = sceneCount == 1 ? "scene" : "scenes"
+            return "\(beat.title) · \(sceneCount) \(plural)"
+        case .scene(let scene, _):
+            return shortDescription(for: scene)
+        }
+    }
+
+    private func helpText(for mark: ClockMark) -> String {
+        switch mark {
+        case .beat(let beat, _):
+            let scenes = wizard.scenes
+                .filter { $0.beatKey == beat.key }
+                .sorted { $0.beatSceneNumber < $1.beatSceneNumber }
+            let lines = scenes.map { scene in
+                "  • \(scene.title): \(scene.summary.trimmingCharacters(in: .whitespacesAndNewlines))"
+            }.joined(separator: "\n")
+            return "\(beat.title)\n\(lines.isEmpty ? "(no scenes)" : lines)"
+        case .scene(let scene, let beatTitle):
+            return "\(beatTitle) — \(scene.title)\n\(scene.summary)"
+        }
     }
 
     /// A compact one-line description of the scene for the clock label.
@@ -380,94 +460,5 @@ struct StoryClockView: View {
         }
         let title = scene.title.trimmingCharacters(in: .whitespacesAndNewlines)
         return title.isEmpty ? "Untitled scene" : title
-    }
-
-    /// Whether this scene has an opposite/closure later in the story.
-    /// Heuristic: a scene "closes" when a LATER scene in the same beat or a
-    /// later act reverses its emotional direction (emotionalChangeEnd of the
-    /// earlier scene vs emotionalChangeStart of the later one), or when the
-    /// later scene's outcome references the earlier scene's outcome.
-    private enum ClosureStatus {
-        case closed        // an opposite/closure scene exists later
-        case open          // no closure needed (e.g. setup, connector scenes)
-        case pending       // content exists but no opposite found yet
-    }
-
-    private func closureStatus(for scene: SceneOutlineScene) -> ClosureStatus {
-        guard let index = scenes.firstIndex(where: { $0.id == scene.id }) else { return .open }
-        let hasContent = !scene.summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        guard hasContent else { return .open }
-
-        let laterScenes = Array(scenes[(index + 1)...])
-        guard !laterScenes.isEmpty else { return .pending }
-
-        let startEmotion = scene.emotionalChangeStart?
-            .trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
-        let endEmotion = scene.emotionalChangeEnd?
-            .trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
-
-        // Look for a later scene whose opening emotion opposes this scene's
-        // ending emotion (e.g. "hopeful" → later "desperate"), or whose
-        // outcome explicitly reverses this scene's outcome.
-        for later in laterScenes {
-            let laterStart = later.emotionalChangeStart?
-                .trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
-            let laterOutcome = later.outcome?
-                .trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
-            let thisOutcome = scene.outcome?
-                .trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
-
-            // Direct emotional opposition: this scene ends on X, a later scene
-            // opens on a different state and the story moved on.
-            if !endEmotion.isEmpty && !laterStart.isEmpty && endEmotion != laterStart {
-                return .closed
-            }
-            // Outcome reversal: later outcome mentions this scene's outcome.
-            if !thisOutcome.isEmpty && !laterOutcome.isEmpty
-                && laterOutcome.contains(thisOutcome) {
-                return .closed
-            }
-        }
-
-        // Final scene of the story never needs a closure.
-        if index == scenes.count - 1 { return .open }
-
-        return .pending
-    }
-
-    @ViewBuilder
-    private func closureBadge(_ status: ClosureStatus, tint: Color) -> some View {
-        switch status {
-        case .closed:
-            Label("closed", systemImage: "arrow.left.arrow.right")
-                .font(.system(size: 7.5, weight: .semibold))
-                .foregroundStyle(.green)
-                .padding(.horizontal, 5)
-                .padding(.vertical, 1.5)
-                .background(Capsule().fill(Color.green.opacity(0.15)))
-        case .open:
-            Label("open", systemImage: "circle.dashed")
-                .font(.system(size: 7.5, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 5)
-                .padding(.vertical, 1.5)
-                .background(Capsule().fill(Color.secondary.opacity(0.12)))
-        case .pending:
-            Label("no opposite", systemImage: "exclamationmark.triangle")
-                .font(.system(size: 7.5, weight: .semibold))
-                .foregroundStyle(.orange)
-                .padding(.horizontal, 5)
-                .padding(.vertical, 1.5)
-                .background(Capsule().fill(Color.orange.opacity(0.15)))
-        }
-    }
-
-    private func legendDot(_ color: Color, _ label: String) -> some View {
-        HStack(spacing: 4) {
-            Circle().fill(color).frame(width: 8, height: 8)
-            Text(label)
-                .font(.system(size: settings.scaled(10)))
-                .foregroundStyle(.secondary)
-        }
     }
 }
