@@ -12,9 +12,11 @@ struct StoryClockView: View {
     @State private var zoom: CGFloat = 1.0
     /// Pan offset while zoomed in.
     @State private var panOffset: CGSize = .zero
+    /// Accumulated magnification during an in-flight magnify gesture.
+    @State private var gestureZoomBase: CGFloat = 1.0
 
     private static let minZoom: CGFloat = 0.5
-    private static let maxZoom: CGFloat = 3.0
+    private static let maxZoom: CGFloat = 6.0
 
     private var scenes: [SceneOutlineScene] { wizard.orderedScenes }
 
@@ -55,7 +57,7 @@ struct StoryClockView: View {
             if !scenes.isEmpty {
                 HStack(spacing: 10) {
                     Button {
-                        withAnimation(.easeInOut(duration: 0.15)) { zoom = max(Self.minZoom, zoom - 0.25) }
+                        withAnimation(.easeInOut(duration: 0.15)) { zoom = max(Self.minZoom, zoom / 1.3) }
                     } label: {
                         Image(systemName: "minus.magnifyingglass")
                     }
@@ -66,10 +68,10 @@ struct StoryClockView: View {
                     Text("\(Int(zoom * 100))%")
                         .font(.system(size: settings.scaled(10), weight: .medium))
                         .foregroundStyle(.secondary)
-                        .frame(width: 40)
+                        .frame(width: 44)
 
                     Button {
-                        withAnimation(.easeInOut(duration: 0.15)) { zoom = min(Self.maxZoom, zoom + 0.25) }
+                        withAnimation(.easeInOut(duration: 0.15)) { zoom = min(Self.maxZoom, zoom * 1.3) }
                     } label: {
                         Image(systemName: "plus.magnifyingglass")
                     }
@@ -176,14 +178,20 @@ struct StoryClockView: View {
             .scaleEffect(zoom)
             .offset(panOffset)
             .clipped()
-            // Scroll-wheel zoom.
+            // Pinch zoom — anchored on the gesture so the point under the
+            // fingers stays put while zooming.
             .gesture(
                 MagnifyGesture()
                     .onChanged { value in
-                        let newZoom = zoom * value.magnification
+                        if value.magnification == 1 { gestureZoomBase = zoom }
+                        let newZoom = gestureZoomBase * value.magnification
                         zoom = min(max(newZoom, Self.minZoom), Self.maxZoom)
                     }
+                    .onEnded { _ in
+                        gestureZoomBase = zoom
+                    }
             )
+            // Drag to pan when zoomed in.
             .simultaneousGesture(
                 DragGesture()
                     .onChanged { value in
@@ -297,15 +305,15 @@ struct StoryClockView: View {
             // Short description + closure badge.
             VStack(alignment: isRightSide ? .leading : .trailing, spacing: 2) {
                 Text(shortDescription(for: scene))
-                    .font(.system(size: 8.5, weight: .medium))
+                    .font(.system(size: 9.5, weight: .medium))
                     .foregroundStyle(.primary)
-                    .lineLimit(2)
+                    .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(isRightSide ? .leading : .trailing)
 
                 closureBadge(closure, tint: tint)
             }
-            .frame(width: 92, alignment: isRightSide ? .leading : .trailing)
+            .frame(width: 110, alignment: isRightSide ? .leading : .trailing)
             .position(labelPoint)
         }
         .help("\(index). \(scene.title)\n\(scene.summary)")
@@ -319,7 +327,7 @@ struct StoryClockView: View {
             let firstSentence = summary.components(separatedBy: CharacterSet(charactersIn: ".!?"))
                 .first { !$0.trimmingCharacters(in: .whitespaces).isEmpty } ?? summary
             let trimmed = firstSentence.trimmingCharacters(in: .whitespaces)
-            return trimmed.count > 60 ? String(trimmed.prefix(57)) + "…" : trimmed
+            return trimmed.count > 80 ? String(trimmed.prefix(77)) + "…" : trimmed
         }
         let title = scene.title.trimmingCharacters(in: .whitespacesAndNewlines)
         return title.isEmpty ? "Untitled scene" : title
