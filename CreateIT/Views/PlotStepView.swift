@@ -90,8 +90,27 @@ struct PlotStepView: View {
                     .controlSize(.small)
                     .disabled(!ai.isConfigured)
                 }
-                TextField("One sentence: who wants what, and what's in the way?", text: $wizard.logline)
-                    .textFieldStyle(.roundedBorder)
+                TextEditor(text: $wizard.logline)
+                    .font(.system(size: settings.scaled(13)))
+                    .scrollContentBackground(.hidden)
+                    .frame(minHeight: 110, idealHeight: 140, maxHeight: 170)
+                    .padding(6)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(Color(nsColor: .textBackgroundColor)))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.12)))
+                    .overlay(alignment: .topLeading) {
+                        if wizard.logline.isEmpty {
+                            Text("Who wants what, and what's in the way? A few lines is fine.")
+                                .font(.system(size: settings.scaled(13)))
+                                .foregroundStyle(.tertiary)
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 13)
+                                .allowsHitTesting(false)
+                        }
+                    }
             }
 
             VStack(alignment: .leading, spacing: 8) {
