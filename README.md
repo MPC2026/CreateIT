@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.4b5**
+> **v3.4b6**
 >
 > *Published December 15, 2026*
 >
-> > The logline field on the plot page is now a multi-line editor — room for 5-7 lines instead of a single line.
+> > Spell check is now on everywhere: beat text, scene summaries, scene titles, plot, logline, and all other text inputs.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.4b5)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.4b6)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
