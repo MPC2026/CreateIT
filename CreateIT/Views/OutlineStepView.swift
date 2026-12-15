@@ -1948,6 +1948,8 @@ private struct SceneSummaryTextEditor: NSViewRepresentable {
         textView.drawsBackground = true
         textView.backgroundColor = .textBackgroundColor
         textView.font = NSFont.preferredFont(forTextStyle: .body)
+        textView.isContinuousSpellCheckingEnabled = true
+        textView.isGrammarCheckingEnabled = true
         
         // Set left alignment
         let paragraphStyle = NSMutableParagraphStyle()

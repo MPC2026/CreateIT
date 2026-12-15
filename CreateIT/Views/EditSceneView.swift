@@ -485,6 +485,9 @@ struct LeftAlignedTextEditor: NSViewRepresentable {
         textView.font = NSFont.preferredFont(forTextStyle: .callout)
         textView.string = text
         textView.delegate = context.coordinator
+        textView.isContinuousSpellCheckingEnabled = true
+        textView.isGrammarCheckingEnabled = true
+        textView.allowsUndo = true
 
         // Set left alignment
         let paragraphStyle = NSMutableParagraphStyle()
