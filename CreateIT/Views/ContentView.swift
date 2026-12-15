@@ -194,8 +194,10 @@ struct ContentView: View {
                     Text("CreateIT")
                         .font(.system(size: settings.scaled(24), weight: .heavy, design: .rounded))
                     Text("Story Workspace by MPC")
-                        .font(.system(size: settings.scaled(10), weight: .medium))
+                        .font(.system(size: settings.scaled(8), weight: .medium))
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                 }
             }
             .frame(width: 200, alignment: .leading)
