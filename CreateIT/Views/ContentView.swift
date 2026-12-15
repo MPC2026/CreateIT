@@ -193,7 +193,7 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("CreateIT")
                         .font(.system(size: settings.scaled(24), weight: .heavy, design: .rounded))
-                    Text("Story workspace")
+                    Text("Story Workspace by MPC")
                         .font(.system(size: settings.scaled(10), weight: .medium))
                         .foregroundStyle(.secondary)
                 }
