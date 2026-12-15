@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.4b2**
+> **v3.4b3**
 >
-> *Published December 14, 2026*
+> *Published December 15, 2026*
 >
-> > Cleaned up the sidebar: the 'N archived projects' link under the project list is gone — the archive sheet now lives only in the ⋯ dropdown next to My Projects.
+> > Title now reads 'Story Workspace by MPC'. Also bumps the update-readme workflow actions (checkout@v5, github-script@v8) to clear the Node.js 20 deprecation warnings.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.4b2)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.4b3)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
