@@ -1,5 +1,18 @@
 import SwiftUI
 
+/// Where the writer's projects live.
+enum StorageMode: String, Codable, CaseIterable {
+    case local
+    case online
+
+    var label: String {
+        switch self {
+        case .local: return "On This Mac"
+        case .online: return "Online (CreateIT)"
+        }
+    }
+}
+
 /// App-wide appearance settings. Persisted in UserDefaults so the chosen
 /// text scale survives relaunches.
 @MainActor
@@ -7,6 +20,13 @@ final class AppSettings: ObservableObject {
 
     /// Multiplier applied to all app text. 1.0 = default size.
     @AppStorage("app.textScale") var textScale: Double = 1.0
+
+    /// Where projects are stored. `.local` = on this Mac only (v3 behavior,
+    /// the default). `.online` = synced to the CreateIT API.
+    @AppStorage("storage.mode") var storageMode: StorageMode = .local
+
+    /// When online storage is on, also keep a local copy as backup.
+    @AppStorage("storage.backupLocally") var backupLocally: Bool = true
 
     static let minScale = 0.85
     static let maxScale = 1.6
@@ -101,6 +121,28 @@ struct AppSettingsView: View {
                 .background(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .fill(Color(nsColor: .controlBackgroundColor)))
+            }
+
+            // Storage section — only meaningful when signed in.
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Storage").font(.headline)
+                Text("Choose where your projects are kept. Local is the default " +
+                     "and works without an account.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+
+                Picker("", selection: $settings.storageMode) {
+                    ForEach(StorageMode.allCases, id: \.self) { mode in
+                        Text(mode.label).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+
+                if settings.storageMode == .online {
+                    Toggle("Also back up locally", isOn: $settings.backupLocally)
+                        .font(.callout)
+                }
             }
 
             Spacer()

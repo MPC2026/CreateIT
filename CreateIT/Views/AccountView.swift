@@ -9,9 +9,9 @@ struct AccountView: View {
     @State private var name = ""
     @State private var email = ""
     @State private var password = ""
-    @State private var confirmPassword = ""
+    @State private var code = ""
 
-    enum Mode { case login, register }
+    enum Mode { case login, register, confirmCode }
 
     private var canSubmit: Bool {
         let emailOK = email.contains("@") && email.contains(".")
@@ -20,8 +20,9 @@ struct AccountView: View {
         case .login:
             return emailOK && passwordOK
         case .register:
-            return !name.trimmingCharacters(in: .whitespaces).isEmpty
-                && emailOK && passwordOK && password == confirmPassword
+            return !name.trimmingCharacters(in: .whitespaces).isEmpty && emailOK
+        case .confirmCode:
+            return code.count == 6 && passwordOK
         }
     }
 
@@ -29,21 +30,41 @@ struct AccountView: View {
         VStack(alignment: .leading, spacing: 16) {
             header
 
-            Picker("", selection: $mode) {
-                Text("Sign In").tag(Mode.login)
-                Text("Register").tag(Mode.register)
+            if mode != .confirmCode {
+                Picker("", selection: $mode) {
+                    Text("Sign In").tag(Mode.login)
+                    Text("Register").tag(Mode.register)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
 
             VStack(alignment: .leading, spacing: 10) {
                 if mode == .register {
                     field("Name", text: $name, prompt: "Your name")
-                }
-                field("Email", text: $email, prompt: "you@example.com")
-                field("Password", text: $password, prompt: "At least 8 characters", secure: true)
-                if mode == .register {
-                    field("Confirm Password", text: $confirmPassword, prompt: "Repeat the password", secure: true)
+                    field("Email", text: $email, prompt: "you@example.com")
+                } else if mode == .confirmCode {
+                    // Pending-code step: show the email, ask for the code.
+                    HStack(spacing: 6) {
+                        Image(systemName: "envelope.badge")
+                            .foregroundStyle(.tint)
+                        Text("We sent a 6-digit code to \(email)")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                    }
+                    field("Confirmation Code", text: $code, prompt: "6 digits")
+                    field("Password", text: $password, prompt: "At least 8 characters", secure: true)
+                    Button {
+                        Task { await account.resendCode() }
+                    } label: {
+                        Label("Resend Code", systemImage: "arrow.clockwise")
+                            .font(.system(size: 11))
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                } else {
+                    field("Email", text: $email, prompt: "you@example.com")
+                    field("Password", text: $password, prompt: "At least 8 characters", secure: true)
                 }
             }
 
@@ -58,36 +79,6 @@ struct AccountView: View {
                 }
             }
 
-            // Verification banner — shown when signed in but not yet verified.
-            if account.isSignedIn && !account.isEmailVerified {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "envelope.badge.shield.half.filled")
-                            .foregroundStyle(.orange)
-                        Text("Check your email")
-                            .font(.system(size: 12, weight: .semibold))
-                        Spacer()
-                    }
-                    Text("We sent a confirmation link to \(account.user?.email ?? "your email"). " +
-                         "Click it to verify your account.")
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button {
-                        Task { await account.resendVerification() }
-                    } label: {
-                        Label("Resend Email", systemImage: "arrow.clockwise")
-                            .font(.system(size: 11))
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                }
-                .padding(10)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color.orange.opacity(0.10)))
-            }
-
             Button {
                 submit()
             } label: {
@@ -95,14 +86,15 @@ struct AccountView: View {
                     if account.isBusy {
                         ProgressView().controlSize(.small)
                     }
-                    Text(mode == .login ? "Sign In" : "Create Account")
+                    Text(submitTitle)
                         .frame(maxWidth: .infinity)
                 }
             }
             .buttonStyle(.borderedProminent)
             .disabled(!canSubmit || account.isBusy)
 
-            Text("Your account syncs projects to the cloud so you can collaborate later.")
+            Text("Your account syncs projects to the cloud so you can collaborate later. " +
+                 "Everything works locally without an account.")
                 .font(.system(size: 10))
                 .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -116,7 +108,7 @@ struct AccountView: View {
             Image(systemName: "person.crop.circle.fill")
                 .font(.title2)
                 .foregroundStyle(.tint)
-            Text(mode == .login ? "Account" : "Create Account")
+            Text(headerTitle)
                 .font(.title2.weight(.bold))
             Spacer()
             Button { dismiss() } label: {
@@ -125,6 +117,22 @@ struct AccountView: View {
                     .foregroundStyle(.secondary)
             }
             .buttonStyle(.plain)
+        }
+    }
+
+    private var headerTitle: String {
+        switch mode {
+        case .login: return "Account"
+        case .register: return "Create Account"
+        case .confirmCode: return "Check Your Email"
+        }
+    }
+
+    private var submitTitle: String {
+        switch mode {
+        case .login: return "Sign In"
+        case .register: return "Send Code"
+        case .confirmCode: return "Create Account"
         }
     }
 
@@ -152,8 +160,10 @@ struct AccountView: View {
             case .login:
                 ok = await account.login(email: email, password: password)
             case .register:
-                ok = await account.register(
-                    name: name, email: email, password: password)
+                ok = await account.startRegistration(name: name, email: email)
+                if ok { mode = .confirmCode }
+            case .confirmCode:
+                ok = await account.confirmRegistration(code: code, password: password)
             }
             if ok { dismiss() }
         }

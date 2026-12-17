@@ -52,6 +52,7 @@
 		A2D0E83DCDAE95B3CB6C5F86 /* UpdateCenterView.swift.bak5 in Resources */ = {isa = PBXBuildFile; fileRef = 95D49AD4470402A3B62488DA /* UpdateCenterView.swift.bak5 */; };
 		A311E832EC3D4D0E8961D851 /* SampleLibrary.swift.backup in Resources */ = {isa = PBXBuildFile; fileRef = 5B6F001DDFE207BE9063983F /* SampleLibrary.swift.backup */; };
 		A382D14B704B5EB44B0C5920 /* SaveTheCatNative.fdxt in Resources */ = {isa = PBXBuildFile; fileRef = 0D5BB50CE5322510C3FEC41B /* SaveTheCatNative.fdxt */; };
+		A7E944593219A4ED23E5F30E /* CollaboratorsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEB5A2DBB46B051B4E5ED260 /* CollaboratorsView.swift */; };
 		A92B101BB1775A77DFB92299 /* TemplateLibrarySidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBF1825E5B57FB2FBBD60A5F /* TemplateLibrarySidebarView.swift */; };
 		A96E2E760370C5D31559A47C /* AppInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC164401EB304C3DC069F8C5 /* AppInfo.swift */; };
 		AB7F50B643F5875246AEDA4A /* GitHubUpdateService.swift.backup2 in Resources */ = {isa = PBXBuildFile; fileRef = B267B4607BC379F684C2A507 /* GitHubUpdateService.swift.backup2 */; };
@@ -140,6 +141,7 @@
 		F3C4DF6B964D3434DA952F2F /* AIAssistant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIAssistant.swift; sourceTree = "<group>"; };
 		F5293F19460A261E786989FA /* UpdateCenterView.swift.bak6 */ = {isa = PBXFileReference; path = UpdateCenterView.swift.bak6; sourceTree = "<group>"; };
 		F647E79C09775169A3B3D1A4 /* FinalDraftStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinalDraftStepView.swift; sourceTree = "<group>"; };
+		FEB5A2DBB46B051B4E5ED260 /* CollaboratorsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollaboratorsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -244,6 +246,7 @@
 				4469044A118C4729536036F6 /* ArchiveView.swift */,
 				D2F76A65186C9CC92CF62B97 /* BackupRestoreView.swift */,
 				1C7535FD11B0991BE68C99BF /* BeatDetailView.swift */,
+				FEB5A2DBB46B051B4E5ED260 /* CollaboratorsView.swift */,
 				05ABD7B2FDFDC98B6CB2C6DF /* Components.swift */,
 				EF36BF2EE7E3FB08ECFA72CB /* ContentView.swift */,
 				EFBAC91AF589902B7590E584 /* ContentView.swift.bak3 */,
@@ -394,6 +397,7 @@
 				81DF55C65EE613E5047CE6F0 /* Beat.swift in Sources */,
 				102DC075DD7D19FDCD60950D /* BeatDetailView.swift in Sources */,
 				D7E2D21BB93ECEDA30DEA0DA /* BeatSheetPDFExporter.swift in Sources */,
+				A7E944593219A4ED23E5F30E /* CollaboratorsView.swift in Sources */,
 				71BF9BE7319AB400233516C8 /* Components.swift in Sources */,
 				E7878C8B6FAFC3176C9A6102 /* ContentView.swift in Sources */,
 				5C6E2F228BDABF91D444086E /* CreateITApp.swift in Sources */,
@@ -468,7 +472,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -527,7 +531,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
