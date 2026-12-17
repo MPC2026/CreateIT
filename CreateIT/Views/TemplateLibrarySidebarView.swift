@@ -4,6 +4,7 @@ struct TemplateLibrarySidebarView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var library: TemplateLibraryStore
+    @EnvironmentObject private var account: AccountStore
     @State private var deleteCandidate: SavedTemplate?
     @State private var recentlyLoadedTemplateID: UUID?
     @State private var showLoadedToast = false
@@ -11,6 +12,7 @@ struct TemplateLibrarySidebarView: View {
     @State private var isProcessingBackup = false
     @State private var showRestoreAlert = false
     @State private var showProjectArchive = false
+    @State private var showCollaborators = false
     @State private var archivedDeleteCandidate: ArchivedProject?
 
     var body: some View {
@@ -97,6 +99,27 @@ struct TemplateLibrarySidebarView: View {
         .sheet(isPresented: $showProjectArchive) {
             ProjectArchiveSheet()
         }
+        .sheet(isPresented: $showCollaborators) {
+            if let template = library.selectedTemplate {
+                CollaboratorsView(project: APIProject(
+                    id: 0,
+                    title: template.displayTitle,
+                    logline: nil,
+                    plot: nil,
+                    structure: nil,
+                    medium: nil,
+                    runtime: nil,
+                    genres: nil,
+                    updatedAt: nil
+                ))
+            } else {
+                CollaboratorsView(project: APIProject(
+                    id: 0, title: "", logline: nil, plot: nil,
+                    structure: nil, medium: nil, runtime: nil,
+                    genres: nil, updatedAt: nil
+                ))
+            }
+        }
         .overlay(alignment: .bottom) {
             if showLoadedToast {
                 Text("Loaded \(loadedToastTitle)")
@@ -169,6 +192,13 @@ struct TemplateLibrarySidebarView: View {
                         Label("Archived Projects…", systemImage: "archivebox")
                     }
                     .disabled(library.projectArchive.isEmpty)
+                    Divider()
+                    Button {
+                        showCollaborators = true
+                    } label: {
+                        Label("Collaborators…", systemImage: "person.2")
+                    }
+                    .disabled(!account.isSignedIn || library.selectedTemplate == nil)
                 } label: {
                     Image(systemName: "ellipsis.circle")
                         .font(.system(size: settings.scaled(14)))

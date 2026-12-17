@@ -27,15 +27,54 @@ final class AccountStore: ObservableObject {
     /// True when the signed-in user's email has been confirmed.
     var isEmailVerified: Bool { user?.verified ?? false }
 
+    /// The email awaiting a confirmation code (pending-first registration).
+    @Published var pendingEmail: String?
+
     // MARK: - Actions
 
-    func register(name: String, email: String, password: String) async -> Bool {
+    /// Registration step 1: name + email. The API emails a 6-digit code;
+    /// nothing is stored in `users` yet.
+    func startRegistration(name: String, email: String) async -> Bool {
         isBusy = true
         errorMessage = nil
         defer { isBusy = false }
         do {
-            let response = try await client.register(name: name, email: email, password: password)
+            try await client.startRegistration(name: name, email: email)
+            pendingEmail = email
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    /// Registration step 2: confirm the 6-digit code and choose the password.
+    func confirmRegistration(code: String, password: String) async -> Bool {
+        isBusy = true
+        errorMessage = nil
+        defer { isBusy = false }
+        guard let email = pendingEmail else {
+            errorMessage = "No pending registration. Start again."
+            return false
+        }
+        do {
+            let response = try await client.confirmRegistration(
+                email: email, code: code, password: password)
             adopt(response)
+            pendingEmail = nil
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    /// Resends the confirmation code to the pending email.
+    func resendCode() async -> Bool {
+        guard let pendingEmail else { return false }
+        errorMessage = nil
+        do {
+            try await client.resendCode(email: pendingEmail)
             return true
         } catch {
             errorMessage = error.localizedDescription
@@ -65,6 +104,7 @@ final class AccountStore: ObservableObject {
         }
         user = nil
         token = nil
+        pendingEmail = nil
         defaults.removeObject(forKey: "account.token")
         defaults.removeObject(forKey: "account.user")
     }
@@ -80,19 +120,6 @@ final class AccountStore: ObservableObject {
             if case APIError.http(401, _) = error {
                 logout()
             }
-        }
-    }
-
-    /// Resends the verification email; returns true on success.
-    func resendVerification() async -> Bool {
-        guard let token else { return false }
-        errorMessage = nil
-        do {
-            _ = try await client.resendVerification(token: token)
-            return true
-        } catch {
-            errorMessage = error.localizedDescription
-            return false
         }
     }
 

@@ -14,6 +14,24 @@ struct APIUser: Codable, Equatable {
     }
 }
 
+/// A project row from the API.
+struct APIProject: Codable, Equatable {
+    let id: Int
+    var title: String
+    var logline: String?
+    var plot: String?
+    var structure: String?
+    var medium: String?
+    var runtime: String?
+    var genres: [String]?
+    var updatedAt: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, logline, plot, structure, medium, runtime, genres
+        case updatedAt = "updated_at"
+    }
+}
+
 /// Lightweight errors for the account layer.
 enum APIError: LocalizedError {
     case badURL
@@ -36,6 +54,9 @@ enum APIError: LocalizedError {
 /// (https://createit.michaelpcox.com/api).
 struct APIClient {
     var baseURL: URL
+
+    /// Exposed so views can call endpoints without threading the client.
+    static let shared = APIClient()
 
     init(baseURL: URL = URL(string: "https://createit.nitws.com/api")!) {
         self.baseURL = baseURL
@@ -100,13 +121,26 @@ struct APIClient {
         var verified: Bool?
     }
 
-    func register(name: String, email: String, password: String) async throws -> AuthResponse {
-        try await send(
+    /// Step 1: name + email only. Sends a confirmation code; nothing is
+    /// stored in `users` yet.
+    func startRegistration(name: String, email: String) async throws {
+        struct Message: Codable { let message: String }
+        let _: Message = try await send(
             "auth/register",
             method: "POST",
+            body: ["name": name, "email": email]
+        )
+    }
+
+    /// Step 2: confirm with the 6-digit code + choose the password.
+    /// Creates the real user and returns the token.
+    func confirmRegistration(email: String, code: String, password: String) async throws -> AuthResponse {
+        try await send(
+            "auth/register/confirm",
+            method: "POST",
             body: [
-                "name": name,
                 "email": email,
+                "code": code,
                 "password": password,
                 "password_confirmation": password,
             ],
@@ -132,10 +166,83 @@ struct APIClient {
         let _: Empty = try await send("auth/logout", method: "POST", token: token)
     }
 
-    /// Resend the verification email to the signed-in user.
-    func resendVerification(token: String) async throws {
+    /// Resend the verification code to the pending email.
+    func resendCode(email: String) async throws {
         struct Message: Codable { let message: String }
         let _: Message = try await send(
-            "email/verification-notification", method: "POST", token: token)
+            "auth/register/resend",
+            method: "POST",
+            body: ["email": email]
+        )
+    }
+
+    // MARK: - Projects
+
+    func projects(token: String) async throws -> [APIProject] {
+        try await send("projects", token: token)
+    }
+
+    func createProject(token: String, body: [String: Any]) async throws -> APIProject {
+        try await send("projects", method: "POST", body: body, token: token)
+    }
+
+    func updateProject(token: String, id: Int, body: [String: Any]) async throws -> APIProject {
+        try await send("projects/\(id)", method: "PUT", body: body, token: token)
+    }
+
+    func deleteProject(token: String, id: Int) async throws {
+        struct Empty: Codable {}
+        let _: Empty = try await send("projects/\(id)", method: "DELETE", token: token)
+    }
+
+    // MARK: - Collaborators
+
+    /// A collaborator row (user + pivot status/role).
+    struct APICollaborator: Codable, Equatable, Identifiable {
+        let id: Int
+        var name: String
+        var email: String
+        var role: String?
+        var status: String?
+    }
+
+    func collaborators(token: String, projectID: Int) async throws -> [APICollaborator] {
+        try await send("projects/\(projectID)/collaborators", token: token)
+    }
+
+    /// Invite a user by email. 404 = no user with that email yet.
+    func inviteCollaborator(token: String, projectID: Int, email: String, role: String = "editor") async throws -> [APICollaborator] {
+        try await send(
+            "projects/\(projectID)/collaborators",
+            method: "POST",
+            body: ["email": email, "role": role],
+            token: token
+        )
+    }
+
+    func removeCollaborator(token: String, projectID: Int, userID: Int) async throws {
+        struct Message: Codable { let message: String }
+        let _: Message = try await send(
+            "projects/\(projectID)/collaborators/\(userID)",
+            method: "DELETE",
+            token: token
+        )
+    }
+
+    func acceptInvitation(token: String, projectID: Int, userID: Int) async throws -> [APICollaborator] {
+        try await send(
+            "projects/\(projectID)/collaborators/\(userID)/accept",
+            method: "POST",
+            token: token
+        )
+    }
+
+    func declineInvitation(token: String, projectID: Int, userID: Int) async throws {
+        struct Message: Codable { let message: String }
+        let _: Message = try await send(
+            "projects/\(projectID)/collaborators/\(userID)/decline",
+            method: "POST",
+            token: token
+        )
     }
 }
