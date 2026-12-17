@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b2**
+> **CreateIT v4.0b3**
 >
 > *Published December 17, 2026*
 >
-> > Version 4.0! User accounts are live: register or sign in from the person icon next to the My Projects dropdown. Accounts sync with the CreateIT API at createit.nitws.com, with email verification (check your inbox for the confirmation link, or hit Resend in the account sheet).
+> > Pending-first registration (email code flow), local/online storage choice, collaborators UI. Server SMTP fixed (smtp.nitws.com:587).
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b2)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b3)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
