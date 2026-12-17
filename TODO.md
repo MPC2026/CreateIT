@@ -44,6 +44,22 @@
 - [x] xcodegen generate → bump build (3) → clean build → create_dmg.sh (v4.0b3)
 - [x] git commit/tag/push → gh release create (v4.0b3 published)
 
+### 7. App: change tracking (local + collaborator updates) — BUILT 2026-12-17
+- [x] `ChangeTracker` (Support/ChangeTracker.swift): per-project baseline
+      snapshots; every save that differs records a `ChangeRecord` with a
+      diff summary ("Plot updated · 3 beats edited"); persisted in UserDefaults.
+- [x] `ChangeHistoryView` (Views/ChangeHistoryView.swift): list of all
+      pending changes with Revert (current state saved first so revert is
+      undoable), "Clear Changes" (empties list, keeps baseline), and
+      "Lock In" (current state becomes baseline + clears list — SAFE).
+- [x] Sidebar: clock badge with pending count + per-project pencil badge;
+      "Change History…" in the ellipsis menu.
+- [x] Collaborator-sourced changes tagged `COLLABORATOR` (purple badge);
+      `recordCollaboratorUpdate()` ready for when live project sync lands.
+- [ ] NOTE: collaborator detection is wired but full project sync (pull
+      from API) is still stubbed — task 5's open item. When sync lands,
+      call `changeTracker.recordCollaboratorUpdate(for:)` after pulling.
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).

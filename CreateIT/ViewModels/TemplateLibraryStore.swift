@@ -347,13 +347,20 @@ final class TemplateLibraryStore: ObservableObject {
         return templates.first(where: { $0.id == selectedTemplateID })
     }
 
-    func saveCurrent(from wizard: WizardState) {
+    /// Change tracker installed by the app. When set, every save records a
+    /// change against the project's baseline so the writer can see what
+    /// changed, revert, or lock it in.
+    weak var changeTracker: ChangeTracker?
+
+    func saveCurrent(from wizard: WizardState, source: ChangeSource = .local) {
+        var isNew = false
         if let selectedTemplateID, let index = templates.firstIndex(where: { $0.id == selectedTemplateID }) {
             templates[index].update(from: wizard)
         } else {
             let saved = SavedTemplate(from: wizard)
             templates.insert(saved, at: 0)
             selectedTemplateID = saved.id
+            isNew = true
         }
         // Adopt any entities that were added before the project existed
         // (projectID == nil) so they belong to this project, not all of them.
@@ -361,6 +368,11 @@ final class TemplateLibraryStore: ObservableObject {
         sortTemplates()
         persist()
         wizard.markSaved()  // Mark state as saved after successful persistence.
+
+        // Record the change for the change tracker (badges, revert, lock-in).
+        if let tracker = changeTracker, let selectedTemplate {
+            tracker.recordChange(for: selectedTemplate, isNew: isNew, source: source)
+        }
     }
 
     /// Assigns the current project to every entity that has no project yet.
@@ -509,6 +521,19 @@ final class TemplateLibraryStore: ObservableObject {
                 sortTemplates()
             }
         }
+    }
+
+    /// Persists the library to disk. Exposed so views (e.g. the change
+    /// history revert flow) can save after mutating templates directly.
+    func persistLibrary() {
+        persist()
+    }
+
+    /// Replaces the stored copy of a project (used by the revert flow).
+    func replaceTemplate(_ template: SavedTemplate) {
+        guard let index = templates.firstIndex(where: { $0.id == template.id }) else { return }
+        templates[index] = template
+        persist()
     }
 
     private func persist() {
