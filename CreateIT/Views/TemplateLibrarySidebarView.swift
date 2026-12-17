@@ -5,6 +5,7 @@ struct TemplateLibrarySidebarView: View {
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var library: TemplateLibraryStore
     @EnvironmentObject private var account: AccountStore
+    @EnvironmentObject private var changeTracker: ChangeTracker
     @State private var deleteCandidate: SavedTemplate?
     @State private var recentlyLoadedTemplateID: UUID?
     @State private var showLoadedToast = false
@@ -13,6 +14,7 @@ struct TemplateLibrarySidebarView: View {
     @State private var showRestoreAlert = false
     @State private var showProjectArchive = false
     @State private var showCollaborators = false
+    @State private var showChangeHistory = false
     @State private var archivedDeleteCandidate: ArchivedProject?
 
     var body: some View {
@@ -99,6 +101,9 @@ struct TemplateLibrarySidebarView: View {
         .sheet(isPresented: $showProjectArchive) {
             ProjectArchiveSheet()
         }
+        .sheet(isPresented: $showChangeHistory) {
+            ChangeHistoryView()
+        }
         .sheet(isPresented: $showCollaborators) {
             if let template = library.selectedTemplate {
                 CollaboratorsView(project: APIProject(
@@ -177,6 +182,9 @@ struct TemplateLibrarySidebarView: View {
                 // Account button
                 AccountStatusView()
 
+                // Change-history badge — visible when anything is pending.
+                changeBadgeButton
+
                 // Backup/Restore/Archive dropdown
                 Menu {
                     Button(action: { Task { await performBackup() } }) {
@@ -199,6 +207,12 @@ struct TemplateLibrarySidebarView: View {
                         Label("Collaborators…", systemImage: "person.2")
                     }
                     .disabled(!account.isSignedIn || library.selectedTemplate == nil)
+                    Divider()
+                    Button {
+                        showChangeHistory = true
+                    } label: {
+                        Label("Change History…", systemImage: "clock.arrow.circlepath")
+                    }
                 } label: {
                     Image(systemName: "ellipsis.circle")
                         .font(.system(size: settings.scaled(14)))
@@ -210,6 +224,32 @@ struct TemplateLibrarySidebarView: View {
                 .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
         }
+    }
+
+    /// Small bell-style badge showing pending changes; opens the change
+    /// history sheet when tapped.
+    private var changeBadgeButton: some View {
+        Button {
+            showChangeHistory = true
+        } label: {
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: "clock.arrow.circlepath")
+                    .font(.system(size: settings.scaled(12)))
+                    .foregroundStyle(.secondary)
+                if changeTracker.totalPending > 0 {
+                    Text("\(changeTracker.totalPending)")
+                        .font(.system(size: 8, weight: .bold))
+                        .padding(3)
+                        .background(Circle().fill(.orange))
+                        .foregroundStyle(.white)
+                        .offset(x: 6, y: -5)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .help(changeTracker.totalPending > 0
+              ? "\(changeTracker.totalPending) pending change(s) — click to review"
+              : "Change history")
     }
 
     private func performBackup() async {
@@ -256,6 +296,13 @@ struct TemplateLibrarySidebarView: View {
                         .font(.system(size: settings.scaled(13)))
                         .foregroundStyle(.primary)
                     Spacer()
+                    // Pending-change indicator for this project.
+                    if changeTracker.pendingCount(for: template.id) > 0 {
+                        Image(systemName: "pencil.circle.fill")
+                            .font(.system(size: settings.scaled(10)))
+                            .foregroundStyle(.orange)
+                            .help("\(changeTracker.pendingCount(for: template.id)) pending change(s)")
+                    }
                     if library.selectedTemplateID == template.id {
                         Text("Open")
                             .font(.system(size: settings.scaled(10), weight: .bold))

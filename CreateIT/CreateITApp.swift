@@ -9,6 +9,7 @@ struct CreateITApp: App {
     @StateObject private var templateLibrary = TemplateLibraryStore()
     @StateObject private var appSettings = AppSettings()
     @StateObject private var account = AccountStore()
+    @StateObject private var changeTracker = ChangeTracker()
 
     var body: some Scene {
         WindowGroup {
@@ -19,6 +20,7 @@ struct CreateITApp: App {
                 .environmentObject(templateLibrary)
                 .environmentObject(appSettings)
                 .environmentObject(account)
+                .environmentObject(changeTracker)
                 .task {
                     // Re-validate the stored account token in the background.
                     await account.refreshIfNeeded()
@@ -27,6 +29,9 @@ struct CreateITApp: App {
                     wizard.onAutoSave = {
                         templateLibrary.saveCurrent(from: wizard)
                     }
+                    // Wire the change tracker into the library so every save
+                    // records a change (badges, revert, lock-in).
+                    templateLibrary.changeTracker = changeTracker
                     // Proactively check for updates in the background so the
                     // writer is told when a new release exists.
                     updates.startBackgroundChecks()
