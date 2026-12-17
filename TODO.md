@@ -40,9 +40,9 @@
       CollaboratorsView takes an APIProject with id 0; wire real project IDs
       when project sync lands.
 
-### 6. Build, bump, upload
-- [ ] xcodegen generate → bump build → clean build → create_dmg.sh
-- [ ] git commit/tag/push → gh release create
+### 6. Build, bump, upload — DONE 2026-12-17
+- [x] xcodegen generate → bump build (3) → clean build → create_dmg.sh (v4.0b3)
+- [x] git commit/tag/push → gh release create (v4.0b3 published)
 
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
