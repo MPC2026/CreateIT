@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v3.4b6**
+> **v4.0b2**
 >
-> *Published December 15, 2026*
+> *Published December 17, 2026*
 >
-> > Spell check is now on everywhere: beat text, scene summaries, scene titles, plot, logline, and all other text inputs.
+> > Version 4.0! User accounts are live: register or sign in from the person icon next to the My Projects dropdown. Accounts sync with the CreateIT API at createit.nitws.com, with email verification (check your inbox for the confirmation link, or hit Resend in the account sheet).
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v3.4b6)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b2)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
