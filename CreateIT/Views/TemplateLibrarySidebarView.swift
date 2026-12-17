@@ -151,6 +151,9 @@ struct TemplateLibrarySidebarView: View {
                     .background(Capsule().fill(Color.accentColor.opacity(0.16)))
                     .foregroundStyle(.tint)
                 
+                // Account button
+                AccountStatusView()
+
                 // Backup/Restore/Archive dropdown
                 Menu {
                     Button(action: { Task { await performBackup() } }) {

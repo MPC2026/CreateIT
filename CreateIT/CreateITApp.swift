@@ -8,6 +8,7 @@ struct CreateITApp: App {
     @StateObject private var updates = GitHubUpdateService()
     @StateObject private var templateLibrary = TemplateLibraryStore()
     @StateObject private var appSettings = AppSettings()
+    @StateObject private var account = AccountStore()
 
     var body: some Scene {
         WindowGroup {
@@ -17,7 +18,10 @@ struct CreateITApp: App {
                 .environmentObject(updates)
                 .environmentObject(templateLibrary)
                 .environmentObject(appSettings)
+                .environmentObject(account)
                 .task {
+                    // Re-validate the stored account token in the background.
+                    await account.refreshIfNeeded()
                     // Auto-save: persist the project whenever content changes,
                     // so the writer never sees a save prompt.
                     wizard.onAutoSave = {
