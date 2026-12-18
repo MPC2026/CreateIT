@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b25**
+> **v4.0b26**
 >
 > *Published December 18, 2026*
 >
-> > Update fix: the Terminal window now closes reliably after an update — the script finds its own window by matching the command and closes it, with the parent-shell kill as fallback (Terminate? alert if Terminal is set to keep the window).
+> > Fixes 'Unexpected server response' when confirming the registration code: APIUser now decodes leniently (verified/email_verified_at optional), so a response missing those keys no longer fails the whole decode. Code field placeholder changed from 000000 to ••••••.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b25)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b26)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
