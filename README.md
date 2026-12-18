@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b6**
+> **v4.0b7**
 >
 > *Published December 18, 2026*
 >
-> > Top navbar unified into matching icon buttons (Characters & Locations, AI, Account, Settings); Update Center gains a refresh button.
+> > Per-project Change History and Sync icons on each project row (far right of the name) — pull history and sync status one project at a time.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b6)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b7)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
