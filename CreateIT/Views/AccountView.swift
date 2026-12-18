@@ -211,7 +211,13 @@ struct AccountView: View {
                 ok = await account.login(email: email, password: password)
             case .register:
                 ok = await account.startRegistration(name: name, email: email)
-                if ok { mode = .confirmCode }
+                if ok {
+                    // Stay open on the verify page — do NOT dismiss. The
+                    // writer enters the emailed code here, then sets a
+                    // password to finish creating the account.
+                    mode = .confirmCode
+                    return
+                }
             case .confirmCode:
                 ok = await account.confirmRegistration(code: code, password: password)
             }
