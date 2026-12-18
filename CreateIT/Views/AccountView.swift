@@ -74,8 +74,9 @@ struct AccountView: View {
                             .onSubmit { if canSubmit { submit() } }
                     }
 
-                    Text("Check your inbox (and spam folder) for the code, " +
-                         "type it above, then choose a password.")
+                    Text("Check your inbox (and spam folder) for the code and " +
+                         "enter it within 2 minutes. Then choose a password " +
+                         "to create your account.")
                         .font(.system(size: 10))
                         .foregroundStyle(.tertiary)
                         .fixedSize(horizontal: false, vertical: true)
