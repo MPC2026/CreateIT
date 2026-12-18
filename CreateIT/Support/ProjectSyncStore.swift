@@ -166,11 +166,19 @@ final class ProjectSyncStore: ObservableObject {
 
     /// Decline an invitation (removes the pending pivot row).
     func declineInvitation(_ project: APIProject) async {
-        guard let token = account?.token else { return }
+        guard let token = account?.token else {
+            errorMessage = "Not signed in."
+            return
+        }
+        errorMessage = nil
+        statusMessage = nil
         do {
-            _ = try? await client.declineInvitation(
+            _ = try await client.declineInvitation(
                 token: token, projectID: project.id, userID: account?.user?.id ?? 0)
             await refreshInvitations()
+            statusMessage = "Declined \"\(project.title)\"."
+        } catch {
+            errorMessage = "Decline failed: \(error.localizedDescription)"
         }
     }
 
