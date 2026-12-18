@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b57**
+> **CreateIT v4.0b58**
 >
 > *Published December 18, 2026*
 >
-> > Account page now lets writers enter contact information (phone, street address, city/state/postal/country) and writing-credit details (pen name, website, agency/management, WGA/guild status, prior credits, bio). Everything saves to the server (PUT /api/auth/me) and syncs across collaborators.
+> > Simplified collaboration: one notification bell per project (red when a collaborator changed something). Click it to see their edits in red strikethrough vs yours, then Confirm to accept or Keep Mine. No more manual Push/Pull — collaborated projects sync automatically on every save.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b57)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b58)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
