@@ -7,6 +7,7 @@ struct UpdateCenterView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("github.token") private var githubToken: String = ""
     @State private var isChecking = false
+    @State private var isRefreshing = false
     @State private var showHistory = false
     @State private var didLoad = false
     @State private var showInstallConfirmation = false
@@ -121,6 +122,20 @@ struct UpdateCenterView: View {
             }
 
             Spacer()
+
+            // Refresh — re-fetches releases + commits from GitHub.
+            Button {
+                Task { await refreshFromGitHub() }
+            } label: {
+                if isRefreshing {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Image(systemName: "arrow.clockwise")
+                }
+            }
+            .buttonStyle(.bordered)
+            .help("Refresh from GitHub")
+            .disabled(isRefreshing)
         }
     }
 
@@ -413,6 +428,13 @@ struct UpdateCenterView: View {
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(Color(nsColor: .controlBackgroundColor)))
+    }
+
+    /// Re-fetches releases and commits from GitHub without installing.
+    private func refreshFromGitHub() async {
+        isRefreshing = true
+        await service.refresh()
+        isRefreshing = false
     }
 
     private func startUpdateCheck() {
