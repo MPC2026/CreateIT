@@ -208,35 +208,44 @@ struct ContentView: View {
 
             Spacer(minLength: 8)
 
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
+                // Characters & Locations — single icon button.
                 Button {
                     showStoryEntities = true
                 } label: {
-                    Label("Characters & Locations", systemImage: "person.2.circlepath")
-                        .font(.system(size: settings.scaled(11)))
+                    Image(systemName: "person.2.circlepath")
+                        .font(.system(size: settings.scaled(14), weight: .medium))
+                        .frame(width: 22, height: 22)
                 }
+                .buttonStyle(.plain)
                 .help("Characters & Locations")
 
+                // AI — icon button, green tint when connected.
                 Button {
                     showAISettings = true
                 } label: {
-                    Label("AI", systemImage: aiSymbol)
+                    Image(systemName: aiSymbol)
+                        .font(.system(size: settings.scaled(14), weight: .medium))
+                        .frame(width: 22, height: 22)
                 }
+                .buttonStyle(.plain)
                 .help(aiHelp)
-                .tint(aiConnected ? .green : nil)
+                .foregroundStyle(aiConnected ? .green : .secondary)
 
-                // Account button — moved here from the projects sidebar.
-                AccountStatusView()
+                // Account — icon button (matches the others).
+                AccountStatusIconButton()
 
+                // Settings gear — icon button, last.
                 Button {
                     showAppSettings = true
                 } label: {
                     Image(systemName: "gearshape")
+                        .font(.system(size: settings.scaled(14), weight: .medium))
+                        .frame(width: 22, height: 22)
                 }
+                .buttonStyle(.plain)
                 .help("Settings — text size and more")
             }
-            .padding(.horizontal, 6)
-            .buttonStyle(.bordered)
             .padding(.top, 1)
         }
         .padding(.horizontal, 14)
