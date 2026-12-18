@@ -192,6 +192,14 @@ struct OutlineStepView: View {
                 }
             }
             .frame(minWidth: 900, idealWidth: 1000, minHeight: 680, idealHeight: 750)
+            // Present identically on every Mac (not just the MacBook Pro).
+            // On smaller screens (e.g. the MacBook Neo) the default sheet
+            // presentation shrank to fit the screen and its rounded corners
+            // clipped the pinned header and footer. `.page` sizing proposes a
+            // fixed page-sized presentation so the scene card looks and
+            // behaves the same everywhere, with the header/footer always
+            // visible.
+            .modifier(SceneSheetSizingModifier())
         }
         .sheet(isPresented: $showStoryClock) {
             StoryClockView()
@@ -2579,5 +2587,19 @@ private struct SceneAssignDropDelegate: DropDelegate {
         draggedSceneID = nil
         normalize()
         return true
+    }
+}
+
+/// Applies `.presentationSizing(.page)` to the scene-edit sheet on macOS 15+,
+/// so the sheet presents at a fixed page size on every Mac instead of
+/// shrinking to fit smaller screens (e.g. the MacBook Neo) where its rounded
+/// corners clipped the pinned header and footer. No-op on macOS 14.
+private struct SceneSheetSizingModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 15.0, *) {
+            content.presentationSizing(.page)
+        } else {
+            content
+        }
     }
 }

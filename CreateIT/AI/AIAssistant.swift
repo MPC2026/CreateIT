@@ -278,7 +278,7 @@ final class AIAssistant: ObservableObject {
 
     /// Builds a client with the current base URL + API key.
     private var client: LMStudioClient {
-        var c = client
+        var c = LMStudioClient(baseURL: baseURL)
         c.apiKey = apiKey
         return c
     }
