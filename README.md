@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b22**
+> **v4.0b23**
 >
 > *Published December 18, 2026*
 >
-> > Change history is now recorded ONLY for collaborated (API-linked) projects. Local-only projects stay local — no history, no badges, no clock/sync icons on their rows.
+> > Registration: the confirmation code now expires in 2 minutes (was 30). The pending row is ephemeral — it only proves the email exists; nothing is saved to users until the code is confirmed and the password is set.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b22)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b23)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
