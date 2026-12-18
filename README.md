@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b46**
+> **CreateIT v4.0b47**
 >
 > *Published December 18, 2026*
 >
-> > Scene card now opens in a standalone NSWindow (title bar, traffic lights, sized to the screen up front) instead of a .sheet — no more rounded-corner clipping of the header and Cancel/Save footer on the MacBook Neo.
+> > Draft Scene with AI now reviews three layers before writing: (1) the beat the scene belongs to, (2) the scene's own current details, and (3) the entire beats + scenes layout of the project — so the drafted scene follows the plot, fits its beat's progression, and slots correctly between neighboring scenes.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b46)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b47)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
