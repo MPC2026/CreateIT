@@ -2285,18 +2285,45 @@ private struct StoryEntitiesList: View {
             }
 
             if kind == .location {
-                // Scene headings: INT./EXT./INT./EXT./I/E./EST. lines.
-                // Location = text after the marker, before the first comma
-                // or dash (which precedes DAY/NIGHT/etc.).
-                let pattern = #"^\s*(INT\.|EXT\.|INT\./EXT\.|INT/EXT\.|I/E\.|EST\.)\s*([A-Z0-9 ,'\-]+?)(?:\s*[-,]|\s*$)"#
+                // Scene headings. They USUALLY start with INT. or EXT. (or
+                // INT./EXT., I/E., EST.) but don't have to — any ALL-CAPS
+                // line that reads like a scene heading counts. The location
+                // is the text after the marker, before the first comma or
+                // dash (which precedes DAY/NIGHT/etc.).
+                let pattern = #"^\s*(?:(INT\.|EXT\.|INT\./EXT\.|INT/EXT\.|I/E\.|EST\.)\s*)?([A-Z0-9][A-Z0-9 ,'’\-]*?)(?:\s*[-,]|\s*$)"#
                 guard let regex = try? NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines]) else { continue }
                 let ns = script as NSString
                 let matches = regex.matches(in: script, options: [], range: NSRange(location: 0, length: ns.length))
+
+                // Words that look like headings but aren't locations.
+                let nonLocationWords: Set<String> = [
+                    "DAY", "NIGHT", "MORNING", "EVENING", "AFTERNOON", "DAWN", "DUSK",
+                    "CONTINUOUS", "LATER", "MOMENTS LATER", "SAME TIME", "THE NEXT DAY",
+                    "THE NEXT MORNING", "THE NEXT NIGHT", "LATER THAT DAY", "LATER THAT NIGHT",
+                    "CUT TO:", "SMASH CUT:", "FADE IN:", "FADE OUT:", "DISSOLVE TO:",
+                    "QUICK CUT:", "MATCH CUT:", "JUMP CUT:", "TIME CUT:", "INTERCUT",
+                    "MAIN TITLE", "END TITLE", "THE END", "CONTINUED:", "MORE",
+                ]
+
                 for match in matches where match.numberOfRanges >= 3 {
-                    let location = ns.substring(with: match.range(at: 2))
+                    let marker = ns.substring(with: match.range(at: 1))
+                    var location = ns.substring(with: match.range(at: 2))
                         .trimmingCharacters(in: .whitespaces)
                         .trimmingCharacters(in: CharacterSet(charactersIn: " -"))
                     guard location.count >= 2 else { continue }
+
+                    // Without an INT/EXT marker, require the line to be
+                    // ALL-CAPS and not a known non-location word.
+                    if marker.isEmpty {
+                        let upper = location.uppercased()
+                        guard upper == location else { continue }   // must be all caps
+                        guard !nonLocationWords.contains(upper) else { continue }
+                        // Require at least 2 words OR a single distinctive word
+                        // (e.g. "KITCHEN", "PARKING LOT") — skip lone short words.
+                        let wordCount = location.split(separator: " ").count
+                        guard wordCount >= 2 || location.count >= 5 else { continue }
+                    }
+
                     found.append(StoryEntity(
                         kind: .location, name: location,
                         notes: "Scene heading in \"\(scene.title)\"",
@@ -2316,7 +2343,7 @@ private struct StoryEntitiesList: View {
         if added == 0 {
             statusMessage = kind == .character
                 ? "No ALL-CAPS character cues found in the scripts."
-                : "No INT/EXT scene headings found in the scripts."
+                : "No scene headings found in the scripts."
         } else {
             statusMessage = "Added \(added) new \(added == 1 ? "entry" : "entries") from your scripts."
         }
