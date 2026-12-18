@@ -31,16 +31,24 @@ struct AccountView: View {
             header
 
             if mode != .confirmCode {
-                Picker("", selection: $mode) {
-                    Text("Sign In").tag(Mode.login)
-                    Text("Register").tag(Mode.register)
+                if account.isSignedIn {
+                    // Already signed in — show the profile page instead of
+                    // forcing a login/register form.
+                    profileBody
+                } else {
+                    Picker("", selection: $mode) {
+                        Text("Sign In").tag(Mode.login)
+                        Text("Register").tag(Mode.register)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                if mode == .register {
+                if account.isSignedIn && mode != .confirmCode {
+                    EmptyView()
+                } else if mode == .register {
                     field("Name", text: $name, prompt: "Your name")
                     field("Email", text: $email, prompt: "you@example.com")
                 } else if mode == .confirmCode {
@@ -107,28 +115,80 @@ struct AccountView: View {
                 }
             }
 
-            Button {
-                submit()
-            } label: {
-                HStack {
-                    if account.isBusy {
-                        ProgressView().controlSize(.small)
+            if !(account.isSignedIn && mode != .confirmCode) {
+                Button {
+                    submit()
+                } label: {
+                    HStack {
+                        if account.isBusy {
+                            ProgressView().controlSize(.small)
+                        }
+                        Text(submitTitle)
+                            .frame(maxWidth: .infinity)
                     }
-                    Text(submitTitle)
-                        .frame(maxWidth: .infinity)
                 }
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(!canSubmit || account.isBusy)
+                .buttonStyle(.borderedProminent)
+                .disabled(!canSubmit || account.isBusy)
 
-            Text("Your account syncs projects to the cloud so you can collaborate later. " +
+                Text("Your account syncs projects to the cloud so you can collaborate later. " +
+                     "Everything works locally without an account.")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.tertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(20)
+        .frame(minWidth: 420, idealWidth: 460, minHeight: 420, idealHeight: 480)
+    }
+
+    /// Profile body shown inside AccountView when already signed in —
+    /// avoids bouncing a signed-in user back to the login form.
+    private var profileBody: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                Image(systemName: "person.crop.circle.fill")
+                    .font(.system(size: 40))
+                    .foregroundStyle(.tint)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(account.user?.name ?? "")
+                        .font(.title3.weight(.bold))
+                    Text(account.user?.email ?? "")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+            }
+
+            Divider()
+
+            HStack(spacing: 6) {
+                Image(systemName: account.isEmailVerified
+                      ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    .foregroundStyle(account.isEmailVerified ? .green : .orange)
+                Text(account.isEmailVerified ? "Email verified" : "Email not verified")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+
+            Text("Your account syncs projects to the cloud so you can collaborate. " +
                  "Everything works locally without an account.")
                 .font(.system(size: 10))
                 .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
+
+            Spacer()
+
+            HStack {
+                Button("Sign Out", role: .destructive) {
+                    account.logout()
+                    dismiss()
+                }
+                .buttonStyle(.bordered)
+                Spacer()
+                Button("Done") { dismiss() }
+                    .buttonStyle(.borderedProminent)
+            }
         }
-        .padding(20)
-        .frame(minWidth: 420, idealWidth: 460, minHeight: 420, idealHeight: 480)
     }
 
     private var header: some View {
@@ -171,6 +231,7 @@ struct AccountView: View {
     }
 
     private var headerTitle: String {
+        if account.isSignedIn && mode != .confirmCode { return "Profile" }
         switch mode {
         case .login: return "Account"
         case .register: return "Create Account"
@@ -229,45 +290,106 @@ struct AccountView: View {
 /// Shows the signed-in account state with a sign-out button.
 struct AccountStatusView: View {
     @EnvironmentObject private var account: AccountStore
-    @State private var showAccount = false
+    @State private var showProfile = false
 
     var body: some View {
         if account.isSignedIn, let user = account.user {
             Menu {
                 Text(user.name)
                 Text(user.email)
-                if !account.isEmailVerified {
-                    Text("⚠️ Email not verified")
-                        .foregroundStyle(.orange)
-                }
                 Divider()
-                Button("Account…") { showAccount = true }
+                Button("Profile…") { showProfile = true }
                 Button("Sign Out", role: .destructive) { account.logout() }
             } label: {
                 HStack(spacing: 5) {
-                    Image(systemName: account.isEmailVerified
-                          ? "person.crop.circle.fill"
-                          : "person.crop.circle.badge.exclamationmark")
+                    Image(systemName: "person.crop.circle.fill")
                     Text(user.name)
                         .lineLimit(1)
                 }
             }
             .menuStyle(.borderlessButton)
             .fixedSize()
-            .sheet(isPresented: $showAccount) {
-                AccountView()
+            .sheet(isPresented: $showProfile) {
+                ProfileView()
             }
         } else {
             Button {
-                showAccount = true
+                showProfile = true
             } label: {
                 Image(systemName: "person.crop.circle")
             }
             .buttonStyle(.borderless)
             .help("Sign in or create an account")
-            .sheet(isPresented: $showAccount) {
+            .sheet(isPresented: $showProfile) {
                 AccountView()
             }
+        }
+    }
+}
+
+/// The signed-in user's profile page: name, email, account status, and
+/// quick actions. Shown from the account menu's "Profile…" item.
+struct ProfileView: View {
+    @EnvironmentObject private var account: AccountStore
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 12) {
+                Image(systemName: "person.crop.circle.fill")
+                    .font(.system(size: 44))
+                    .foregroundStyle(.tint)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(account.user?.name ?? "")
+                        .font(.title2.weight(.bold))
+                    Text(account.user?.email ?? "")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 8) {
+                profileRow("Status",
+                           account.isEmailVerified ? "Verified" : "Not verified")
+                profileRow("Projects sync",
+                           "Pushed projects appear under CreateIT for collaboration.")
+            }
+
+            Divider()
+
+            HStack {
+                Button("Sign Out", role: .destructive) {
+                    account.logout()
+                    dismiss()
+                }
+                .buttonStyle(.bordered)
+                Spacer()
+                Button("Done") { dismiss() }
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(20)
+        .frame(minWidth: 400, idealWidth: 440, minHeight: 300, idealHeight: 340)
+    }
+
+    private func profileRow(_ label: String, _ value: String) -> some View {
+        HStack(alignment: .top) {
+            Text(label)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 110, alignment: .leading)
+            Text(value)
+                .font(.system(size: 12))
+            Spacer()
         }
     }
 }
