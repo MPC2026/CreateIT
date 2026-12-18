@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b30**
+> **v4.0b31**
 >
 > *Published December 18, 2026*
 >
-> > Scenes page now has three tabs: Scenes | Characters | Locations. Characters and Locations are separate inline lists (add by hand, Scan Scenes without AI, or Find with AI) — no more combined sheet.
+> > Scenes page: added Characters and Locations summary tiles (matching the Beats/Scenes/Acts style); removed the top 'Add Scene' button; act-lane backgrounds now use the same warm off-white gradient as the My Projects container.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b30)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b31)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
