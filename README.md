@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b14**
+> **v4.0b15**
 >
 > *Published December 18, 2026*
 >
-> > Two fixes: (1) in-app update now detaches a stale DMG mount before installing — no more 'Read-only file system' errors on retry; (2) Primary Only genre selection now shows the confirmation alert and continues, just like Primary & Secondary.
+> > Update fix: the installer now detaches ALL stale CreateITMount volumes (scans /Volumes and hdiutil info), not just the exact mount path — clears the 'Read-only file system' error on Macs that failed a previous update.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b14)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b15)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
