@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b31**
+> **v4.0b32**
 >
 > *Published December 18, 2026*
 >
-> > Scenes page: added Characters and Locations summary tiles (matching the Beats/Scenes/Acts style); removed the top 'Add Scene' button; act-lane backgrounds now use the same warm off-white gradient as the My Projects container.
+> > AI Assistant: no longer local-only — connect to ANY OpenAI-compatible API URL (local or remote). New optional API Key field (Bearer token, blank is fine for local servers like LM Studio/Ollama).
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b31)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b32)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
