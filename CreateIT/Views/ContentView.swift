@@ -206,9 +206,7 @@ struct ContentView: View {
 
             Spacer(minLength: 10)
 
-            StepIndicator {
-                showStoryEntities = true
-            }
+            StepIndicator()
 
             Spacer(minLength: 8)
 
