@@ -550,14 +550,14 @@ final class GitHubUpdateService: ObservableObject {
         rm -rf "$DMG_PATH" "$MOUNT_POINT"
 
         echo ""
-        echo "✨ Done! Closing this window..."
+        echo "✨ Done! Closing Terminal..."
         sleep 2
 
-        # Close the window: kill the PARENT shell (the window's own zsh), not
-        # this script. Killing $$ only kills the script — zsh survives, prints
-        # "killed", and the window stays open at a prompt. Killing the parent
-        # zsh ends the session and Terminal shows its "Terminate?" alert, the
-        # behavior the user prefers: update completes, one click to dismiss.
+        # Close the Terminal window entirely. Tell Terminal to close THIS
+        # window (the one running the script) — no "Terminate?" prompt, the
+        # window just goes away. Fall back to killing the parent shell if
+        # the AppleScript route fails.
+        osascript -e 'tell application "Terminal" to close (every window whose tabs contains the front window)' 2>/dev/null || true
         PARENT_PID=$(ps -o ppid= -p $$ | tr -d ' ')
         if [ -n "$PARENT_PID" ]; then
             kill -9 "$PARENT_PID" 2>/dev/null || true
