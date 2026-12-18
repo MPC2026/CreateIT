@@ -43,6 +43,7 @@ struct CreateITApp: App {
                     sync.library = templateLibrary
                     sync.account = account
                     sync.changeTracker = changeTracker
+                    sync.wizard = wizard
                     templateLibrary.syncStore = sync
                     // Poll for collaborator changes + invitations in the
                     // background (green/red light + invite notices).
