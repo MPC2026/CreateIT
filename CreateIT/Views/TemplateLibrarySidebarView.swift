@@ -369,7 +369,6 @@ struct TemplateLibrarySidebarView: View {
                     .foregroundStyle(.secondary)
 
                 HStack {
-                    Text("\(template.beatCount) beats")
                     Spacer()
                     Text(template.updatedAt.formatted(date: .abbreviated, time: .shortened))
                 }
