@@ -53,9 +53,32 @@
 - [x] CollaboratorsView now resolves the REAL project id via the sync
       store (was hardcoded id 0); shows "push first" hint when unlinked.
 - [x] Sidebar menu: "Push to CreateIT" appears for linked projects.
-- [ ] NOTE: pull is manual (button). Auto-pull on launch / periodic poll
-      is a future nicety. Server side needs no changes — `payload` column
-      already exists in the projects migration.
+- [x] Auto-poll: `ProjectSyncStore.startPolling()` checks every 30s for
+      remote changes + invitations (cheap — list only, no payload).
+- [x] Green/red sync light in the sidebar header (green = in sync, red =
+      collaborator changed something; tap opens the diff review).
+
+### 9. App: collaborate flow + live diff — DONE 2026-12-17
+- [x] API: `GET /api/invitations` (pending invites for the signed-in user);
+      `projects` index now eager-loads `owner` + `collaborated_by`.
+      DEPLOYED + verified live (401 unauth, 200 + data with token).
+- [x] API fix: unauthenticated /api/* calls returned 500 "Route [login] not
+      defined" — added `redirectGuestsTo(null for api/*)` + a renderable
+      401 in bootstrap/app.php. (Server CLI php is 8.0 but web is 8.3;
+      caches cleared by deleting bootstrap/cache/{services,packages}.php.)
+- [x] `CollaborateView`: invite by email, list collaborators w/ status,
+      accept/decline invitations addressed to me. "Collaborate…" in the
+      sidebar ellipsis menu.
+- [x] `ChangeDiffView`: old content struck through in RED, new in GREEN —
+      title/logline/plot/genres/beats. "Keep Mine" (mark seen) or
+      "Accept Their Changes" (pull). Opens from the red sync light.
+- [x] `ProjectSyncStore`: invitations list, accept/decline, checkForRemote-
+      Changes() (red-light set), startPolling/stopPolling, markSeen.
+- [x] APIClient: `invitations(token:)`, `APIProject.owner` + `.collaboratedBy`,
+      `APIOwner`, top-level `APICollaborator` (+ typealias for back-compat).
+- [ ] NOTE: server deploy helpers left in public/ (routecheck.php, dbcheck.php,
+      mkuser.php) — delete when done. Server CLI php = 8.0 (web = 8.3), so
+      `php artisan` over SSH fails; use the web helpers or SFTP rm instead.
 
 ### 6. Build, bump, upload — DONE 2026-12-17
 - [x] xcodegen generate → bump build (3) → clean build → create_dmg.sh (v4.0b3)

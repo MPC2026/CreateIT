@@ -15,7 +15,7 @@ struct APIUser: Codable, Equatable {
 }
 
 /// A project row from the API.
-struct APIProject: Codable, Equatable {
+struct APIProject: Codable, Equatable, Identifiable {
     let id: Int
     var title: String
     var logline: String?
@@ -28,10 +28,15 @@ struct APIProject: Codable, Equatable {
     /// Full wizard/library payload (beats, scenes, entities) as JSON.
     /// Present on `show` (single project) responses.
     var payload: [String: AnyJSON]?
+    /// The owner (present on list/show responses).
+    var owner: APIOwner?
+    /// Collaborators on this project (present on list/show responses).
+    var collaboratedBy: [APICollaborator]?
 
     enum CodingKeys: String, CodingKey {
-        case id, title, logline, plot, structure, medium, runtime, genres, payload
+        case id, title, logline, plot, structure, medium, runtime, genres, payload, owner
         case updatedAt = "updated_at"
+        case collaboratedBy = "collaborated_by"
     }
 
     init(from decoder: Decoder) throws {
@@ -46,6 +51,8 @@ struct APIProject: Codable, Equatable {
         genres = try c.decodeIfPresent([String].self, forKey: .genres)
         updatedAt = try c.decodeIfPresent(String.self, forKey: .updatedAt)
         payload = try c.decodeIfPresent([String: AnyJSON].self, forKey: .payload)
+        owner = try c.decodeIfPresent(APIOwner.self, forKey: .owner)
+        collaboratedBy = try c.decodeIfPresent([APICollaborator].self, forKey: .collaboratedBy)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -60,12 +67,15 @@ struct APIProject: Codable, Equatable {
         try c.encodeIfPresent(genres, forKey: .genres)
         try c.encodeIfPresent(updatedAt, forKey: .updatedAt)
         try c.encodeIfPresent(payload, forKey: .payload)
+        try c.encodeIfPresent(owner, forKey: .owner)
+        try c.encodeIfPresent(collaboratedBy, forKey: .collaboratedBy)
     }
 
     /// Memberwise init (used by views that build placeholder projects).
     init(id: Int, title: String, logline: String?, plot: String?,
          structure: String?, medium: String?, runtime: String?,
-         genres: [String]?, updatedAt: String?, payload: [String: AnyJSON]? = nil) {
+         genres: [String]?, updatedAt: String?, payload: [String: AnyJSON]? = nil,
+         owner: APIOwner? = nil, collaboratedBy: [APICollaborator]? = nil) {
         self.id = id
         self.title = title
         self.logline = logline
@@ -76,7 +86,32 @@ struct APIProject: Codable, Equatable {
         self.genres = genres
         self.updatedAt = updatedAt
         self.payload = payload
+        self.owner = owner
+        self.collaboratedBy = collaboratedBy
     }
+}
+
+/// The owner of a project (id + name + email).
+struct APIOwner: Codable, Equatable {
+    let id: Int
+    var name: String
+    var email: String
+}
+
+/// A collaborator row (user + pivot status/role). Top-level so both
+/// `APIProject` and the client methods can reference it.
+struct APICollaborator: Codable, Equatable, Identifiable {
+    let id: Int
+    var name: String
+    var email: String
+    var role: String?
+    var status: String?
+}
+
+extension APIClient {
+    /// Back-compat alias so existing `APIClient.APICollaborator` references
+    /// keep working after the type moved to top level.
+    typealias APICollaborator = CreateIT.APICollaborator
 }
 
 /// Type-erased JSON value so `payload` can hold arbitrary nested JSON
@@ -306,13 +341,10 @@ struct APIClient {
 
     // MARK: - Collaborators
 
-    /// A collaborator row (user + pivot status/role).
-    struct APICollaborator: Codable, Equatable, Identifiable {
-        let id: Int
-        var name: String
-        var email: String
-        var role: String?
-        var status: String?
+    /// All projects the signed-in user has a PENDING invitation to.
+    /// Powers the "you've been invited" notice in the app.
+    func invitations(token: String) async throws -> [APIProject] {
+        try await send("invitations", token: token)
     }
 
     func collaborators(token: String, projectID: Int) async throws -> [APICollaborator] {
