@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b59**
+> **CreateIT v4.0b60**
 >
 > *Published December 18, 2026*
 >
-> > Update Center window now has a fixed size (560x640) — it no longer jumps widths while releases, commits, and notes load.
+> > Collaboration review rebuilt: when a collaborator edits, each page (Plot, Beats, Scenes, Characters, Locations) shows an inline banner with their changes — old struck through in RED, new in GREEN — and an Accept button that merges just that section and auto-pushes. Keep Mine rejects that section only. The bell stays lit until every changed section is resolved.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b59)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b60)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
