@@ -17,7 +17,9 @@ struct TemplateLibrarySidebarView: View {
     @State private var showCollaborators = false
     @State private var showCollaborate = false
     @State private var showChangeHistory = false
+    @State private var changeHistoryProjectID: UUID?
     @State private var showSync = false
+    @State private var syncProject: SavedTemplate?
     @State private var showDiff: APIProject?
     @State private var archivedDeleteCandidate: ArchivedProject?
 
@@ -106,7 +108,7 @@ struct TemplateLibrarySidebarView: View {
             ProjectArchiveSheet()
         }
         .sheet(isPresented: $showChangeHistory) {
-            ChangeHistoryView()
+            ChangeHistoryView(projectID: changeHistoryProjectID)
         }
         .sheet(isPresented: $showSync) {
             ProjectSyncView()
@@ -367,13 +369,9 @@ struct TemplateLibrarySidebarView: View {
                         .font(.system(size: settings.scaled(13)))
                         .foregroundStyle(.primary)
                     Spacer()
-                    // Pending-change indicator for this project.
-                    if changeTracker.pendingCount(for: template.id) > 0 {
-                        Image(systemName: "pencil.circle.fill")
-                            .font(.system(size: settings.scaled(10)))
-                            .foregroundStyle(.orange)
-                            .help("\(changeTracker.pendingCount(for: template.id)) pending change(s)")
-                    }
+                    // Per-project action icons on the far right of the name.
+                    rowHistoryButton(template)
+                    rowSyncButton(template)
                     if library.selectedTemplateID == template.id {
                         Text("Open")
                             .font(.system(size: settings.scaled(10), weight: .bold))
@@ -430,6 +428,70 @@ struct TemplateLibrarySidebarView: View {
                 Label("Delete…", systemImage: "trash")
             }
         }
+    }
+
+    /// Per-project change-history icon — opens the history scoped to THIS
+    /// project only. Shows a count badge when it has pending changes.
+    private func rowHistoryButton(_ template: SavedTemplate) -> some View {
+        let count = changeTracker.pendingCount(for: template.id)
+        return Button {
+            changeHistoryProjectID = template.id
+            showChangeHistory = true
+        } label: {
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: "clock.arrow.circlepath")
+                    .font(.system(size: settings.scaled(10)))
+                    .foregroundStyle(count > 0 ? .orange : .secondary)
+                if count > 0 {
+                    Text("\(count)")
+                        .font(.system(size: 7, weight: .bold))
+                        .padding(2.5)
+                        .background(Circle().fill(.orange))
+                        .foregroundStyle(.white)
+                        .offset(x: 5, y: -4)
+                }
+            }
+            .frame(width: 16, height: 16)
+        }
+        .buttonStyle(.plain)
+        .help(count > 0
+              ? "\(count) pending change(s) in this project"
+              : "Change history for this project")
+    }
+
+    /// Per-project sync icon — green when in sync, red when the remote copy
+    /// is newer. Tapping opens the diff review (or the sync sheet when
+    /// unlinked).
+    private func rowSyncButton(_ template: SavedTemplate) -> some View {
+        let remoteID = sync.remoteID(for: template.id)
+        let needsPull = remoteID.map { sync.projectsNeedingPull.contains($0) } ?? false
+
+        return Button {
+            if let remoteID,
+               let remote = sync.remoteProjects.first(where: { $0.id == remoteID }) {
+                showDiff = remote
+            } else {
+                syncProject = template
+                showSync = true
+            }
+        } label: {
+            ZStack(alignment: .bottomTrailing) {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .font(.system(size: settings.scaled(10)))
+                    .foregroundStyle(.secondary)
+                if remoteID != nil {
+                    Circle()
+                        .fill(needsPull ? Color.red : Color.green)
+                        .frame(width: 6, height: 6)
+                        .offset(x: 2, y: 2)
+                }
+            }
+            .frame(width: 16, height: 16)
+        }
+        .buttonStyle(.plain)
+        .help(remoteID == nil
+              ? "Not synced — click to open Project Sync"
+              : (needsPull ? "Remote changes — click to review" : "In sync"))
     }
 }
 

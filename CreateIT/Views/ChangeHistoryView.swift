@@ -1,10 +1,15 @@
 import SwiftUI
 
-/// Shows every tracked change to the writer's projects — local edits AND
-/// live updates pulled in from collaborators — with the option to revert to
-/// any recorded snapshot, lock the current state in (clears the saved
-/// change list), or just clear the list.
+/// Shows the tracked changes for ONE project (or all projects when
+/// `projectID` is nil) — local edits AND live updates pulled in from
+/// collaborators — with the option to revert to any recorded snapshot,
+/// lock the current state in (clears the saved change list), or just
+/// clear the list.
 struct ChangeHistoryView: View {
+    /// When set, only this project's changes are shown and the footer
+    /// actions (Clear / Lock In) apply to this project alone.
+    var projectID: UUID? = nil
+
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var library: TemplateLibraryStore
@@ -14,6 +19,19 @@ struct ChangeHistoryView: View {
     @State private var showClearConfirm = false
     @State private var showLockConfirm = false
     @State private var revertCandidate: ChangeRecord?
+
+    /// The changes shown — filtered to one project when projectID is set.
+    private var visibleChanges: [ChangeRecord] {
+        guard let projectID else { return tracker.changes }
+        return tracker.changes(for: projectID)
+    }
+
+    /// The project title for the header, when scoped to one project.
+    private var scopedTitle: String? {
+        guard let projectID,
+              let template = library.template(withID: projectID) else { return nil }
+        return template.displayTitle
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -28,14 +46,14 @@ struct ChangeHistoryView: View {
 
             Divider()
 
-            if tracker.changes.isEmpty {
+            if visibleChanges.isEmpty {
                 Spacer()
                 emptyState
                 Spacer()
             } else {
                 ScrollView {
                     LazyVStack(spacing: 8) {
-                        ForEach(tracker.changes) { record in
+                        ForEach(visibleChanges) { record in
                             changeRow(record)
                         }
                     }
@@ -54,7 +72,11 @@ struct ChangeHistoryView: View {
             titleVisibility: .visible
         ) {
             Button("Clear Changes", role: .destructive) {
-                tracker.clearChanges()
+                if let projectID {
+                    tracker.clearChanges(projectID: projectID)
+                } else {
+                    tracker.clearChanges()
+                }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
@@ -67,11 +89,15 @@ struct ChangeHistoryView: View {
             titleVisibility: .visible
         ) {
             Button("Lock In (SAFE)") {
-                tracker.lockInAll()
+                if let projectID {
+                    tracker.lockIn(projectID: projectID)
+                } else {
+                    tracker.lockInAll()
+                }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("The current content of every project becomes the new baseline " +
+            Text("The current content becomes the new baseline " +
                  "and the saved change list is cleared. Nothing is lost — " +
                  "only the change history.")
         }
@@ -103,11 +129,18 @@ struct ChangeHistoryView: View {
             Image(systemName: "clock.arrow.circlepath")
                 .font(.title2)
                 .foregroundStyle(.tint)
-            Text("Change History")
-                .font(.title2.weight(.bold))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Change History")
+                    .font(.title2.weight(.bold))
+                if let scopedTitle {
+                    Text(scopedTitle)
+                        .font(.system(size: settings.scaled(11)))
+                        .foregroundStyle(.secondary)
+                }
+            }
             Spacer()
-            if tracker.totalPending > 0 {
-                Text("\(tracker.totalPending) pending")
+            if !visibleChanges.isEmpty {
+                Text("\(visibleChanges.count) pending")
                     .font(.system(size: settings.scaled(10), weight: .bold))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -196,7 +229,7 @@ struct ChangeHistoryView: View {
 
     private var footer: some View {
         HStack(spacing: 10) {
-            Text("\(tracker.totalPending) saved change\(tracker.totalPending == 1 ? "" : "s")")
+            Text("\(visibleChanges.count) saved change\(visibleChanges.count == 1 ? "" : "s")")
                 .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
 
@@ -206,7 +239,7 @@ struct ChangeHistoryView: View {
                 showClearConfirm = true
             }
             .buttonStyle(.bordered)
-            .disabled(tracker.changes.isEmpty)
+            .disabled(visibleChanges.isEmpty)
 
             Button {
                 showLockConfirm = true
@@ -214,7 +247,7 @@ struct ChangeHistoryView: View {
                 Label("Lock In", systemImage: "lock.fill")
             }
             .buttonStyle(.borderedProminent)
-            .disabled(tracker.changes.isEmpty)
+            .disabled(visibleChanges.isEmpty)
             .help("Lock the current state in — clears the saved change list (SAFE)")
 
             Button("Done") { dismiss() }
