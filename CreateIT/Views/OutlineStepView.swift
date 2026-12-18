@@ -349,13 +349,18 @@ struct OutlineStepView: View {
             }
             Spacer(minLength: 0)
 
-            // Small clickable indicator in the top-right corner.
+            // Clickable indicator — a tinted circular badge with the arrow,
+            // clearly visible but not overpowering the card.
             if action != nil {
-                Image(systemName: "arrow.up.right.square")
-                    .font(.system(size: 9))
-                    .foregroundStyle(.tertiary)
-                    .padding(.top, 2)
-                    .alignmentGuide(.top) { _ in 0 }
+                ZStack {
+                    Circle()
+                        .fill(tint.opacity(0.16))
+                        .frame(width: 22, height: 22)
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(tint)
+                }
+                .alignmentGuide(.top) { _ in 0 }
             }
         }
         .padding(.horizontal, 12)
