@@ -15,7 +15,7 @@ struct TemplateLibrarySidebarView: View {
     @State private var showRestoreAlert = false
     @State private var showProjectArchive = false
     @State private var showCollaborators = false
-    @State private var showCollaborate = false
+    @State private var collaborateTemplate: SavedTemplate?
     @State private var showChangeHistory = false
     @State private var changeHistoryProjectID: UUID?
     @State private var showSync = false
@@ -113,8 +113,8 @@ struct TemplateLibrarySidebarView: View {
         .sheet(isPresented: $showSync) {
             ProjectSyncView()
         }
-        .sheet(isPresented: $showCollaborate) {
-            CollaborateView()
+        .sheet(item: $collaborateTemplate) { template in
+            CollaborateView(template: template)
         }
         .sheet(item: $showDiff) { remote in
             ChangeDiffView(remote: remote)
@@ -234,7 +234,7 @@ struct TemplateLibrarySidebarView: View {
                     }
                     Divider()
                     Button {
-                        showCollaborate = true
+                        collaborateTemplate = library.selectedTemplate
                     } label: {
                         Label("Collaborate…", systemImage: "person.2.fill")
                     }
