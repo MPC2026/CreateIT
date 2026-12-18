@@ -483,10 +483,19 @@ final class GitHubUpdateService: ObservableObject {
         echo ""
         echo "📦 Installing update..."
 
-        # Detach any stale mount from a previous failed run — otherwise
-        # `rm -rf` hits the read-only DMG volume and `set -e` kills the
-        # script ("Read-only file system" / "Resource busy").
-        hdiutil detach "$MOUNT_POINT" -force -quiet 2>/dev/null || true
+        # Detach ANY stale CreateITMount volumes from previous failed runs —
+        # otherwise `rm -rf` hits the read-only DMG volume and `set -e` kills
+        # the script ("Read-only file system" / "Resource busy"). The mount
+        # point can differ per run (hdiutil appends a suffix), so scan for
+        # all of them instead of just the exact path.
+        for vol in /Volumes/CreateITMount*; do
+            [ -d "$vol" ] && hdiutil detach "$vol" -force -quiet 2>/dev/null || true
+        done
+        hdiutil info | grep -o '/Volumes/CreateITMount[^ ]*' | sort -u | while read -r stale; do
+            hdiutil detach "$stale" -force -quiet 2>/dev/null || true
+        done
+        # Also clear the temp mount-point directory itself (it may hold a
+        # stale mount reference from a prior run).
         rm -rf "$MOUNT_POINT" 2>/dev/null || true
         mkdir -p "$MOUNT_POINT"
         # NOTE: do NOT add -noopen here — it is not a valid hdiutil flag and
