@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b7**
+> **v4.0b8**
 >
 > *Published December 18, 2026*
 >
-> > Per-project Change History and Sync icons on each project row (far right of the name) — pull history and sync status one project at a time.
+> > Cleaner sidebar: removed the global change-history and sync icons from the 'My Projects' header — they now live only on each project row.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b7)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b8)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
