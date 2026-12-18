@@ -52,7 +52,34 @@ struct AccountView: View {
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                     }
-                    field("Confirmation Code", text: $code, prompt: "6 digits")
+
+                    // Big, obvious code entry — six boxes would be nicer but
+                    // a large centered field reads clearly.
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Confirmation Code")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(.secondary)
+                        TextField("000000", text: $code)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.system(size: 22, weight: .bold, design: .monospaced))
+                            .multilineTextAlignment(.center)
+                            .frame(height: 44)
+                            .onChange(of: code) { _, newValue in
+                                // Keep only digits, max 6.
+                                let digits = newValue.filter(\.isNumber)
+                                if digits != newValue {
+                                    code = String(digits.prefix(6))
+                                }
+                            }
+                            .onSubmit { if canSubmit { submit() } }
+                    }
+
+                    Text("Check your inbox (and spam folder) for the code, " +
+                         "type it above, then choose a password.")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.tertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+
                     field("Password", text: $password, prompt: "At least 8 characters", secure: true)
                     Button {
                         Task { await account.resendCode() }
@@ -105,12 +132,30 @@ struct AccountView: View {
 
     private var header: some View {
         HStack {
-            Image(systemName: "person.crop.circle.fill")
+            Image(systemName: headerIcon)
                 .font(.title2)
                 .foregroundStyle(.tint)
-            Text(headerTitle)
-                .font(.title2.weight(.bold))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(headerTitle)
+                    .font(.title2.weight(.bold))
+                if mode == .confirmCode {
+                    Text("Enter the code from your email below to finish.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                }
+            }
             Spacer()
+            // In the code step, allow going back to re-enter the email.
+            if mode == .confirmCode {
+                Button {
+                    mode = .register
+                } label: {
+                    Label("Back", systemImage: "chevron.left")
+                        .font(.system(size: 11))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
             Button { dismiss() } label: {
                 Image(systemName: "xmark.circle.fill")
                     .font(.title3)
@@ -118,6 +163,10 @@ struct AccountView: View {
             }
             .buttonStyle(.plain)
         }
+    }
+
+    private var headerIcon: String {
+        mode == .confirmCode ? "envelope.open.fill" : "person.crop.circle.fill"
     }
 
     private var headerTitle: String {
