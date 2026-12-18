@@ -352,8 +352,12 @@ struct TemplateLibrarySidebarView: View {
                         .foregroundStyle(.primary)
                     Spacer()
                     // Per-project action icons on the far right of the name.
-                    rowHistoryButton(template)
-                    rowSyncButton(template)
+                    // History + sync icons only for collaborated (API-linked)
+                    // projects — local-only projects stay local.
+                    if sync.remoteID(for: template.id) != nil {
+                        rowHistoryButton(template)
+                        rowSyncButton(template)
+                    }
                     if library.selectedTemplateID == template.id {
                         Text("Open")
                             .font(.system(size: settings.scaled(10), weight: .bold))

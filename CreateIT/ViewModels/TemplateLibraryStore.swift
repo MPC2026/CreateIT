@@ -352,6 +352,11 @@ final class TemplateLibraryStore: ObservableObject {
     /// changed, revert, or lock it in.
     weak var changeTracker: ChangeTracker?
 
+    /// Sync store installed by the app. Used to decide whether a project is
+    /// part of a collaboration (linked to the API) — only those record
+    /// change history. Pure-local projects stay local and record nothing.
+    weak var syncStore: ProjectSyncStore?
+
     func saveCurrent(from wizard: WizardState, source: ChangeSource = .local) {
         var isNew = false
         if let selectedTemplateID, let index = templates.firstIndex(where: { $0.id == selectedTemplateID }) {
@@ -369,8 +374,10 @@ final class TemplateLibraryStore: ObservableObject {
         persist()
         wizard.markSaved()  // Mark state as saved after successful persistence.
 
-        // Record the change for the change tracker (badges, revert, lock-in).
-        if let tracker = changeTracker, let selectedTemplate {
+        // Record the change ONLY for collaborated (API-linked) projects.
+        // Local-only projects stay local — no history, no badges.
+        if let tracker = changeTracker, let selectedTemplate,
+           syncStore?.remoteID(for: selectedTemplate.id) != nil {
             tracker.recordChange(for: selectedTemplate, isNew: isNew, source: source)
         }
     }
