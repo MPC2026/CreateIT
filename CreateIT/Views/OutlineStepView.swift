@@ -323,6 +323,18 @@ struct OutlineStepView: View {
 
     private var boardSummary: some View {
         HStack(spacing: 10) {
+            summaryTile(title: "\(wizard.beats.count)", subtitle: "Beats",
+                        systemImage: "square.grid.2x2",
+                        tint: Color(red: 0.36, green: 0.48, blue: 0.78))   // slate blue
+            summaryTile(title: "\(wizard.scenes.count)", subtitle: "Scenes",
+                        systemImage: "text.badge.checkmark",
+                        tint: Color(red: 0.28, green: 0.60, blue: 0.55))   // deep teal
+            // Count DISTINCT acts (3-act structure = 3, even though Act II is
+            // split into 2A/2B lanes for display).
+            summaryTile(title: "\(distinctActCount)", subtitle: "Acts",
+                        systemImage: "rectangle.split.3x1",
+                        tint: Color(red: 0.78, green: 0.45, blue: 0.30))   // terracotta
+
             // Characters + Locations tiles — clickable, switch to the list.
             // A small arrow badge in the corner signals they're clickable.
             summaryTile(title: "\(templateLibrary.entities(of: .character).count)", subtitle: "Characters",

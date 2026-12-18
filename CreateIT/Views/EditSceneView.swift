@@ -5,6 +5,7 @@ struct EditSceneView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var ai: AIAssistant
     @EnvironmentObject private var wizard: WizardState
+    @EnvironmentObject private var library: TemplateLibraryStore
     
     let scene: SceneOutlineScene
     let onSave: (SceneOutlineScene) -> Void
@@ -13,6 +14,9 @@ struct EditSceneView: View {
     @State private var summary: String
     @State private var storyBeat: String
     @State private var povCharacter: String
+    /// Comma-separated list of characters in this scene. Feeds the
+    /// Characters card automatically on save.
+    @State private var charactersInScene: String
     @State private var locationTime: String
     @State private var action: String
     @State private var conflict: String
@@ -34,6 +38,8 @@ struct EditSceneView: View {
         _summary = State(initialValue: scene.summary)
         _storyBeat = State(initialValue: scene.storyBeat ?? "")
         _povCharacter = State(initialValue: scene.povCharacter ?? "")
+        // Seed the characters field from the POV field if present.
+        _charactersInScene = State(initialValue: scene.povCharacter ?? "")
         _locationTime = State(initialValue: scene.locationTime ?? "")
         _action = State(initialValue: scene.action ?? "")
         _conflict = State(initialValue: scene.conflict ?? "")
@@ -92,7 +98,7 @@ struct EditSceneView: View {
                         .padding(.vertical, 8)
                 }
 
-                // Scene card fields: Act/Beat + POV, Location/Time
+                // Scene card fields: Act/Beat + Characters, Location/Time
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 4) {
@@ -103,10 +109,10 @@ struct EditSceneView: View {
                                 .textFieldStyle(.roundedBorder)
                         }
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("POV / CHARACTER")
+                            Text("CHARACTERS IN THIS SCENE")
                                 .font(.system(size: settings.scaled(10), weight: .bold))
                                 .foregroundStyle(.secondary)
-                            TextField("Whose scene is it?", text: $povCharacter)
+                            TextField("e.g. Michael, Lacy, Ryan", text: $charactersInScene)
                                 .textFieldStyle(.roundedBorder)
                         }
                     }
@@ -118,6 +124,11 @@ struct EditSceneView: View {
                         TextField("e.g. Kitchen — night", text: $locationTime)
                             .textFieldStyle(.roundedBorder)
                     }
+
+                    Text("Characters and locations entered here feed the Characters and Locations cards automatically — no scanning needed.")
+                        .font(.system(size: settings.scaled(9)))
+                        .foregroundStyle(.tertiary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 // Action / Conflict / Emotional change / Outcome — card order
@@ -320,10 +331,15 @@ struct EditSceneView: View {
         func optionalEqual(_ a: String?, _ b: String) -> Bool {
             (a ?? "").trimmingCharacters(in: .whitespacesAndNewlines) == trimmed(b)
         }
+        let firstCharacter = charactersInScene
+            .split(separator: ",")
+            .first
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) } ?? ""
         return trimmed(title) != trimmed(scene.title)
             || trimmed(summary) != trimmed(scene.summary)
             || !optionalEqual(scene.storyBeat, storyBeat)
             || !optionalEqual(scene.povCharacter, povCharacter)
+            || !optionalEqual(scene.povCharacter, firstCharacter)
             || !optionalEqual(scene.locationTime, locationTime)
             || !optionalEqual(scene.action, action)
             || !optionalEqual(scene.conflict, conflict)
@@ -393,7 +409,13 @@ struct EditSceneView: View {
         }
 
         updatedScene.storyBeat = optionalTrim(storyBeat)
-        updatedScene.povCharacter = optionalTrim(povCharacter)
+        // The characters field is the source of truth for POV now: first
+        // name in the list becomes the POV character.
+        let characterList = charactersInScene
+            .split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        updatedScene.povCharacter = characterList.first
         updatedScene.locationTime = optionalTrim(locationTime)
         updatedScene.action = optionalTrim(action)
         updatedScene.conflict = optionalTrim(conflict)
@@ -402,7 +424,46 @@ struct EditSceneView: View {
         updatedScene.outcome = optionalTrim(outcome)
         updatedScene.scriptText = optionalTrim(scriptText)
         onSave(updatedScene)
+
+        // Feed the Characters and Locations cards from this scene's fields —
+        // no scanning needed. Characters come from the comma-separated list;
+        // the location comes from the LOCATION / TIME field (text before the
+        // dash/comma, e.g. "Kitchen — night" → "Kitchen").
+        syncEntitiesFromScene()
+
         dismiss()
+    }
+
+    /// Adds the scene's characters and location to the project's entity
+    /// lists (deduped by name). Called on every save.
+    private func syncEntitiesFromScene() {
+        let sceneTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        // Characters — each comma-separated name.
+        for name in charactersInScene
+            .split(separator: ",")
+            .map({ $0.trimmingCharacters(in: .whitespacesAndNewlines) })
+            .filter({ !$0.isEmpty }) {
+            library.addEntity(StoryEntity(
+                kind: .character, name: name,
+                notes: "In \"\(sceneTitle)\"",
+                source: "scene: \(sceneTitle)", isAIFound: false))
+        }
+
+        // Location — text before the first dash or comma in LOCATION / TIME.
+        let locRaw = locationTime.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !locRaw.isEmpty {
+            let location = locRaw
+                .components(separatedBy: CharacterSet(charactersIn: "—-,"))
+                .first?
+                .trimmingCharacters(in: .whitespaces) ?? ""
+            if location.count >= 2 {
+                library.addEntity(StoryEntity(
+                    kind: .location, name: location,
+                    notes: "In \"\(sceneTitle)\"",
+                    source: "scene: \(sceneTitle)", isAIFound: false))
+            }
+        }
     }
     
     private func draftSceneWithAI() {
