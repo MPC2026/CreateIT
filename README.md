@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b13**
+> **v4.0b14**
 >
 > *Published December 18, 2026*
 >
-> > Fix: the Genre step was a dead end — no Continue button existed. Added a 'Continue to Plot' button (also works with Return) plus a footer hint when genres aren't selected yet.
+> > Two fixes: (1) in-app update now detaches a stale DMG mount before installing — no more 'Read-only file system' errors on retry; (2) Primary Only genre selection now shows the confirmation alert and continues, just like Primary & Secondary.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b13)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b14)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
