@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b34**
+> **v4.0b35**
 >
 > *Published December 18, 2026*
 >
-> > Scene card: now shows the SCRIPT (Final Draft text) field and has an explicit × close button. Characters/Locations scan now uses Final Draft formatting rules: characters = ALL-CAPS dialogue cues (parentheticals/VO stripped), locations = INT./EXT. scene headings (location parsed before DAY/NIGHT).
+> > Locations scan relaxed: INT./EXT. markers are no longer required — any ALL-CAPS scene-heading line counts as a location (with DAY/NIGHT/transition words filtered out).
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b34)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b35)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
