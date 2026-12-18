@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b45**
+> **CreateIT v4.0b46**
 >
 > *Published December 18, 2026*
 >
-> > Scene edit sheet: bulletproof NSWindow finding (isSheet → attached → largest titled window → key) and the fit-to-screen is re-applied for 2 seconds so the sheet's own presentation animation can't undo it. Full page with header and Cancel/Save footer should now be visible on the MacBook Neo.
+> > Scene card now opens in a standalone NSWindow (title bar, traffic lights, sized to the screen up front) instead of a .sheet — no more rounded-corner clipping of the header and Cancel/Save footer on the MacBook Neo.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b45)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b46)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
