@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b55**
+> **CreateIT v4.0b56**
 >
 > *Published December 18, 2026*
 >
-> > Accept invitation fixed: the app now marks the invitation accepted on the server FIRST, then fetches the full project. Previously it fetched first — but GET /projects/{id} requires status=accepted, so a pending invitee got 'Accept failed: Not a collaborator on this project.'
+> > Collaboration fix: when a collaborator's changes are pulled, the currently-open project now reloads into the editor automatically (previously the stored copy updated but the open editor kept showing stale content). Accepting an invitation also opens the joined project immediately.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b55)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b56)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
