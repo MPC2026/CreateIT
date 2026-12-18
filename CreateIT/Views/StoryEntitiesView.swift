@@ -494,7 +494,7 @@ struct StoryEntitiesView: View {
 
 // MARK: - Edit sheet
 
-private struct EntityEditorSheet: View {
+struct EntityEditorSheet: View {
     @EnvironmentObject private var settings: AppSettings
     @Environment(\.dismiss) private var dismiss
 
