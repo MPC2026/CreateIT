@@ -81,7 +81,8 @@ struct StoryEntitiesView: View {
                 .buttonStyle(.plain)
             }
 
-            Text("Track the people and places in your story. Add them by hand, or let AI read your beats and scene scripts to find them.")
+            Text("Track the people and places in your story. Add them by hand, " +
+                 "scan your scenes to find them automatically, or let AI dig deeper.")
                 .font(.system(size: settings.scaled(11)))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -98,6 +99,16 @@ struct StoryEntitiesView: View {
                 .pickerStyle(.segmented)
                 .frame(width: 260)
 
+                // Scan the scenes — no AI needed, instant.
+                Button {
+                    scanScenesForEntities()
+                } label: {
+                    Label("Scan Scenes", systemImage: "text.magnifyingglass")
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(wizard.scenes.isEmpty)
+                .help("Find characters and locations in your scenes — no AI required")
+
                 Button {
                     extractWithAI()
                 } label: {
@@ -110,7 +121,7 @@ struct StoryEntitiesView: View {
                         Label("Find with AI", systemImage: "sparkles")
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.bordered)
                 .disabled(isExtracting || !ai.isConfigured)
 
                 // Clear the current section's entries for THIS project only.
@@ -391,6 +402,92 @@ struct StoryEntitiesView: View {
             if case .failed(let msg) = ai.connection {
                 extractError = msg
             }
+        }
+    }
+
+    /// Scan the beats and scenes for character/location names WITHOUT AI —
+    /// uses the structured scene fields (POV character, location) plus a
+    /// capitalized-name pass over the written text. Runs instantly, offline.
+    private func scanScenesForEntities() {
+        extractError = nil
+        extractStatus = nil
+
+        var characters: [StoryEntity] = []
+        var locations: [StoryEntity] = []
+
+        // 1. Structured fields — the most reliable source.
+        for scene in wizard.scenes {
+            if let pov = scene.povCharacter?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !pov.isEmpty {
+                characters.append(StoryEntity(
+                    kind: .character, name: pov,
+                    notes: "POV in \"\(scene.title)\"",
+                    source: "scene: \(scene.title)", isAIFound: false))
+            }
+            if let loc = scene.locationTime?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !loc.isEmpty {
+                locations.append(StoryEntity(
+                    kind: .location, name: loc,
+                    notes: "Location in \"\(scene.title)\"",
+                    source: "scene: \(scene.title)", isAIFound: false))
+            }
+        }
+
+        // 2. Capitalized-name pass over scene summaries + script text.
+        //    Looks for runs of 1-3 capitalized words that aren't sentence
+        //    starts or common words — a cheap heuristic that catches most
+        //    proper names without an LLM.
+        let commonWords: Set<String> = [
+            "The", "A", "An", "My", "His", "Her", "Their", "Its", "Our",
+            "Then", "Now", "After", "Before", "Later", "Meanwhile", "Finally",
+            "But", "And", "So", "Yet", "However", "Suddenly", "Eventually",
+            "Act", "Scene", "Beat", "INT", "EXT", "INT.", "EXT.", "DAY", "NIGHT",
+            "Morning", "Evening", "Afternoon", "Continued", "Moments", "Later",
+        ]
+
+        func extractNames(from text: String) -> [String] {
+            var found: [String] = []
+            // Match runs of capitalized words (allowing apostrophes/hyphens).
+            let pattern = #"\b([A-Z][a-z'’]+(?:\s+[A-Z][a-z'’]+){0,2})\b"#
+            guard let regex = try? NSRegularExpression(pattern: pattern) else { return found }
+            let ns = text as NSString
+            let matches = regex.matches(in: text, range: NSRange(location: 0, length: ns.length))
+            for match in matches {
+                let name = ns.substring(with: match.range)
+                let firstWord = name.split(separator: " ").first.map(String.init) ?? name
+                guard !commonWords.contains(firstWord) else { continue }
+                // Skip single common-ish words and very short names.
+                guard name.count >= 3 else { continue }
+                found.append(name)
+            }
+            return found
+        }
+
+        for scene in wizard.scenes {
+            let text = [scene.summary, scene.scriptText ?? "", scene.action ?? "",
+                        scene.conflict ?? "", scene.outcome ?? ""]
+                .joined(separator: "\n")
+            for name in extractNames(from: text) {
+                characters.append(StoryEntity(
+                    kind: .character, name: name,
+                    notes: "Mentioned in \"\(scene.title)\"",
+                    source: "scene: \(scene.title)", isAIFound: false))
+            }
+        }
+
+        // 3. Dedupe by name (case-insensitive) and add.
+        var seenNames = Set<String>()
+        var added = 0
+        for entity in characters + locations {
+            let key = entity.name.lowercased()
+            guard seenNames.insert(key).inserted else { continue }
+            if library.addEntity(entity) { added += 1 }
+        }
+
+        if added == 0 {
+            extractStatus = "Nothing new found in the scenes."
+        } else {
+            extractStatus = "Added \(added) new \(added == 1 ? "entry" : "entries") from your scenes."
         }
     }
 }
