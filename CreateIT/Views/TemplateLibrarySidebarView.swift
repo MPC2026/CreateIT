@@ -197,14 +197,6 @@ struct TemplateLibrarySidebarView: View {
                     .background(Capsule().fill(Color.accentColor.opacity(0.16)))
                     .foregroundStyle(.tint)
 
-                // Change-history badge — visible when anything is pending.
-                changeBadgeButton
-
-                // Sync status light — green when in sync, red when a
-                // collaborator changed something remotely. Tapping opens the
-                // diff review for the first changed project.
-                syncStatusLight
-
                 // Backup/Restore/Archive dropdown
                 Menu {
                     Button(action: { Task { await performBackup() } }) {
@@ -247,16 +239,6 @@ struct TemplateLibrarySidebarView: View {
                         Label("Collaborate…", systemImage: "person.2.fill")
                     }
                     .disabled(!account.isSignedIn || library.selectedTemplate == nil)
-                    Button {
-                        showChangeHistory = true
-                    } label: {
-                        Label("Change History…", systemImage: "clock.arrow.circlepath")
-                    }
-                    Button {
-                        showSync = true
-                    } label: {
-                        Label("Project Sync…", systemImage: "arrow.triangle.2.circlepath")
-                    }
                 } label: {
                     Image(systemName: "ellipsis.circle")
                         .font(.system(size: settings.scaled(14)))
