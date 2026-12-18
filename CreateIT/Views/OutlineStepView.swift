@@ -140,16 +140,8 @@ struct OutlineStepView: View {
                     .foregroundStyle(.secondary)
             }
 
-            // Tabs: Scenes board | Characters | Locations.
-            Picker("", selection: $scenePageTab) {
-                Label("Scenes", systemImage: "square.grid.2x2").tag(ScenePageTab.scenes)
-                Label("Characters", systemImage: "person.2").tag(ScenePageTab.characters)
-                Label("Locations", systemImage: "mappin.and.ellipse").tag(ScenePageTab.locations)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .frame(width: 360)
-
+            // The summary tiles double as the navigation: tapping the
+            // Characters or Locations tile switches to that list.
             switch scenePageTab {
             case .scenes:
                 if wizard.scenes.isEmpty {
@@ -164,9 +156,9 @@ struct OutlineStepView: View {
                     }
                 }
             case .characters:
-                StoryEntitiesList(kind: .character)
+                StoryEntitiesList(kind: .character) { scenePageTab = .scenes }
             case .locations:
-                StoryEntitiesList(kind: .location)
+                StoryEntitiesList(kind: .location) { scenePageTab = .scenes }
             }
         }
         .onAppear {
@@ -342,12 +334,18 @@ struct OutlineStepView: View {
             summaryTile(title: "\(distinctActCount)", subtitle: "Acts",
                         systemImage: "rectangle.split.3x1",
                         tint: Color(red: 0.78, green: 0.45, blue: 0.30))   // terracotta
+
+            // Characters + Locations tiles — clickable, switch to the list.
             summaryTile(title: "\(templateLibrary.entities(of: .character).count)", subtitle: "Characters",
                         systemImage: "person.2",
-                        tint: Color(red: 0.55, green: 0.40, blue: 0.70))   // plum
+                        tint: Color(red: 0.55, green: 0.40, blue: 0.70)) {  // plum
+                scenePageTab = .characters
+            }
             summaryTile(title: "\(templateLibrary.entities(of: .location).count)", subtitle: "Locations",
                         systemImage: "mappin.and.ellipse",
-                        tint: Color(red: 0.30, green: 0.55, blue: 0.70))   // steel blue
+                        tint: Color(red: 0.30, green: 0.55, blue: 0.70)) {  // steel blue
+                scenePageTab = .locations
+            }
             Spacer(minLength: 0)
         }
     }
@@ -358,8 +356,10 @@ struct OutlineStepView: View {
         Set(wizard.beats.map(\.act)).count
     }
 
-    private func summaryTile(title: String, subtitle: String, systemImage: String, tint: Color) -> some View {
-        HStack(spacing: 10) {
+    @ViewBuilder
+    private func summaryTile(title: String, subtitle: String, systemImage: String,
+                            tint: Color, action: (() -> Void)? = nil) -> some View {
+        let tile = HStack(spacing: 10) {
             ZStack {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(tint.opacity(0.14))
@@ -375,18 +375,28 @@ struct OutlineStepView: View {
                 Text(subtitle)
                     .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .frame(width: 140, alignment: .leading)
+        .frame(width: 150, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Color(nsColor: .controlBackgroundColor)))
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(tint.opacity(0.25), lineWidth: 1))
+
+        if let action {
+            Button(action: action) { tile }
+                .buttonStyle(.plain)
+                .help("Open \(subtitle)")
+        } else {
+            tile
+        }
     }
 
     private var emptyState: some View {
@@ -1980,6 +1990,8 @@ private struct StoryEntitiesList: View {
     @EnvironmentObject private var library: TemplateLibraryStore
 
     let kind: StoryEntity.Kind
+    /// Called when the user taps "Back to Scenes" — returns to the board.
+    var onBack: () -> Void = {}
 
     @State private var newName = ""
     @State private var newNotes = ""
@@ -2001,6 +2013,13 @@ private struct StoryEntitiesList: View {
         VStack(alignment: .leading, spacing: 12) {
             // Action row.
             HStack(spacing: 10) {
+                Button {
+                    onBack()
+                } label: {
+                    Label("Back to Scenes", systemImage: "chevron.left")
+                }
+                .buttonStyle(.bordered)
+
                 Button {
                     scanScenes()
                 } label: {
