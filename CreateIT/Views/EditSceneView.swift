@@ -222,24 +222,6 @@ struct EditSceneView: View {
                         .strokeBorder(Color.primary.opacity(0.12)))
             }
             
-                // Script text — the actual screenplay pages for this scene
-                // (Final Draft format: INT/EXT scene headings, action, dialogue).
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 8) {
-                        Text("SCRIPT")
-                            .font(.system(size: settings.scaled(11), weight: .semibold))
-                            .foregroundStyle(.primary)
-                        Text("Final Draft format — INT/EXT headings, action, dialogue")
-                            .font(.system(size: settings.scaled(9)))
-                            .foregroundStyle(.tertiary)
-                        Spacer()
-                    }
-
-                    LeftAlignedTextEditor(text: $scriptText, minHeight: 240)
-                        .frame(minHeight: 240)
-                        .font(.system(size: settings.scaled(12), design: .monospaced))
-                }
-
                 // AI Assistant section
                 if ai.isConfigured {
                     VStack(alignment: .leading, spacing: 8) {
