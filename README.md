@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b12**
+> **v4.0b13**
 >
 > *Published December 18, 2026*
 >
-> > Fix in-app update 'Permission denied' on Macs where /Applications needs admin rights: the update script now retries with sudo (prompts once in Terminal) and chowns the app back to the user afterward.
+> > Fix: the Genre step was a dead end — no Continue button existed. Added a 'Continue to Plot' button (also works with Return) plus a footer hint when genres aren't selected yet.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b12)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b13)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
