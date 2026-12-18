@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b32**
+> **v4.0b33**
 >
 > *Published December 18, 2026*
 >
-> > AI Assistant: no longer local-only — connect to ANY OpenAI-compatible API URL (local or remote). New optional API Key field (Bearer token, blank is fine for local servers like LM Studio/Ollama).
+> > Scenes page: the Characters and Locations summary tiles are now clickable (they open their lists); the Scenes/Characters/Locations tab picker is gone; each list has a 'Back to Scenes' button. Tile width bumped so 'Characters' no longer wraps.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b32)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b33)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
