@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b48**
+> **CreateIT v4.0b49**
 >
 > *Published December 18, 2026*
 >
-> > The Collaborate sheet's 'Push this project first' state now has a 'Push to CreateIT Now' button right in the sheet — no more hunting for Project Sync in the sidebar menu. Push, and the invite form appears immediately.
+> > Update script reverted to the proven Terminate-alert behavior: after the update finishes it kills the parent shell, Terminal shows its 'Terminate window?' alert, and one click closes the window. The b42 AppleScript close attempt raced the alert and left the window stuck.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b48)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b49)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
