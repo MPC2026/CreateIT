@@ -488,8 +488,13 @@ final class GitHubUpdateService: ObservableObject {
         # the script ("Read-only file system" / "Resource busy"). The mount
         # point can differ per run (hdiutil appends a suffix), so scan for
         # all of them instead of just the exact path.
+        #
+        # NOTE: `setopt null_glob` is REQUIRED — under `set -u`, an unmatched
+        # glob like /Volumes/CreateITMount* aborts the whole script with
+        # "no matches found" when no stale mount exists.
+        setopt null_glob
         for vol in /Volumes/CreateITMount*; do
-            [ -d "$vol" ] && hdiutil detach "$vol" -force -quiet 2>/dev/null || true
+            hdiutil detach "$vol" -force -quiet 2>/dev/null || true
         done
         hdiutil info | grep -o '/Volumes/CreateITMount[^ ]*' | sort -u | while read -r stale; do
             hdiutil detach "$stale" -force -quiet 2>/dev/null || true
