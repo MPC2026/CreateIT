@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b43**
+> **CreateIT v4.0b44**
 >
 > *Published December 18, 2026*
 >
-> > Scene edit sheet is now promoted to a real window (title bar, traffic lights, movable, resizable, capped to screen size) so the header and Cancel/Save footer are always reachable on the MacBook Neo. Update script now kills the shell BEFORE closing the Terminal window so it closes silently with no Terminate prompt.
+> > Scene edit sheet now forces its NSWindow to the screen's visible area (with a retry loop until the sheet window exists), squares off the rounded corners, and adds a title bar — so the full page including header and Cancel/Save footer is always visible on the MacBook Neo.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b43)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b44)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
