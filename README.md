@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b27**
+> **v4.0b28**
 >
 > *Published December 18, 2026*
 >
-> > Scenes page: summary tiles (Beats/Scenes/Acts) get distinct calm colors with tinted icon badges and borders; Characters & Locations button moved down next to Add Scene (out of the top header row).
+> > Collaborate is now per-project: the sheet shows the project's name in its header and manages only THAT project's collaborators/invitations. Each project has its own collaborator list.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b27)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b28)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
