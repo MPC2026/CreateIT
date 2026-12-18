@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b21**
+> **v4.0b22**
 >
 > *Published December 18, 2026*
 >
-> > Characters & Locations button moved to the Scenes page header (next to Story Clock); scene act-lane colors changed to a calmer, more readable palette (slate blue / terracotta / deep teal / olive).
+> > Change history is now recorded ONLY for collaborated (API-linked) projects. Local-only projects stay local — no history, no badges, no clock/sync icons on their rows.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b21)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b22)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
