@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b28**
+> **v4.0b29**
 >
 > *Published December 18, 2026*
 >
-> > Collaborate is now per-project: the sheet shows the project's name in its header and manages only THAT project's collaborators/invitations. Each project has its own collaborator list.
+> > Characters & Locations can now be populated from the scenes WITHOUT AI: a new 'Scan Scenes' button reads each scene's POV character + location fields and scans the written text for capitalized names, adding them instantly. 'Find with AI' remains as the deeper option.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b28)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b29)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
