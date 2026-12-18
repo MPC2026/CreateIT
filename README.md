@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b4**
+> **v4.0b5**
 >
 > *Published December 18, 2026*
 >
-> > Collaborate flow: invite writers by email, accept/decline invitations, green-red sync light, live diff review (old struck through / new in green), 30s auto-poll for collaborator changes.
+> > UI cleanup: account button moved to top navbar (after AI, before settings gear); sidebar header simplified — removed 'Projects' title and subtitle.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b4)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b5)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
