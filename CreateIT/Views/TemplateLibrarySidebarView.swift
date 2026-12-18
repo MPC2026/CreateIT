@@ -6,6 +6,7 @@ struct TemplateLibrarySidebarView: View {
     @EnvironmentObject private var library: TemplateLibraryStore
     @EnvironmentObject private var account: AccountStore
     @EnvironmentObject private var changeTracker: ChangeTracker
+    @EnvironmentObject private var sync: ProjectSyncStore
     @State private var deleteCandidate: SavedTemplate?
     @State private var recentlyLoadedTemplateID: UUID?
     @State private var showLoadedToast = false
@@ -15,6 +16,7 @@ struct TemplateLibrarySidebarView: View {
     @State private var showProjectArchive = false
     @State private var showCollaborators = false
     @State private var showChangeHistory = false
+    @State private var showSync = false
     @State private var archivedDeleteCandidate: ArchivedProject?
 
     var body: some View {
@@ -103,6 +105,9 @@ struct TemplateLibrarySidebarView: View {
         }
         .sheet(isPresented: $showChangeHistory) {
             ChangeHistoryView()
+        }
+        .sheet(isPresented: $showSync) {
+            ProjectSyncView()
         }
         .sheet(isPresented: $showCollaborators) {
             if let template = library.selectedTemplate {
@@ -207,11 +212,29 @@ struct TemplateLibrarySidebarView: View {
                         Label("Collaborators…", systemImage: "person.2")
                     }
                     .disabled(!account.isSignedIn || library.selectedTemplate == nil)
+                    // Push the selected project when it's already linked.
+                    if let template = library.selectedTemplate,
+                       let remoteID = sync.remoteID(for: template.id) {
+                        Button {
+                            Task {
+                                library.saveCurrent(from: wizard)
+                                _ = try? await sync.push(template)
+                            }
+                        } label: {
+                            Label("Push to CreateIT", systemImage: "arrow.up.circle")
+                        }
+                        .disabled(sync.isSyncing)
+                    }
                     Divider()
                     Button {
                         showChangeHistory = true
                     } label: {
                         Label("Change History…", systemImage: "clock.arrow.circlepath")
+                    }
+                    Button {
+                        showSync = true
+                    } label: {
+                        Label("Project Sync…", systemImage: "arrow.triangle.2.circlepath")
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")

@@ -25,10 +25,114 @@ struct APIProject: Codable, Equatable {
     var runtime: String?
     var genres: [String]?
     var updatedAt: String?
+    /// Full wizard/library payload (beats, scenes, entities) as JSON.
+    /// Present on `show` (single project) responses.
+    var payload: [String: AnyJSON]?
 
     enum CodingKeys: String, CodingKey {
-        case id, title, logline, plot, structure, medium, runtime, genres
+        case id, title, logline, plot, structure, medium, runtime, genres, payload
         case updatedAt = "updated_at"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        title = try c.decode(String.self, forKey: .title)
+        logline = try c.decodeIfPresent(String.self, forKey: .logline)
+        plot = try c.decodeIfPresent(String.self, forKey: .plot)
+        structure = try c.decodeIfPresent(String.self, forKey: .structure)
+        medium = try c.decodeIfPresent(String.self, forKey: .medium)
+        runtime = try c.decodeIfPresent(String.self, forKey: .runtime)
+        genres = try c.decodeIfPresent([String].self, forKey: .genres)
+        updatedAt = try c.decodeIfPresent(String.self, forKey: .updatedAt)
+        payload = try c.decodeIfPresent([String: AnyJSON].self, forKey: .payload)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(title, forKey: .title)
+        try c.encodeIfPresent(logline, forKey: .logline)
+        try c.encodeIfPresent(plot, forKey: .plot)
+        try c.encodeIfPresent(structure, forKey: .structure)
+        try c.encodeIfPresent(medium, forKey: .medium)
+        try c.encodeIfPresent(runtime, forKey: .runtime)
+        try c.encodeIfPresent(genres, forKey: .genres)
+        try c.encodeIfPresent(updatedAt, forKey: .updatedAt)
+        try c.encodeIfPresent(payload, forKey: .payload)
+    }
+
+    /// Memberwise init (used by views that build placeholder projects).
+    init(id: Int, title: String, logline: String?, plot: String?,
+         structure: String?, medium: String?, runtime: String?,
+         genres: [String]?, updatedAt: String?, payload: [String: AnyJSON]? = nil) {
+        self.id = id
+        self.title = title
+        self.logline = logline
+        self.plot = plot
+        self.structure = structure
+        self.medium = medium
+        self.runtime = runtime
+        self.genres = genres
+        self.updatedAt = updatedAt
+        self.payload = payload
+    }
+}
+
+/// Type-erased JSON value so `payload` can hold arbitrary nested JSON
+/// (objects, arrays, strings, numbers, bools, null) without a full model.
+enum AnyJSON: Codable, Equatable {
+    case string(String)
+    case number(Double)
+    case bool(Bool)
+    case object([String: AnyJSON])
+    case array([AnyJSON])
+    case null
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if container.decodeNil() {
+            self = .null
+        } else if let b = try? container.decode(Bool.self) {
+            self = .bool(b)
+        } else if let n = try? container.decode(Double.self) {
+            self = .number(n)
+        } else if let s = try? container.decode(String.self) {
+            self = .string(s)
+        } else if let arr = try? container.decode([AnyJSON].self) {
+            self = .array(arr)
+        } else if let obj = try? container.decode([String: AnyJSON].self) {
+            self = .object(obj)
+        } else {
+            self = .null
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case .string(let v): try container.encode(v)
+        case .number(let v): try container.encode(v)
+        case .bool(let v): try container.encode(v)
+        case .object(let v): try container.encode(v)
+        case .array(let v): try container.encode(v)
+        case .null: try container.encodeNil()
+        }
+    }
+
+    var stringValue: String? {
+        if case .string(let v) = self { return v }
+        return nil
+    }
+
+    var objectValue: [String: AnyJSON]? {
+        if case .object(let v) = self { return v }
+        return nil
+    }
+
+    var arrayValue: [AnyJSON]? {
+        if case .array(let v) = self { return v }
+        return nil
     }
 }
 
@@ -180,6 +284,11 @@ struct APIClient {
 
     func projects(token: String) async throws -> [APIProject] {
         try await send("projects", token: token)
+    }
+
+    /// Full single-project fetch — includes the `payload` blob.
+    func project(token: String, id: Int) async throws -> APIProject {
+        try await send("projects/\(id)", token: token)
     }
 
     func createProject(token: String, body: [String: Any]) async throws -> APIProject {

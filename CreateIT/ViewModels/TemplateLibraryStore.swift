@@ -531,8 +531,25 @@ final class TemplateLibraryStore: ObservableObject {
 
     /// Replaces the stored copy of a project (used by the revert flow).
     func replaceTemplate(_ template: SavedTemplate) {
-        guard let index = templates.firstIndex(where: { $0.id == template.id }) else { return }
+        guard let index = templates.firstIndex(where: { $0.id == template.id }) else {
+            templates.insert(template, at: 0)
+            sortTemplates()
+            persist()
+            return
+        }
         templates[index] = template
+        persist()
+    }
+
+    /// Returns the stored copy of a project, if present.
+    func template(withID id: UUID) -> SavedTemplate? {
+        templates.first(where: { $0.id == id })
+    }
+
+    /// Replaces all entities scoped to a project (used by the sync pull).
+    func replaceEntities(_ newEntities: [StoryEntity], forProject projectID: UUID) {
+        entities.removeAll { $0.projectID == projectID }
+        entities.append(contentsOf: newEntities)
         persist()
     }
 

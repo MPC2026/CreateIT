@@ -5,6 +5,8 @@ import SwiftUI
 /// addressed to the signed-in user.
 struct CollaboratorsView: View {
     @EnvironmentObject private var account: AccountStore
+    @EnvironmentObject private var library: TemplateLibraryStore
+    @EnvironmentObject private var sync: ProjectSyncStore
     @Environment(\.dismiss) private var dismiss
 
     let project: APIProject
@@ -14,6 +16,13 @@ struct CollaboratorsView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var infoMessage: String?
+
+    /// The real API project id for the open local project, resolved via
+    /// the sync store. nil when the project was never pushed.
+    private var resolvedProjectID: Int? {
+        guard let template = library.selectedTemplate else { return nil }
+        return sync.remoteID(for: template.id)
+    }
 
     private var isOwner: Bool {
         // The API returns the owner's projects in `projects`; treat the
@@ -35,7 +44,12 @@ struct CollaboratorsView: View {
                         .foregroundStyle(.secondary)
                 }
             } else {
-                if collaborators.isEmpty {
+                if resolvedProjectID == nil {
+                    Text("This project hasn't been pushed to CreateIT yet. " +
+                         "Use Project Sync in the sidebar menu to push it first.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                } else if collaborators.isEmpty {
                     Text("No collaborators yet. Invite another writer by email.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
@@ -60,13 +74,21 @@ struct CollaboratorsView: View {
             }
 
             if isOwner {
-                HStack(spacing: 8) {
-                    TextField("writer@example.com", text: $inviteEmail)
-                        .textFieldStyle(.roundedBorder)
-                        .onSubmit { Task { await invite() } }
-                    Button("Invite") { Task { await invite() } }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(!inviteEmail.contains("@") || isLoading)
+                if resolvedProjectID == nil {
+                    Label("Push this project to CreateIT first (Project Sync in the sidebar menu), then invite writers.",
+                          systemImage: "arrow.up.circle")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    HStack(spacing: 8) {
+                        TextField("writer@example.com", text: $inviteEmail)
+                            .textFieldStyle(.roundedBorder)
+                            .onSubmit { Task { await invite() } }
+                        Button("Invite") { Task { await invite() } }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(!inviteEmail.contains("@") || isLoading)
+                    }
                 }
             }
 
@@ -157,24 +179,26 @@ struct CollaboratorsView: View {
     private var client: APIClient { APIClient.shared }
 
     private func load() async {
-        guard account.isSignedIn, let token = account.token else { return }
+        guard account.isSignedIn, let token = account.token,
+              let projectID = resolvedProjectID else { return }
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
         do {
-            collaborators = try await client.collaborators(token: token, projectID: project.id)
+            collaborators = try await client.collaborators(token: token, projectID: projectID)
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
     private func invite() async {
-        guard account.isSignedIn, let token = account.token else { return }
+        guard account.isSignedIn, let token = account.token,
+              let projectID = resolvedProjectID else { return }
         errorMessage = nil
         infoMessage = nil
         do {
             collaborators = try await client.inviteCollaborator(
-                token: token, projectID: project.id, email: inviteEmail)
+                token: token, projectID: projectID, email: inviteEmail)
             inviteEmail = ""
         } catch APIError.http(404, let message) {
             infoMessage = message.isEmpty ? "No user with that email yet." : message
@@ -184,9 +208,10 @@ struct CollaboratorsView: View {
     }
 
     private func remove(_ c: APIClient.APICollaborator) async {
-        guard account.isSignedIn, let token = account.token else { return }
+        guard account.isSignedIn, let token = account.token,
+              let projectID = resolvedProjectID else { return }
         do {
-            _ = try await client.removeCollaborator(token: token, projectID: project.id, userID: c.id)
+            _ = try await client.removeCollaborator(token: token, projectID: projectID, userID: c.id)
             await load()
         } catch {
             errorMessage = error.localizedDescription
@@ -194,18 +219,20 @@ struct CollaboratorsView: View {
     }
 
     private func accept(_ c: APIClient.APICollaborator) async {
-        guard account.isSignedIn, let token = account.token else { return }
+        guard account.isSignedIn, let token = account.token,
+              let projectID = resolvedProjectID else { return }
         do {
-            collaborators = try await client.acceptInvitation(token: token, projectID: project.id, userID: c.id)
+            collaborators = try await client.acceptInvitation(token: token, projectID: projectID, userID: c.id)
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
     private func decline(_ c: APIClient.APICollaborator) async {
-        guard account.isSignedIn, let token = account.token else { return }
+        guard account.isSignedIn, let token = account.token,
+              let projectID = resolvedProjectID else { return }
         do {
-            _ = try await client.declineInvitation(token: token, projectID: project.id, userID: c.id)
+            _ = try await client.declineInvitation(token: token, projectID: projectID, userID: c.id)
             await load()
         } catch {
             errorMessage = error.localizedDescription

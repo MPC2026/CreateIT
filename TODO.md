@@ -36,9 +36,26 @@
 - [x] Refresh button when a project has collaborators
 - [x] Show collaborator list + accept/decline invitations
 - [x] APIClient: collaborators/invite/remove/accept/decline endpoints
-- [ ] NOTE: full project sync (push/pull project JSON to API) still stubbed —
-      CollaboratorsView takes an APIProject with id 0; wire real project IDs
-      when project sync lands.
+- [x] NOTE: full project sync LANDED 2026-12-17 — see task 8.
+
+### 8. App: full project sync (push/pull) — DONE 2026-12-17
+- [x] `ProjectSyncStore` (Support/ProjectSyncStore.swift): links local
+      UUID ↔ API id in UserDefaults ("sync.remoteID.<uuid>"); push sends
+      flat columns + full `payload` blob (template + entities as JSON);
+      pull replaces local project + entities and records a COLLABORATOR
+      change in the ChangeTracker when content differs.
+- [x] `ProjectSyncView` (Views/ProjectSyncView.swift): "Project Sync…" in
+      the sidebar ellipsis menu. Push Current / Push All / Pull All,
+      per-project push + pull buttons, synced/local-only badges, remote
+      list with refresh.
+- [x] APIClient: `project(token:id:)` single fetch (includes payload);
+      `APIProject.payload` decoded via type-erased `AnyJSON`.
+- [x] CollaboratorsView now resolves the REAL project id via the sync
+      store (was hardcoded id 0); shows "push first" hint when unlinked.
+- [x] Sidebar menu: "Push to CreateIT" appears for linked projects.
+- [ ] NOTE: pull is manual (button). Auto-pull on launch / periodic poll
+      is a future nicety. Server side needs no changes — `payload` column
+      already exists in the projects migration.
 
 ### 6. Build, bump, upload — DONE 2026-12-17
 - [x] xcodegen generate → bump build (3) → clean build → create_dmg.sh (v4.0b3)
