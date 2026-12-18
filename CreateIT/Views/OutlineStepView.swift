@@ -7,6 +7,7 @@ struct OutlineStepView: View {
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var ai: AIAssistant
     @EnvironmentObject private var templateLibrary: TemplateLibraryStore
+    @EnvironmentObject private var sync: ProjectSyncStore
     @Binding private var scrollTargetBeatKey: String?
     @State private var showCopiedToast = false
     @State private var isDraftingScenes = false
@@ -69,6 +70,10 @@ struct OutlineStepView: View {
             }
 
             sceneProgressBar
+
+            // Collaborator change review — shown when the collaborator
+            // changed any scene. Accept merges just the scenes.
+            CollabReviewBanner(section: .scenes)
 
             summaryChips
 
@@ -2032,6 +2037,7 @@ private struct StoryEntitiesList: View {
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var ai: AIAssistant
     @EnvironmentObject private var library: TemplateLibraryStore
+    @EnvironmentObject private var sync: ProjectSyncStore
 
     let kind: StoryEntity.Kind
     /// Called when the user taps "Back to Scenes" — returns to the board.
@@ -2055,6 +2061,10 @@ private struct StoryEntitiesList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            // Collaborator change review — shown when the collaborator
+            // changed characters or locations. Accept merges just this kind.
+            CollabReviewBanner(section: kind == .character ? .characters : .locations)
+
             // Action row.
             HStack(spacing: 10) {
                 Button {

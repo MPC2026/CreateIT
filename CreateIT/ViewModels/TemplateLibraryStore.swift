@@ -320,8 +320,9 @@ final class TemplateLibraryStore: ObservableObject {
     @Published var projectOpenToken = UUID()
     /// Cleared beats/scenes awaiting possible restore.
     @Published private(set) var archive: [ArchivedItem] = []
-    /// Characters and locations tracked for the project.
-    @Published private(set) var entities: [StoryEntity] = []
+    /// Characters and locations tracked for the project. Settable so the
+    /// collaborator review can merge entity sections.
+    @Published var entities: [StoryEntity] = []
     /// Archived projects awaiting possible restore or permanent delete.
     @Published private(set) var projectArchive: [ArchivedProject] = []
 

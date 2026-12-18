@@ -1,14 +1,54 @@
-# CreateIT TODO — v4.0 Collaboration Roadmap
+# CreateIT TODO — Collaboration v2 (b60+)
 
 ## Current state
-- Laravel API live at https://createit.nitws.com (Laravel 13, Sanctum auth, MySQL on StackCP).
-- App root on server: `/` (home dir IS the Laravel root now; SFTP: `api@michaelpcox.com@ftp.michaelpcox.com`, pw `P@33w0rd`).
+- Laravel API live at https://createit.nitws.com (Laravel 13, Sanctum, MySQL on StackCP).
+- Server root = Laravel root. SFTP: `api@michaelpcox.com@ftp.michaelpcox.com`, pw `P@33w0rd`.
+  Auth flaky — retry 2-3× on "Permission denied". Use `-o PreferredAuthentications=password -o PubkeyAuthentication=no` and pipe commands via `<<< $'...'` (batch `-b -` fails).
 - Local API dev copy: `/Users/michael/Documents/Michael/My Apps/Projects/Laguna-test/API` (sqlite locally).
-- Restore point tag: `v3.4b6-restore-point`. Current: `v4.0b2`.
-- SMTP: `createit@nitws.com` / `P@33w0rd` via `smtp.nitws.com:587` TLS — LIVE VERIFIED (test mail to mike@nitws.com sent OK).
-- Pending-first registration flow BUILT + tested locally (code-based): `pending_registrations` table, `POST /api/auth/register` (name+email → 6-digit code), `POST /api/auth/register/confirm` (code+password → user), `POST /api/auth/register/resend`. Deployed to server; migration ran.
+- Server CLI php = 8.0 (web = 8.3): `php artisan` over SSH fails; use `public/*.php?key=1776` helpers or SFTP.
+- App: v4.0b59 published. Repo: MPC2026/CreateIT.
+- users table has profile columns (phone, address1/2, city, state, postal_code, country, pen_name, website, bio, agency, credits, wga_status) + PUT /api/auth/me.
 
-## Remaining tasks
+## DONE (cleared 2026-12-18)
+- Pending-first registration (code-based) — live.
+- Local-only default, account sheet, storage picker.
+- Full project sync (push/pull), collaborators UI, invitations.
+- ChangeTracker + ChangeHistoryView.
+- b55: accept-before-fetch fix. b56: pull reloads open wizard.
+- b57: account page contact + writing credits (PUT /auth/me).
+- b58: notification bell replaces push/pull UI; auto-push on save; poll fetches full remote content.
+- b59: Update Center fixed 560×640 frame.
+
+## ACTIVE TASKS
+
+### T1. Collaborated project = ONLINE-FIRST (no local-only mode)
+- [ ] When a project is linked to the API (collaborated), it LIVES online:
+      every save auto-pushes (done in b58) and the local copy is just a cache.
+- [ ] Remove/hide manual Push/Pull UI remnants (ProjectSyncView push/pull
+      buttons) for linked projects — keep only what's needed to LINK.
+- [ ] Verify: create → collaborate → edit on B → edit appears on A with no
+      button presses.
+
+### T2. Inline per-edit review: green = new, red strikethrough = removed,
+      "Accept" button ON EACH changed section
+- [ ] Extend ProjectSyncStore: keep the pending remote payload (template +
+      entities) alongside the local baseline for the open project.
+- [ ] Plot page (PlotStepView): collaborator-changed plot shows old (red
+      strikethrough) vs new (green) + "Accept" accepting JUST the plot.
+- [ ] Beats page (TemplateStepView / BeatListView): per-beat diff — changed
+      beats show old/new inline + "Accept" for that beat only.
+- [ ] Scenes page (OutlineStepView): per-scene diff + "Accept" for that scene.
+- [ ] Characters/Locations (StoryEntitiesList): per-entity diff + "Accept".
+- [ ] Accepting one section merges ONLY that section into local state and
+      auto-pushes; other sections keep their pending state.
+- [ ] Bell notification still lights while ANY section is unaccepted.
+
+### T3. Release + verify live with two users
+- [ ] Bump build, build, DMG, tag, publish.
+- [ ] User A + User B live test: B edits → A sees green/red inline → A
+      accepts one section → B's other sections unaffected.
+
+## Remaining tasks (archive)
 
 ### 1. API: finish pending-first registration deploy + test live — DONE 2026-12-17
 - [x] Verify live `POST /api/auth/register` returns "Confirmation code sent" (HTTP 201, retested)
