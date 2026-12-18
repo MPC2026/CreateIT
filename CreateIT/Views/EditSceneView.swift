@@ -30,6 +30,9 @@ struct EditSceneView: View {
     @State private var suppressUnmark = false
     /// Shows the unsaved-changes confirmation when closing with edits.
     @State private var showUnsavedAlert = false
+    /// The screen's visible area (minus menu bar / Dock), used to cap the
+    /// sheet size so it fits on smaller screens like the MacBook Neo.
+    @State private var screenVisibleSize: CGSize = NSScreen.main?.visibleFrame.size ?? .init(width: 1200, height: 800)
     
     init(scene: SceneOutlineScene, onSave: @escaping (SceneOutlineScene) -> Void) {
         self.scene = scene
@@ -309,7 +312,19 @@ struct EditSceneView: View {
             .padding(.vertical, 14)
             .background(.bar)
         }
-        .frame(minWidth: 860, idealWidth: 960, minHeight: 760, idealHeight: 860)
+        // Size to the ACTUAL screen, not a fixed minimum. The old fixed
+        // minHeight of 760 was taller than the visible area on smaller
+        // screens (e.g. the MacBook Neo), so the sheet overflowed and its
+        // rounded corners clipped the header and the Save/Cancel footer.
+        // Now the frame caps at the screen's visibleFrame so the whole card
+        // — header, content, and footer — always fits.
+        .frame(
+            minWidth: min(860, screenVisibleSize.width - 40),
+            idealWidth: 960,
+            maxWidth: .infinity,
+            minHeight: min(760, screenVisibleSize.height - 40),
+            idealHeight: 860,
+            maxHeight: .infinity)
         // Warn on window close (red button / Cmd+W) if there are unsaved edits.
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { notification in
             guard let window = notification.object as? NSWindow,
@@ -328,6 +343,13 @@ struct EditSceneView: View {
             Button("Keep Editing", role: .cancel) { }
         } message: {
             Text("You have unsaved changes to this scene. What would you like to do?")
+        }
+        .onAppear {
+            // Refresh the screen size in case the sheet opened on a
+            // different display than the one that was main at launch.
+            if let screen = NSScreen.main {
+                screenVisibleSize = screen.visibleFrame.size
+            }
         }
     }
 
