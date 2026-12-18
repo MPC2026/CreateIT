@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b54**
+> **CreateIT v4.0b55**
 >
 > *Published December 18, 2026*
 >
-> > Accept/Decline invitations: results (success + failures) now show directly in the Collaboration invitations banner instead of only in the Project Sync sheet. Decline now reports errors too. Verified the full accept flow against a local Laravel server: invitee sees invitation → accept → project appears in their list.
+> > Accept invitation fixed: the app now marks the invitation accepted on the server FIRST, then fetches the full project. Previously it fetched first — but GET /projects/{id} requires status=accepted, so a pending invitee got 'Accept failed: Not a collaborator on this project.'
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b54)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b55)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
