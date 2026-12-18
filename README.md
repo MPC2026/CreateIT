@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b5**
+> **v4.0b6**
 >
 > *Published December 18, 2026*
 >
-> > UI cleanup: account button moved to top navbar (after AI, before settings gear); sidebar header simplified — removed 'Projects' title and subtitle.
+> > Top navbar unified into matching icon buttons (Characters & Locations, AI, Account, Settings); Update Center gains a refresh button.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b5)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b6)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
