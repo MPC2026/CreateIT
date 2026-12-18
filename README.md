@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b19**
+> **v4.0b20**
 >
 > *Published December 18, 2026*
 >
-> > The update Terminal window now closes itself via AppleScript after the install completes — no more 'Terminate?' prompt to dismiss.
+> > Characters & Locations moved into the step row (next to Beats/Scenes/Acts) as its own tile; the Local AI Assistant sheet now has an explicit Close (×) button.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b19)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b20)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
