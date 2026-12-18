@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b11**
+> **v4.0b12**
 >
 > *Published December 18, 2026*
 >
-> > Light writing palette: warm off-white sidebar/header, dark-on-light surfaces, forced light color scheme so system dark mode no longer washes out the UI. Much better text contrast for writing.
+> > Fix in-app update 'Permission denied' on Macs where /Applications needs admin rights: the update script now retries with sudo (prompts once in Terminal) and chowns the app back to the user afterward.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b11)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b12)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
