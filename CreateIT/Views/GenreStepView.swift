@@ -160,7 +160,9 @@ struct GenreStepView: View {
             }
             Button("Change Selection", role: .cancel) { }
         } message: {
-            if let primary = wizard.primaryGenreTitle, let secondary = wizard.secondaryGenreTitle {
+            if wizard.genreMode == .primaryOnly, let primary = wizard.primaryGenreTitle {
+                Text("You've selected:\nPrimary: \(primary)")
+            } else if let primary = wizard.primaryGenreTitle, let secondary = wizard.secondaryGenreTitle {
                 Text("You've selected:\nPrimary: \(primary)\nSecondary: \(secondary)")
             } else {
                 Text("You've selected \(wizard.selectedGenres.count) genre(s). First is Primary, second is Secondary.")
@@ -174,8 +176,12 @@ struct GenreStepView: View {
         guard let mode = wizard.genreMode else { return }
 
         if mode == .primaryOnly {
-            // Single genre — tap to select/replace.
+            // Single genre — tap to select/replace, then confirm like the
+            // Primary & Secondary flow does.
             wizard.addSelectedGenre(genre.title)
+            if wizard.canAdvance {
+                showingSelectionAlert = true
+            }
             return
         }
 

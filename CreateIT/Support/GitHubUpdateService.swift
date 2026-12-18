@@ -483,7 +483,11 @@ final class GitHubUpdateService: ObservableObject {
         echo ""
         echo "📦 Installing update..."
 
-        rm -rf "$MOUNT_POINT"
+        # Detach any stale mount from a previous failed run — otherwise
+        # `rm -rf` hits the read-only DMG volume and `set -e` kills the
+        # script ("Read-only file system" / "Resource busy").
+        hdiutil detach "$MOUNT_POINT" -force -quiet 2>/dev/null || true
+        rm -rf "$MOUNT_POINT" 2>/dev/null || true
         mkdir -p "$MOUNT_POINT"
         # NOTE: do NOT add -noopen here — it is not a valid hdiutil flag and
         # kills the script under `set -e`. hdiutil attach does not open a
@@ -499,7 +503,7 @@ final class GitHubUpdateService: ObservableObject {
 
         UPDATED_APP="$TARGET_DIR/$(basename "$APP_SOURCE")"
         TMP_APP="$TARGET_DIR/.CreateIT.tmp"
-        rm -rf "$TMP_APP"
+        rm -rf "$TMP_APP" 2>/dev/null || true
 
         # Remove the old app. If the user lacks write permission on the
         # directory (e.g. it was installed by an admin or via the .pkg),
@@ -514,7 +518,7 @@ final class GitHubUpdateService: ObservableObject {
             echo "🔐 Need permission to move the new app — enter your password if prompted."
             sudo mv "$TMP_APP" "$UPDATED_APP"
         fi
-        hdiutil detach "$MOUNT_POINT" -quiet || true
+        hdiutil detach "$MOUNT_POINT" -force -quiet 2>/dev/null || true
 
         echo "✅ Update installed"
         echo ""
