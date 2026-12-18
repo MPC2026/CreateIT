@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b35**
+> **v4.0b36**
 >
 > *Published December 18, 2026*
 >
-> > Locations scan relaxed: INT./EXT. markers are no longer required — any ALL-CAPS scene-heading line counts as a location (with DAY/NIGHT/transition words filtered out).
+> > Scenes page: Beats/Scenes/Acts tiles removed — only Characters and Locations remain, each with a small arrow badge in the corner showing it's clickable. Scene card: SCRIPT section removed (scene details only).
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b35)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b36)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
