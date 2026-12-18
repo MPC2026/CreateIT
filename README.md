@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b47**
+> **CreateIT v4.0b48**
 >
 > *Published December 18, 2026*
 >
-> > Draft Scene with AI now reviews three layers before writing: (1) the beat the scene belongs to, (2) the scene's own current details, and (3) the entire beats + scenes layout of the project — so the drafted scene follows the plot, fits its beat's progression, and slots correctly between neighboring scenes.
+> > The Collaborate sheet's 'Push this project first' state now has a 'Push to CreateIT Now' button right in the sheet — no more hunting for Project Sync in the sidebar menu. Push, and the invite form appears immediately.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b47)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b48)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
