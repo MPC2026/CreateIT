@@ -194,9 +194,6 @@ struct TemplateLibrarySidebarView: View {
                     .padding(.vertical, 2)
                     .background(Capsule().fill(Color.accentColor.opacity(0.16)))
                     .foregroundStyle(.tint)
-                
-                // Account button
-                AccountStatusView()
 
                 // Change-history badge — visible when anything is pending.
                 changeBadgeButton

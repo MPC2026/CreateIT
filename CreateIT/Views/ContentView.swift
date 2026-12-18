@@ -225,6 +225,9 @@ struct ContentView: View {
                 .help(aiHelp)
                 .tint(aiConnected ? .green : nil)
 
+                // Account button — moved here from the projects sidebar.
+                AccountStatusView()
+
                 Button {
                     showAppSettings = true
                 } label: {
