@@ -95,14 +95,6 @@ struct OutlineStepView: View {
                 .buttonStyle(.bordered)
                 .disabled(wizard.beats.isEmpty)
 
-                Button {
-                    addSceneToEnd()
-                } label: {
-                    Label("Add Scene", systemImage: "plus")
-                }
-                .buttonStyle(.bordered)
-                .disabled(wizard.beats.isEmpty)
-
                 Spacer()
 
                 // Layout switcher — compact icon toggle, right-aligned with the actions.
@@ -350,6 +342,12 @@ struct OutlineStepView: View {
             summaryTile(title: "\(distinctActCount)", subtitle: "Acts",
                         systemImage: "rectangle.split.3x1",
                         tint: Color(red: 0.78, green: 0.45, blue: 0.30))   // terracotta
+            summaryTile(title: "\(templateLibrary.entities(of: .character).count)", subtitle: "Characters",
+                        systemImage: "person.2",
+                        tint: Color(red: 0.55, green: 0.40, blue: 0.70))   // plum
+            summaryTile(title: "\(templateLibrary.entities(of: .location).count)", subtitle: "Locations",
+                        systemImage: "mappin.and.ellipse",
+                        tint: Color(red: 0.30, green: 0.55, blue: 0.70))   // steel blue
             Spacer(minLength: 0)
         }
     }
@@ -506,7 +504,15 @@ struct OutlineStepView: View {
         .frame(minHeight: 150)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.black.opacity(0.45)))
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            BrandPalette.sidebarBackgroundTop,
+                            BrandPalette.sidebarBackgroundBottom
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing))
+        )
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(tint.opacity(0.15)))
@@ -685,10 +691,19 @@ struct OutlineStepView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.black.opacity(0.35)))
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            BrandPalette.sidebarBackgroundTop,
+                            BrandPalette.sidebarBackgroundBottom
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing))
+        )
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(tint.opacity(0.18)))
+                .strokeBorder(tint.opacity(0.18))
+        )
     }
 
     /// Adds a free-floating scene to the act (no beat assigned yet).
