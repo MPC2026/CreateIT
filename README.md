@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b39**
+> **CreateIT v4.0b40**
 >
 > *Published December 18, 2026*
 >
-> > Characters/Locations tiles: the clickable indicator is now a tinted circular badge with a bold arrow — clearly visible without overpowering the card.
+> > Fixes: (1) crash when clicking Connect to AI Server — infinite recursion in AIAssistant.client getter; (2) scene edit sheet now presents at fixed page size on all Macs so the pinned header/footer are no longer clipped by rounded corners on smaller screens (MacBook Neo).
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b39)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b40)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
