@@ -370,10 +370,11 @@ struct EditSceneView: View {
     }
 
     /// Locates the sheet's NSWindow and forces it to fit the screen.
-    /// Retries a few times because the sheet window may not exist yet when
-    /// onAppear fires.
+    /// Retries for up to ~2 seconds because the sheet window may not exist
+    /// yet when onAppear fires, and re-applies on every retry so a late
+    /// sheet-animation resize can't undo the fit.
     private func fitSheetWindowToScreen(attempt: Int = 0) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05 * Double(attempt)) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1 * Double(attempt)) {
             guard let window = Self.findSheetWindow() else {
                 if attempt < 20 {
                     self.fitSheetWindowToScreen(attempt: attempt + 1)
@@ -405,15 +406,35 @@ struct EditSceneView: View {
             let h = min(max(window.frame.height, 500), maxH)
             let x = visible.midX - w / 2
             let y = visible.midY - h / 2
-            window.setFrame(NSRect(x: x, y: y, width: w, height: h), display: true)
+            let target = NSRect(x: x, y: y, width: w, height: h)
+            if window.frame != target {
+                window.setFrame(target, display: true)
+            }
+
+            // Keep re-applying for ~2s: the sheet's own presentation
+            // animation may resize the window AFTER our first fit.
+            if attempt < 20 {
+                self.fitSheetWindowToScreen(attempt: attempt + 1)
+            }
         }
     }
 
-    /// Finds the sheet window: the visible sheet attached to any window,
-    /// falling back to the key window.
+    /// Finds the sheet window. Tries, in order:
+    ///  1. Any visible window that IS a sheet.
+    ///  2. Any visible sheet attached to a parent window.
+    ///  3. The largest visible non-main window (the sheet is usually the
+    ///     biggest floating window while it's open).
+    ///  4. The key window.
     private static func findSheetWindow() -> NSWindow? {
-        for window in NSApp.windows.reversed() {
-            if window.isSheet, window.isVisible { return window }
+        let visible = NSApp.windows.filter { $0.isVisible && $0.contentView != nil }
+        if let sheet = visible.first(where: { $0.isSheet }) { return sheet }
+        if let attached = visible.first(where: { w in
+            NSApp.windows.contains { !$0.isSheet && $0.isVisible && w.frame.intersects($0.frame) && w != $0 }
+        }) { return attached }
+        if let biggest = visible
+            .filter({ $0.styleMask.contains(.titled) })
+            .max(by: { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }) {
+            return biggest
         }
         return NSApp.keyWindow
     }
