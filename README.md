@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b15**
+> **v4.0b16**
 >
 > *Published December 18, 2026*
 >
-> > Update fix: the installer now detaches ALL stale CreateITMount volumes (scans /Volumes and hdiutil info), not just the exact mount path — clears the 'Read-only file system' error on Macs that failed a previous update.
+> > Registration fix: the confirmation-code step was easy to miss. Now shows a large centered code field, a 'check your inbox' instruction, an envelope header, and a Back button to re-enter the email.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b15)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b16)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
