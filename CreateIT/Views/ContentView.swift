@@ -2,16 +2,18 @@ import SwiftUI
 import AppKit
 
 enum BrandPalette {
-    static let sidebarBackgroundTop = Color(red: 0.08, green: 0.10, blue: 0.14)
-    static let sidebarBackgroundBottom = Color(red: 0.10, green: 0.16, blue: 0.20)
-    static let sidebarAccent = Color(red: 0.23, green: 0.64, blue: 0.60)
+    // Light, warm writing palette — high contrast, easy on the eyes.
+    static let sidebarBackgroundTop = Color(red: 0.96, green: 0.95, blue: 0.92)
+    static let sidebarBackgroundBottom = Color(red: 0.92, green: 0.91, blue: 0.87)
+    static let sidebarAccent = Color(red: 0.16, green: 0.48, blue: 0.45)
 
-    static let headerBackgroundTop = Color(red: 0.10, green: 0.12, blue: 0.16)
-    static let headerBackgroundBottom = Color(red: 0.14, green: 0.16, blue: 0.21)
+    static let headerBackgroundTop = Color(red: 0.98, green: 0.97, blue: 0.95)
+    static let headerBackgroundBottom = Color(red: 0.94, green: 0.93, blue: 0.90)
 
-    static let surface = Color.white.opacity(0.04)
-    static let surfaceBorder = Color.white.opacity(0.08)
-    static let softBorder = Color.white.opacity(0.06)
+    // Surfaces are dark-on-light now: subtle black tints instead of white.
+    static let surface = Color.black.opacity(0.04)
+    static let surfaceBorder = Color.black.opacity(0.10)
+    static let softBorder = Color.black.opacity(0.07)
 }
 
 struct ContentView: View {

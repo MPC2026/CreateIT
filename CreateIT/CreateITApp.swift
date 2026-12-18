@@ -23,6 +23,9 @@ struct CreateITApp: App {
                 .environmentObject(account)
                 .environmentObject(changeTracker)
                 .environmentObject(sync)
+                // Force the light writing palette app-wide so system dark
+                // mode doesn't wash out the custom colors.
+                .preferredColorScheme(.light)
                 .task {
                     // Re-validate the stored account token in the background.
                     await account.refreshIfNeeded()
