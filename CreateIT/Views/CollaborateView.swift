@@ -12,10 +12,13 @@ struct CollaborateView: View {
     @EnvironmentObject private var library: TemplateLibraryStore
     @EnvironmentObject private var account: AccountStore
     @EnvironmentObject private var sync: ProjectSyncStore
+    @EnvironmentObject private var wizard: WizardState
     @Environment(\.dismiss) private var dismiss
 
     @State private var inviteEmail = ""
     @State private var isInviting = false
+    @State private var isPushing = false
+    @State private var pushError: String?
     @State private var errorMessage: String?
     @State private var infoMessage: String?
 
@@ -72,17 +75,40 @@ struct CollaborateView: View {
     }
 
     private var notPushedState: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 12) {
             Spacer()
             Image(systemName: "arrow.up.circle")
                 .font(.system(size: settings.scaled(28)))
                 .foregroundStyle(.secondary)
             Text("Push this project first")
                 .font(.system(size: settings.scaled(14), weight: .semibold))
-            Text("Use Project Sync in the sidebar menu to push \"\(library.selectedTemplate?.displayTitle ?? "")\" to CreateIT, then come back to invite collaborators.")
+            Text("Collaborators can only be invited once the project exists on CreateIT. Push it now and the invite form appears right here.")
                 .font(.system(size: settings.scaled(11)))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+
+            Button {
+                Task { await pushProject() }
+            } label: {
+                if isPushing {
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.small)
+                        Text("Pushing…")
+                    }
+                } else {
+                    Label("Push to CreateIT Now", systemImage: "arrow.up.circle.fill")
+                }
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(isPushing)
+            .padding(.top, 4)
+
+            if let pushError {
+                Label(pushError, systemImage: "exclamationmark.triangle.fill")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.orange)
+                    .multilineTextAlignment(.center)
+            }
             Spacer()
         }
         .frame(maxWidth: .infinity)
@@ -214,6 +240,21 @@ struct CollaborateView: View {
     }
 
     // MARK: - Actions
+
+    /// Pushes THIS project to CreateIT so collaborators can be invited.
+    /// Saves the wizard first so the pushed copy is current.
+    private func pushProject() async {
+        isPushing = true
+        pushError = nil
+        defer { isPushing = false }
+        do {
+            library.saveCurrent(from: wizard)
+            _ = try await sync.push(template)
+            await sync.refreshRemoteList()
+        } catch {
+            pushError = error.localizedDescription
+        }
+    }
 
     private func invite() async {
         guard let token = account.token, let remoteID else { return }
