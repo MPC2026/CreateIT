@@ -278,6 +278,21 @@ struct TemplateLibrarySidebarView: View {
                     .foregroundStyle(.white)
             }
 
+            // Surface accept/decline results right in the banner — the
+            // store sets these and they were previously only visible in
+            // the Project Sync sheet.
+            if let error = sync.errorMessage {
+                Label(error, systemImage: "exclamationmark.triangle.fill")
+                    .font(.system(size: settings.scaled(9)))
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if let status = sync.statusMessage {
+                Label(status, systemImage: "checkmark.circle.fill")
+                    .font(.system(size: settings.scaled(9)))
+                    .foregroundStyle(.green)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             ForEach(sync.invitations, id: \.id) { project in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(project.title)
