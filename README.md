@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b52**
+> **CreateIT v4.0b53**
 >
 > *Published December 18, 2026*
 >
-> > Un-Collaborate: each collaborator in the Collaborate sheet now has a remove button (person.badge.minus) with a confirmation dialog — removes them from the project via DELETE /projects/{id}/collaborators/{user}. API endpoint deployed + verified live (200).
+> > Accept invitation fixed: acceptInvitation now guards each step (signed-in, library available), reuses existing links, creates the project in My Projects if missing, selects it so it's immediately visible, and reports failures instead of silently doing nothing. Decline unchanged.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b52)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b53)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
