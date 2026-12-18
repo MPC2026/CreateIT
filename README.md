@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b49**
+> **CreateIT v4.0b50**
 >
 > *Published December 18, 2026*
 >
-> > Update script reverted to the proven Terminate-alert behavior: after the update finishes it kills the parent shell, Terminal shows its 'Terminate window?' alert, and one click closes the window. The b42 AppleScript close attempt raced the alert and left the window stuck.
+> > New 'Collaboration invitations' banner at the top of My Projects: shows who wants to collaborate with each pending project, with Accept/Decline buttons right in the sidebar. Also: API no longer requires email verification (verified=true always; User model dropped MustVerifyEmail).
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b49)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b50)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
