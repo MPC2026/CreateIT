@@ -191,7 +191,13 @@ struct OutlineStepView: View {
                     wizard.scenes[index] = updatedScene
                 }
             }
-            .frame(minWidth: 900, idealWidth: 1000, minHeight: 680, idealHeight: 750)
+            .frame(
+                minWidth: min(900, (NSScreen.main?.visibleFrame.width ?? 1200) - 40),
+                idealWidth: 1000,
+                maxWidth: .infinity,
+                minHeight: min(680, (NSScreen.main?.visibleFrame.height ?? 800) - 40),
+                idealHeight: 750,
+                maxHeight: .infinity)
             // Present identically on every Mac (not just the MacBook Pro).
             // On smaller screens (e.g. the MacBook Neo) the default sheet
             // presentation shrank to fit the screen and its rounded corners
