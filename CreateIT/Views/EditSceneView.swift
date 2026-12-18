@@ -19,6 +19,7 @@ struct EditSceneView: View {
     @State private var emotionalChangeStart: String
     @State private var emotionalChangeEnd: String
     @State private var outcome: String
+    @State private var scriptText: String
     @State private var isDraftingWithAI = false
     @State private var draftStatus: String?
     /// Suppresses the onChange unmark while we programmatically set AI-generated text.
@@ -39,6 +40,7 @@ struct EditSceneView: View {
         _emotionalChangeStart = State(initialValue: scene.emotionalChangeStart ?? "")
         _emotionalChangeEnd = State(initialValue: scene.emotionalChangeEnd ?? "")
         _outcome = State(initialValue: scene.outcome ?? "")
+        _scriptText = State(initialValue: scene.scriptText ?? "")
     }
     
     var body: some View {
@@ -62,6 +64,19 @@ struct EditSceneView: View {
                             .font(.system(size: settings.scaled(13), weight: .semibold))
                             .foregroundStyle(.primary)
                     }
+
+                    // Explicit close button — the sheet had no obvious way out
+                    // besides Cancel at the bottom.
+                    Button {
+                        attemptClose()
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: settings.scaled(18)))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .keyboardShortcut(.cancelAction)
+                    .help("Close")
                 }
 
                 Divider()
@@ -207,6 +222,24 @@ struct EditSceneView: View {
                         .strokeBorder(Color.primary.opacity(0.12)))
             }
             
+                // Script text — the actual screenplay pages for this scene
+                // (Final Draft format: INT/EXT scene headings, action, dialogue).
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) {
+                        Text("SCRIPT")
+                            .font(.system(size: settings.scaled(11), weight: .semibold))
+                            .foregroundStyle(.primary)
+                        Text("Final Draft format — INT/EXT headings, action, dialogue")
+                            .font(.system(size: settings.scaled(9)))
+                            .foregroundStyle(.tertiary)
+                        Spacer()
+                    }
+
+                    LeftAlignedTextEditor(text: $scriptText, minHeight: 240)
+                        .frame(minHeight: 240)
+                        .font(.system(size: settings.scaled(12), design: .monospaced))
+                }
+
                 // AI Assistant section
                 if ai.isConfigured {
                     VStack(alignment: .leading, spacing: 8) {
@@ -315,6 +348,7 @@ struct EditSceneView: View {
             || !optionalEqual(scene.emotionalChangeStart, emotionalChangeStart)
             || !optionalEqual(scene.emotionalChangeEnd, emotionalChangeEnd)
             || !optionalEqual(scene.outcome, outcome)
+            || !optionalEqual(scene.scriptText, scriptText)
     }
 
     /// Cancel/close path: save alert if changed, otherwise close immediately.
@@ -384,6 +418,7 @@ struct EditSceneView: View {
         updatedScene.emotionalChangeStart = optionalTrim(emotionalChangeStart)
         updatedScene.emotionalChangeEnd = optionalTrim(emotionalChangeEnd)
         updatedScene.outcome = optionalTrim(outcome)
+        updatedScene.scriptText = optionalTrim(scriptText)
         onSave(updatedScene)
         dismiss()
     }
@@ -462,8 +497,13 @@ struct EditSceneView: View {
 
 struct LeftAlignedTextEditor: NSViewRepresentable {
     @Binding var text: String
-    var minHeight: CGFloat
-    
+    var minHeight: CGFloat = 120
+
+    init(text: Binding<String>, minHeight: CGFloat = 120) {
+        _text = text
+        self.minHeight = minHeight
+    }
+
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
     }

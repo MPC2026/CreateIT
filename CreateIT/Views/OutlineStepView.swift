@@ -2211,8 +2211,16 @@ private struct StoryEntitiesList: View {
         }
     }
 
-    /// Scan the scenes for this kind — structured fields first, then a
-    /// capitalized-name pass over the written text. No AI needed.
+    /// Scan the scenes for this kind using FINAL DRAFT formatting rules:
+    ///
+    /// - CHARACTERS: names in ALL CAPS (the screenplay convention for
+    ///   character cues above dialogue), plus the structured POV field.
+    /// - LOCATIONS: scene headings — lines starting with INT./EXT./INT./EXT.
+    ///   (I/E) — the location is the text after the heading marker, before
+    ///   the comma/dash that precedes DAY/NIGHT/etc. Plus the structured
+    ///   location field.
+    ///
+    /// No AI needed; reads the script text of every scene.
     private func scanScenes() {
         errorMessage = nil
         statusMessage = nil
@@ -2220,6 +2228,7 @@ private struct StoryEntitiesList: View {
         var found: [StoryEntity] = []
 
         for scene in wizard.scenes {
+            // Structured fields first.
             if kind == .character,
                let pov = scene.povCharacter?.trimmingCharacters(in: .whitespacesAndNewlines),
                !pov.isEmpty {
@@ -2236,41 +2245,63 @@ private struct StoryEntitiesList: View {
                     notes: "Location in \"\(scene.title)\"",
                     source: "scene: \(scene.title)", isAIFound: false))
             }
-        }
 
-        // Capitalized-name pass over the text fields.
-        let commonWords: Set<String> = [
-            "The", "A", "An", "My", "His", "Her", "Their", "Its", "Our",
-            "Then", "Now", "After", "Before", "Later", "Meanwhile", "Finally",
-            "But", "And", "So", "Yet", "However", "Suddenly", "Eventually",
-            "Act", "Scene", "Beat", "INT", "EXT", "INT.", "EXT.", "DAY", "NIGHT",
-            "Morning", "Evening", "Afternoon", "Continued", "Moments",
-        ]
+            // Script-text pass using Final Draft conventions.
+            let script = scene.scriptText ?? ""
+            guard !script.isEmpty else { continue }
 
-        func extractNames(from text: String) -> [String] {
-            var names: [String] = []
-            let pattern = #"\b([A-Z][a-z'’]+(?:\s+[A-Z][a-z'’]+){0,2})\b"#
-            guard let regex = try? NSRegularExpression(pattern: pattern) else { return names }
-            let ns = text as NSString
-            let matches = regex.matches(in: text, range: NSRange(location: 0, length: ns.length))
-            for match in matches {
-                let name = ns.substring(with: match.range)
-                let firstWord = name.split(separator: " ").first.map(String.init) ?? name
-                guard !commonWords.contains(firstWord), name.count >= 3 else { continue }
-                names.append(name)
+            if kind == .character {
+                // ALL-CAPS names: a line (or line fragment) that is entirely
+                // uppercase letters (with optional spaces/apostrophes/periods
+                // for names like "DR. SMITH" or "MR. GREEN"). Typically these
+                // appear alone on a line as dialogue cues.
+                let pattern = #"^\s*([A-Z][A-Z'’.\-]*(?:\s+[A-Z][A-Z'’.\-]*)*)\s*$"#
+                guard let regex = try? NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines]) else { continue }
+                let ns = script as NSString
+                let matches = regex.matches(in: script, options: [], range: NSRange(location: 0, length: ns.length))
+                for match in matches {
+                    var name = ns.substring(with: match.range).trimmingCharacters(in: .whitespaces)
+                    // Strip dialogue parentheticals and extensions like (V.O.) / (CONT'D) / (O.S.)
+                    name = name.replacingOccurrences(of: #" \((V\.O\.|CONT'D|O\.S\.|PRE-LAP|FLASH)\)"#,
+                                                     with: "", options: .regularExpression)
+                    name = name.trimmingCharacters(in: .whitespaces)
+                    guard name.count >= 2 else { continue }
+                    // Skip common all-caps words that aren't names.
+                    let upper = name.uppercased()
+                    let skipWords: Set<String> = [
+                        "CUT TO:", "SMASH CUT:", "FADE IN:", "FADE OUT:", "DISSOLVE TO:",
+                        "THE END", "CONTINUED:", "MORE", "INTERCUT", "QUICK CUT:",
+                        "MATCH CUT:", "JUMP CUT:", "TIME CUT:", "MAIN TITLE", "END TITLE",
+                        "OPENING", "CLOSED", "LATER", "MOMENTS LATER", "CONTINUOUS",
+                        "SAME TIME", "LATER THAT NIGHT", "THE NEXT DAY", "THE NEXT MORNING",
+                        "DAY", "NIGHT", "MORNING", "EVENING", "AFTERNOON", "DAWN", "DUSK",
+                    ]
+                    guard !skipWords.contains(upper) else { continue }
+                    found.append(StoryEntity(
+                        kind: .character, name: name,
+                        notes: "Character cue in \"\(scene.title)\"",
+                        source: "scene: \(scene.title)", isAIFound: false))
+                }
             }
-            return names
-        }
 
-        for scene in wizard.scenes {
-            let text = [scene.summary, scene.scriptText ?? "", scene.action ?? "",
-                        scene.conflict ?? "", scene.outcome ?? ""]
-                .joined(separator: "\n")
-            for name in extractNames(from: text) {
-                found.append(StoryEntity(
-                    kind: kind, name: name,
-                    notes: "Mentioned in \"\(scene.title)\"",
-                    source: "scene: \(scene.title)", isAIFound: false))
+            if kind == .location {
+                // Scene headings: INT./EXT./INT./EXT./I/E./EST. lines.
+                // Location = text after the marker, before the first comma
+                // or dash (which precedes DAY/NIGHT/etc.).
+                let pattern = #"^\s*(INT\.|EXT\.|INT\./EXT\.|INT/EXT\.|I/E\.|EST\.)\s*([A-Z0-9 ,'\-]+?)(?:\s*[-,]|\s*$)"#
+                guard let regex = try? NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines]) else { continue }
+                let ns = script as NSString
+                let matches = regex.matches(in: script, options: [], range: NSRange(location: 0, length: ns.length))
+                for match in matches where match.numberOfRanges >= 3 {
+                    let location = ns.substring(with: match.range(at: 2))
+                        .trimmingCharacters(in: .whitespaces)
+                        .trimmingCharacters(in: CharacterSet(charactersIn: " -"))
+                    guard location.count >= 2 else { continue }
+                    found.append(StoryEntity(
+                        kind: .location, name: location,
+                        notes: "Scene heading in \"\(scene.title)\"",
+                        source: "scene: \(scene.title)", isAIFound: false))
+                }
             }
         }
 
@@ -2283,9 +2314,11 @@ private struct StoryEntitiesList: View {
         }
 
         if added == 0 {
-            statusMessage = "Nothing new found in the scenes."
+            statusMessage = kind == .character
+                ? "No ALL-CAPS character cues found in the scripts."
+                : "No INT/EXT scene headings found in the scripts."
         } else {
-            statusMessage = "Added \(added) new \(added == 1 ? "entry" : "entries") from your scenes."
+            statusMessage = "Added \(added) new \(added == 1 ? "entry" : "entries") from your scripts."
         }
     }
 }
