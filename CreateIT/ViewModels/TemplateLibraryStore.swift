@@ -379,6 +379,8 @@ final class TemplateLibraryStore: ObservableObject {
         if let tracker = changeTracker, let selectedTemplate,
            syncStore?.remoteID(for: selectedTemplate.id) != nil {
             tracker.recordChange(for: selectedTemplate, isNew: isNew, source: source)
+            // Collaborated projects push automatically — no manual Push.
+            syncStore?.autoPushSelectedIfLinked()
         }
     }
 

@@ -42,7 +42,7 @@ struct ChangeDiffView: View {
                 .font(.title2)
                 .foregroundStyle(.tint)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Review Changes")
+                Text("Collaborator Changes")
                     .font(.title2.weight(.bold))
                 Text(remote.title)
                     .font(.system(size: settings.scaled(11)))
@@ -174,8 +174,8 @@ struct ChangeDiffView: View {
         HStack(spacing: 10) {
             Button("Keep Mine") {
                 // Mark as seen without pulling — reset the last-pulled time
-                // so the red light clears.
-                if let localID = library.selectedTemplate?.id {
+                // so the notification clears.
+                if let localID = sync.localID(forRemote: remote.id) {
                     sync.markSeen(localID: localID)
                 }
                 dismiss()
@@ -190,7 +190,7 @@ struct ChangeDiffView: View {
                     dismiss()
                 }
             } label: {
-                Label("Accept Their Changes", systemImage: "arrow.down.circle.fill")
+                Label("Confirm", systemImage: "checkmark.circle.fill")
             }
             .buttonStyle(.borderedProminent)
             .disabled(isLoading)
