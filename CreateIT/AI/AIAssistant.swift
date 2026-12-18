@@ -216,6 +216,9 @@ final class AIAssistant: ObservableObject {
     }
 
     @AppStorage("ai.baseURL") var baseURL: String = "http://127.0.0.1:1234"
+    /// Optional API key for the server (Bearer token). Blank is fine for
+    /// servers that don't require one (LM Studio, Ollama, etc.).
+    @AppStorage("ai.apiKey") var apiKey: String = ""
     @AppStorage("ai.model") var model: String = ""
     @AppStorage("ai.temperature") var temperature: Double = 0.8
     /// How the AI helps: guide, write for me, or structured coaching notes.
@@ -273,6 +276,13 @@ final class AIAssistant: ObservableObject {
     /// Default server URL used by the "Auto" button in settings.
     static let defaultBaseURL = "http://127.0.0.1:1234"
 
+    /// Builds a client with the current base URL + API key.
+    private var client: LMStudioClient {
+        var c = client
+        c.apiKey = apiKey
+        return c
+    }
+
     @Published var availableModels: [LMStudioClient.Model] = []
     
     // Persisted models for UI display when not connected
@@ -311,7 +321,7 @@ final class AIAssistant: ObservableObject {
     func testConnection() async {
         connection = .connecting
         do {
-            let models = try await LMStudioClient(baseURL: baseURL).listModels()
+            let models = try await client.listModels()
             availableModels = models
             model = models.first?.id ?? ""
             connection = .connected(modelCount: availableModels.count)
@@ -381,7 +391,7 @@ final class AIAssistant: ObservableObject {
 
         // Use the unified OpenAI-compatible client.
          do {
-             let result = try await LMStudioClient(baseURL: baseURL).complete(
+             let result = try await client.complete(
                  model: model,
                  system: system,
                  user: user,
@@ -433,7 +443,7 @@ final class AIAssistant: ObservableObject {
 
         // Use the unified OpenAI-compatible client.
          do {
-             let result = try await LMStudioClient(baseURL: baseURL).complete(
+             let result = try await client.complete(
                  model: model,
                  system: system,
                  user: user,
@@ -520,7 +530,7 @@ final class AIAssistant: ObservableObject {
 
         // Use the unified OpenAI-compatible client.
          do {
-             let result = try await LMStudioClient(baseURL: baseURL).complete(
+             let result = try await client.complete(
                  model: model,
                  system: system,
                  user: user,
@@ -637,7 +647,7 @@ final class AIAssistant: ObservableObject {
 
         // Use the unified OpenAI-compatible client.
          do {
-             let response = try await LMStudioClient(baseURL: baseURL).complete(
+             let response = try await client.complete(
                  model: model,
                  system: system,
                  user: user,
@@ -686,7 +696,7 @@ final class AIAssistant: ObservableObject {
 
         // Use the unified OpenAI-compatible client.
          do {
-             return try await LMStudioClient(baseURL: baseURL).complete(
+             return try await client.complete(
                  model: model,
                  system: assistMode.systemPrompt(forAnswering: beat),
                  user: """
@@ -758,7 +768,7 @@ final class AIAssistant: ObservableObject {
             """
 
         do {
-            let response = try await LMStudioClient(baseURL: baseURL).complete(
+            let response = try await client.complete(
                 model: model,
                 system: system,
                 user: user,
@@ -1285,7 +1295,7 @@ final class AIAssistant: ObservableObject {
             """
 
         do {
-            let result = try await LMStudioClient(baseURL: baseURL).complete(
+            let result = try await client.complete(
                 model: model,
                 system: system,
                 user: user,
@@ -1416,7 +1426,7 @@ final class AIAssistant: ObservableObject {
             """
 
         do {
-            let result = try await LMStudioClient(baseURL: baseURL).complete(
+            let result = try await client.complete(
                 model: model,
                 system: system,
                 user: user,
@@ -1549,7 +1559,7 @@ final class AIAssistant: ObservableObject {
             """
 
         do {
-            let result = try await LMStudioClient(baseURL: baseURL).complete(
+            let result = try await client.complete(
                 model: model,
                 system: system,
                 user: user,
@@ -1636,7 +1646,7 @@ final class AIAssistant: ObservableObject {
             """
 
         do {
-            let result = try await LMStudioClient(baseURL: baseURL).complete(
+            let result = try await client.complete(
                 model: model,
                 system: system,
                 user: user,
@@ -1770,7 +1780,7 @@ final class AIAssistant: ObservableObject {
             """
 
         do {
-            let result = try await LMStudioClient(baseURL: baseURL).complete(
+            let result = try await client.complete(
                 model: model,
                 system: system,
                 user: user,
@@ -1845,7 +1855,7 @@ final class AIAssistant: ObservableObject {
             """
 
         do {
-            let result = try await LMStudioClient(baseURL: baseURL).complete(
+            let result = try await client.complete(
                 model: model,
                 system: system,
                 user: user,

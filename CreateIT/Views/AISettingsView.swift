@@ -53,7 +53,7 @@ struct AISettingsView: View {
                 .help("Close")
             }
             
-            Text("Connect any local LLM server with an OpenAI-compatible API — LM Studio, Ollama, llama.cpp, Jan, and more.")
+            Text("Connect to any AI server with an OpenAI-compatible API — local (LM Studio, Ollama, llama.cpp, Jan) or remote (OpenAI, OpenRouter, your own endpoint).")
                 .font(.system(size: settings.scaled(12)))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -61,16 +61,28 @@ struct AISettingsView: View {
             // Server URL field
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("Server URL")
+                    Text("API URL")
                         .font(.system(size: settings.scaled(13)))
                     Spacer()
                     Button("Auto") { ai.baseURL = AIAssistant.defaultBaseURL }
                         .buttonStyle(.bordered)
                 }
-                TextField("Server URL", text: $ai.baseURL)
+                TextField("https://api.example.com/v1", text: $ai.baseURL)
                     .textFieldStyle(.roundedBorder)
                     .font(.system(.body, design: .monospaced))
-                Text("Default: \(AIAssistant.defaultBaseURL) (LM Studio). For Ollama use http://127.0.0.1:11434.")
+                Text("Any OpenAI-compatible endpoint. Local default: \(AIAssistant.defaultBaseURL) (LM Studio). Ollama: http://127.0.0.1:11434.")
+                    .font(.system(size: settings.scaled(10)))
+                    .foregroundStyle(.secondary)
+            }
+
+            // API key field — optional.
+            VStack(alignment: .leading, spacing: 8) {
+                Text("API Key")
+                    .font(.system(size: settings.scaled(13)))
+                SecureField("Optional — leave blank if not required", text: $ai.apiKey)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.system(.body, design: .monospaced))
+                Text("Sent as a Bearer token. Required by some remote providers (OpenAI, OpenRouter); blank works for local servers.")
                     .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
             }
