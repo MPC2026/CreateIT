@@ -17,24 +17,10 @@ struct FinalDraftStepView: View {
         VStack(alignment: .leading, spacing: 24) {
             StepHeader(
                 eyebrow: "Step 7",
-                title: "Open Final Draft",
-                subtitle: "Send the outline into Final Draft, or save the `.fdx` file first if you want to keep a copy.")
+                title: "Script",
+                subtitle: "Write the screenplay here with industry-standard formatting — scene headings, action, character cues, dialogue, parentheticals, and transitions.")
 
             HStack(spacing: 10) {
-                Button {
-                    openInFinalDraft()
-                } label: {
-                    Label("Open Final Draft", systemImage: "arrow.up.forward.app")
-                }
-                .buttonStyle(.borderedProminent)
-
-                Button {
-                    saveFDX()
-                } label: {
-                    Label("Save .fdx…", systemImage: "square.and.arrow.down")
-                }
-                .buttonStyle(.bordered)
-
                 Button {
                     saveBeatSheetPDF()
                 } label: {
@@ -45,15 +31,8 @@ struct FinalDraftStepView: View {
                 Spacer()
             }
 
-            Text("Exports the full project — beat sheet (Beat Board cards + outline) and script pages — into one native Final Draft file.")
-                .font(.system(size: settings.scaled(12)))
-                .foregroundStyle(.secondary)
-
             if !wizard.scenes.isEmpty {
                 boardSummary
-                Text("Scenes stay editable in the Scenes step, so Final Draft only shows the export summary here.")
-                    .font(.system(size: settings.scaled(12)))
-                    .foregroundStyle(.secondary)
             } else {
                 emptyState
             }
@@ -157,7 +136,7 @@ struct FinalDraftStepView: View {
                 }
             }
 
-            Text("Write the actual screenplay pages here. Use the formatting buttons to insert scene headings, action, character names, dialogue, and transitions — the same elements Final Draft uses.")
+            Text("Write the screenplay pages here. The formatting buttons insert industry-standard screenplay elements with correct indentation — scene headings, action, character cues, dialogue, parentheticals, and transitions.")
                 .font(.system(size: settings.scaled(11)))
                 .foregroundStyle(.secondary)
 
