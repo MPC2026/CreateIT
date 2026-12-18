@@ -53,17 +53,6 @@ struct OutlineStepView: View {
                 .disabled(wizard.scenes.isEmpty)
                 .help("View all scenes on a story clock for pacing check & balance")
 
-                // Characters & Locations — lives on the Scenes page.
-                Button {
-                    showStoryEntities = true
-                } label: {
-                    Label("Characters & Locations", systemImage: "person.2.circlepath")
-                        .font(.system(size: settings.scaled(10)))
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-                .help("Track characters and locations for this project")
-
                 ClearArchiveControls(target: .scenes)
                 scenesExportMenu
             }
@@ -106,6 +95,15 @@ struct OutlineStepView: View {
                 }
                 .buttonStyle(.bordered)
                 .disabled(wizard.beats.isEmpty)
+
+                // Characters & Locations — right next to Add Scene.
+                Button {
+                    showStoryEntities = true
+                } label: {
+                    Label("Characters & Locations", systemImage: "person.2.circlepath")
+                }
+                .buttonStyle(.bordered)
+                .help("Track characters and locations for this project")
 
                 Spacer()
 
@@ -326,11 +324,17 @@ struct OutlineStepView: View {
 
     private var boardSummary: some View {
         HStack(spacing: 10) {
-            summaryTile(title: "\(wizard.beats.count)", subtitle: "Beats", systemImage: "square.grid.2x2")
-            summaryTile(title: "\(wizard.scenes.count)", subtitle: "Scenes", systemImage: "text.badge.checkmark")
+            summaryTile(title: "\(wizard.beats.count)", subtitle: "Beats",
+                        systemImage: "square.grid.2x2",
+                        tint: Color(red: 0.36, green: 0.48, blue: 0.78))   // slate blue
+            summaryTile(title: "\(wizard.scenes.count)", subtitle: "Scenes",
+                        systemImage: "text.badge.checkmark",
+                        tint: Color(red: 0.28, green: 0.60, blue: 0.55))   // deep teal
             // Count DISTINCT acts (3-act structure = 3, even though Act II is
             // split into 2A/2B lanes for display).
-            summaryTile(title: "\(distinctActCount)", subtitle: "Acts", systemImage: "rectangle.split.3x1")
+            summaryTile(title: "\(distinctActCount)", subtitle: "Acts",
+                        systemImage: "rectangle.split.3x1",
+                        tint: Color(red: 0.78, green: 0.45, blue: 0.30))   // terracotta
             Spacer(minLength: 0)
         }
     }
@@ -341,15 +345,20 @@ struct OutlineStepView: View {
         Set(wizard.beats.map(\.act)).count
     }
 
-    private func summaryTile(title: String, subtitle: String, systemImage: String) -> some View {
+    private func summaryTile(title: String, subtitle: String, systemImage: String, tint: Color) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: systemImage)
-                .font(.system(size: settings.scaled(10), weight: .semibold))
-                .foregroundStyle(.tint)
-                .frame(width: 18)
+            ZStack {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(tint.opacity(0.14))
+                    .frame(width: 28, height: 28)
+                Image(systemName: systemImage)
+                    .font(.system(size: settings.scaled(12), weight: .semibold))
+                    .foregroundStyle(tint)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: settings.scaled(13), weight: .bold))
+                    .font(.system(size: settings.scaled(14), weight: .bold))
+                    .foregroundStyle(.primary)
                 Text(subtitle)
                     .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
@@ -358,13 +367,13 @@ struct OutlineStepView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .frame(width: 130, alignment: .leading)
+        .frame(width: 140, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Color(nsColor: .controlBackgroundColor)))
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.08)))
+                .strokeBorder(tint.opacity(0.25), lineWidth: 1))
     }
 
     private var emptyState: some View {
