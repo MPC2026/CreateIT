@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b58**
+> **CreateIT v4.0b59**
 >
 > *Published December 18, 2026*
 >
-> > Simplified collaboration: one notification bell per project (red when a collaborator changed something). Click it to see their edits in red strikethrough vs yours, then Confirm to accept or Keep Mine. No more manual Push/Pull — collaborated projects sync automatically on every save.
+> > Update Center window now has a fixed size (560x640) — it no longer jumps widths while releases, commits, and notes load.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b58)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b59)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
