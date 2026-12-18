@@ -1,9 +1,13 @@
 import SwiftUI
 
-/// The "Collaborate" sheet: enter a collaborator's email to invite them to
-/// the current project. Shows pending invitations addressed to the signed-in
-/// user with Accept / Decline, and lists current collaborators.
+/// The "Collaborate" sheet for ONE project: enter a collaborator's email to
+/// invite them to that project. Shows pending invitations addressed to the
+/// signed-in user with Accept / Decline, and lists that project's current
+/// collaborators. Each project has its own collaborator list.
 struct CollaborateView: View {
+    /// The local project this sheet manages collaborators for.
+    let template: SavedTemplate
+
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var library: TemplateLibraryStore
     @EnvironmentObject private var account: AccountStore
@@ -15,10 +19,9 @@ struct CollaborateView: View {
     @State private var errorMessage: String?
     @State private var infoMessage: String?
 
-    /// The remote project id for the open local project.
+    /// The remote project id for THIS project.
     private var remoteID: Int? {
-        guard let template = library.selectedTemplate else { return nil }
-        return sync.remoteID(for: template.id)
+        sync.remoteID(for: template.id)
     }
 
     var body: some View {
@@ -51,8 +54,13 @@ struct CollaborateView: View {
             Image(systemName: "person.2.fill")
                 .font(.title2)
                 .foregroundStyle(.tint)
-            Text("Collaborate")
-                .font(.title2.weight(.bold))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Collaborate")
+                    .font(.title2.weight(.bold))
+                Text(template.displayTitle)
+                    .font(.system(size: settings.scaled(11)))
+                    .foregroundStyle(.secondary)
+            }
             Spacer()
             Button { dismiss() } label: {
                 Image(systemName: "xmark.circle.fill")
