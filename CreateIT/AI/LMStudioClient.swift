@@ -25,14 +25,27 @@ struct LMStudioClient {
         }
     }
 
-    /// Base URL, e.g. "http://127.0.0.1:1234" or "http://localhost:11434".
+    /// Base URL, e.g. "http://127.0.0.1:1234", "http://localhost:11434",
+    /// or any remote OpenAI-compatible endpoint like
+    /// "https://api.openai.com/v1" or "https://api.anthropic.com".
     var baseURL: String
+
+    /// Optional API key sent as `Authorization: Bearer <key>`. Blank is fine
+    /// for servers that don't require one (LM Studio, Ollama, etc.).
+    var apiKey: String = ""
 
     private func endpoint(_ path: String) throws -> URL {
         let trimmed = baseURL.trimmingCharacters(in: .whitespaces)
             .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         guard let url = URL(string: trimmed + path) else { throw ClientError.badURL }
         return url
+    }
+
+    /// Applies the auth header when an API key is set.
+    private func applyAuth(_ request: inout URLRequest) {
+        let key = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !key.isEmpty else { return }
+        request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
     }
 
     /// Resolves the API base path. Prefers `/v1` (OpenAI-compatible, used by
@@ -62,6 +75,7 @@ struct LMStudioClient {
         let url = try lmStudioNativeEndpoint("/models")
         var request = URLRequest(url: url)
         request.timeoutInterval = 15
+        applyAuth(&request)
         let (data, response) = try await URLSession.shared.data(for: request)
         try Self.validate(response, data)
 
@@ -95,6 +109,7 @@ struct LMStudioClient {
         let url = try apiEndpoint("/models")
         var request = URLRequest(url: url)
         request.timeoutInterval = 15
+        applyAuth(&request)
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
             return nil
@@ -149,6 +164,7 @@ struct LMStudioClient {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.timeoutInterval = 120
+        applyAuth(&request)
 
         let payload: [String: Any] = [
             "model": model,
