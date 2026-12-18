@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b53**
+> **CreateIT v4.0b54**
 >
 > *Published December 18, 2026*
 >
-> > Accept invitation fixed: acceptInvitation now guards each step (signed-in, library available), reuses existing links, creates the project in My Projects if missing, selects it so it's immediately visible, and reports failures instead of silently doing nothing. Decline unchanged.
+> > Accept/Decline invitations: results (success + failures) now show directly in the Collaboration invitations banner instead of only in the Project Sync sheet. Decline now reports errors too. Verified the full accept flow against a local Laravel server: invitee sees invitation → accept → project appears in their list.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b53)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b54)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
