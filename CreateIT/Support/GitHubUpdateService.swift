@@ -553,11 +553,23 @@ final class GitHubUpdateService: ObservableObject {
         echo "✨ Done! Closing Terminal..."
         sleep 2
 
-        # Close the Terminal window entirely. Tell Terminal to close THIS
-        # window (the one running the script) — no "Terminate?" prompt, the
-        # window just goes away. Fall back to killing the parent shell if
-        # the AppleScript route fails.
-        osascript -e 'tell application "Terminal" to close (every window whose tabs contains the front window)' 2>/dev/null || true
+        # Close the Terminal window. The reliable way: find the window whose
+        # tab is running THIS script (matched by the script's own filename in
+        # its command) and close it. `close ... front window` alone can miss
+        # when another window is frontmost; matching by command is exact.
+        SCRIPT_NAME=$(basename "$0")
+        osascript -e "tell application \"Terminal\" to repeat with w in windows" \
+                  -e "  repeat with t in tabs of w" \
+                  -e "    if custom command of t contains \"$SCRIPT_NAME\" then" \
+                  -e "      close w" \
+                  -e "      return" \
+                  -e "    end if" \
+                  -e "  end repeat" \
+                  -e "end repeat" 2>/dev/null || true
+
+        # Fallback: kill the parent shell (the window's own zsh). If Terminal
+        # is configured to "close the window if the shell exits" this ends it;
+        # otherwise the "Terminate?" alert appears and one click dismisses.
         PARENT_PID=$(ps -o ppid= -p $$ | tr -d ' ')
         if [ -n "$PARENT_PID" ]; then
             kill -9 "$PARENT_PID" 2>/dev/null || true
