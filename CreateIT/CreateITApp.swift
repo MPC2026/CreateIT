@@ -37,10 +37,13 @@ struct CreateITApp: App {
                     // Wire the change tracker into the library so every save
                     // records a change (badges, revert, lock-in).
                     templateLibrary.changeTracker = changeTracker
-                    // Wire the sync store into the library + tracker.
+                    // Wire the sync store into the library + tracker. The
+                    // library uses it to decide which projects are
+                    // collaborated (API-linked) — only those record history.
                     sync.library = templateLibrary
                     sync.account = account
                     sync.changeTracker = changeTracker
+                    templateLibrary.syncStore = sync
                     // Poll for collaborator changes + invitations in the
                     // background (green/red light + invite notices).
                     sync.startPolling()
