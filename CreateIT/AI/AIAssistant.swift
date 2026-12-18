@@ -459,6 +459,12 @@ final class AIAssistant: ObservableObject {
     }
 
     /// Drafts a scene outline row from a beat's existing material.
+    ///
+    /// The model is told to REVIEW three layers before writing: (1) the beat
+    /// this scene belongs to, (2) the scene's own current details, and (3)
+    /// the ENTIRE beats + scenes layout of the project — so the drafted
+    /// scene follows the plot, fits its beat's progression, and slots
+    /// correctly between the scenes before and after it.
     func draftSceneOutline(
         for beat: BeatTemplate,
         sceneID: UUID,
@@ -474,7 +480,6 @@ final class AIAssistant: ObservableObject {
         }
 
         let trimmedSeed = seedText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedSeed.isEmpty else { return nil }
 
         let sceneKey = "scene:\(sceneID.uuidString)"
         generating.insert(sceneKey)
@@ -484,19 +489,38 @@ final class AIAssistant: ObservableObject {
 
         let context = projectContext(for: wizard)
 
+        // The scene being edited, with whatever details the writer has
+        // already entered — the model reviews these before drafting.
+        let currentScene = wizard.scenes.first(where: { $0.id == sceneID })
+
         var user = """
             Project context:
             \(context)
 
-            Beat:
+            STEP 1 — REVIEW THE BEAT THIS SCENE BELONGS TO:
             - Title: \(beat.title)
             - Purpose: \(beat.purpose)
             - Timing: \(beat.timing(for: wizard.runtime ?? .feature))
             - Scene position: \(sceneIndex) of \(sceneCount)
 
-            Beat material for this specific scene:
+            STEP 2 — REVIEW THE SCENE'S CURRENT DETAILS (the writer may have
+            entered some or all of these; respect them and build on what's there):
+            \(sceneDetailsContext(currentScene))
+
+            STEP 3 — REVIEW THE ENTIRE BEATS + SCENES LAYOUT so this scene
+            follows the plot and fits between its neighbors:
+            \(fullLayoutContext(wizard, currentSceneID: sceneID))
+            """
+
+        // Seed text (the scene's summary field) if the writer typed anything.
+        if !trimmedSeed.isEmpty {
+            user += """
+
+
+            The writer's current summary for this scene (seed — refine, don't discard):
             \(trimmedSeed)
             """
+        }
 
         // Include sibling scenes so the model can differentiate instead of
         // repeating the same summary for every scene in the beat.
@@ -512,21 +536,19 @@ final class AIAssistant: ObservableObject {
 
             Other scenes in this beat (ALREADY WRITTEN — do NOT repeat their content):
             \(siblingList)
-
-            Write a unique scene outline entry for THIS scene that covers NEW story
-            ground not present in the scenes above. Advance the beat's progression
-            step by step: each scene should move the story forward from where the
-            previous one left off. Never restate the same events, action, or outcome
-            as a sibling scene.
-            """
-        } else {
-            user += """
-
-
-            Write a unique scene outline entry for this specific scene in the beat's sequence.
-            Make sure this scene is different from other scenes in the same beat and contributes uniquely to the beat's progression.
             """
         }
+
+        user += """
+
+
+        Now decide what THIS scene should be: it must (a) serve the beat's
+        purpose, (b) follow the plot established above, (c) advance the story
+        from the scene before it, and (d) set up the scene after it. Write a
+        unique scene outline entry for this scene that covers NEW story ground
+        not present in any sibling scene. Never restate the same events,
+        action, or outcome as a sibling scene.
+        """
 
         // Use the unified OpenAI-compatible client.
          do {
@@ -836,6 +858,59 @@ final class AIAssistant: ObservableObject {
         }
 
         return result
+    }
+
+    /// Renders the scene being edited (its rich card fields) for the AI to
+    /// review before drafting. Returns a short "nothing entered yet" line
+    /// when the scene is empty.
+    private func sceneDetailsContext(_ scene: SceneOutlineScene?) -> String {
+        guard let scene else { return "  (scene not found in the outline)" }
+        var lines: [String] = []
+        func add(_ label: String, _ value: String?) {
+            let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !trimmed.isEmpty { lines.append("  \(label): \(trimmed)") }
+        }
+        add("Title", scene.title)
+        add("Summary", scene.summary)
+        add("Act/Beat", scene.storyBeat)
+        add("Characters", scene.povCharacter)
+        add("Location/Time", scene.locationTime)
+        add("Action", scene.action)
+        add("Conflict", scene.conflict)
+        add("Emotional change", scene.emotionalChangeStart.map { start in
+            let end = scene.emotionalChangeEnd?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return end.isEmpty ? start : "\(start) → \(end)"
+        })
+        add("Outcome", scene.outcome)
+        return lines.isEmpty ? "  (no details entered yet — the writer wants you to propose them)" : lines.joined(separator: "\n")
+    }
+
+    /// Renders the ENTIRE beats + scenes layout: every beat with its purpose
+    /// and draft, and every scene in story order with its position, so the
+    /// model can see where this scene sits in the whole story.
+    private func fullLayoutContext(_ wizard: WizardState, currentSceneID: UUID) -> String {
+        var lines: [String] = []
+
+        // Beats in order, with purpose + any drafted prose.
+        lines.append("BEATS (in order):")
+        for (i, beat) in wizard.beats.enumerated() {
+            let draft = wizard.entries[beat.key]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let draftNote = draft.isEmpty ? "" : " — draft: \(draft)"
+            lines.append("  \(i + 1). [Act \(beat.act)] \(beat.title): \(beat.purpose)\(draftNote)")
+        }
+
+        // Scenes in story order, grouped by beat, marking the current one.
+        lines.append("")
+        lines.append("SCENES (in story order — the current scene is marked <<<):")
+        for scene in wizard.scenes {
+            let beatTitle = wizard.beats.first(where: { $0.key == scene.beatKey })?.title ?? "Act \(scene.act)"
+            let summary = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
+            let summaryNote = summary.isEmpty ? "(empty)" : summary
+            let marker = scene.id == currentSceneID ? " <<<" : ""
+            lines.append("  [\(beatTitle)] Scene \(scene.beatSceneNumber) — \(scene.title)\(marker): \(summaryNote)")
+        }
+
+        return lines.joined(separator: "\n")
     }
 
     private func projectContext(for wizard: WizardState) -> String {
