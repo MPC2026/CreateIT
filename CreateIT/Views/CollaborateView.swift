@@ -21,6 +21,8 @@ struct CollaborateView: View {
     @State private var pushError: String?
     @State private var errorMessage: String?
     @State private var infoMessage: String?
+    /// Collaborator awaiting Un-Collaborate confirmation.
+    @State private var removeCandidate: APICollaborator?
 
     /// The remote project id for THIS project.
     private var remoteID: Int? {
@@ -49,6 +51,23 @@ struct CollaborateView: View {
         .task {
             await sync.refreshRemoteList()
             await sync.refreshInvitations()
+        }
+        .confirmationDialog(
+            "Remove collaborator?",
+            isPresented: Binding(
+                get: { removeCandidate != nil },
+                set: { if !$0 { removeCandidate = nil } }
+            ),
+            presenting: removeCandidate
+        ) { c in
+            Button("Un-Collaborate \(c.name)", role: .destructive) {
+                let target = c
+                removeCandidate = nil
+                Task { await removeCollaborator(target) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { c in
+            Text("\(c.name) will lose access to \"\(template.displayTitle)\". You can invite them again later.")
         }
     }
 
@@ -170,6 +189,17 @@ struct CollaborateView: View {
                         Text(c.status?.capitalized ?? c.role?.capitalized ?? "")
                             .font(.system(size: settings.scaled(9)))
                             .foregroundStyle(c.status == "accepted" ? .green : .orange)
+
+                        // Un-Collaborate — remove this collaborator from the
+                        // project. Confirmation first since it's destructive.
+                        Button(role: .destructive) {
+                            removeCandidate = c
+                        } label: {
+                            Image(systemName: "person.crop.circle.badge.minus")
+                                .font(.system(size: settings.scaled(12)))
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Remove \(c.name) from this project")
                     }
                     .padding(8)
                     .background(
@@ -270,6 +300,21 @@ struct CollaborateView: View {
             await sync.refreshRemoteList()
         } catch APIError.http(404, let message) {
             infoMessage = message.isEmpty ? "No user with that email yet." : message
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Removes a collaborator from this project (Un-Collaborate).
+    private func removeCollaborator(_ collaborator: APICollaborator) async {
+        guard let token = account.token, let remoteID else { return }
+        errorMessage = nil
+        infoMessage = nil
+        do {
+            try await APIClient.shared.removeCollaborator(
+                token: token, projectID: remoteID, userID: collaborator.id)
+            infoMessage = "\(collaborator.name) removed from this project."
+            await sync.refreshRemoteList()
         } catch {
             errorMessage = error.localizedDescription
         }
