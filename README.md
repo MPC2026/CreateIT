@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b51**
+> **CreateIT v4.0b52**
 >
 > *Published December 18, 2026*
 >
-> > Account page now shows a Profile view (name, email, verified status, Sign Out) when already signed in — no more bouncing to the login form. New ProfileView struct added to AccountView.swift.
+> > Un-Collaborate: each collaborator in the Collaborate sheet now has a remove button (person.badge.minus) with a confirmation dialog — removes them from the project via DELETE /projects/{id}/collaborators/{user}. API endpoint deployed + verified live (200).
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b51)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b52)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
