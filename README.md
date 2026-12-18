@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b3**
+> **v4.0b4**
 >
-> *Published December 17, 2026*
+> *Published December 18, 2026*
 >
-> > Pending-first registration (email code flow), local/online storage choice, collaborators UI. Server SMTP fixed (smtp.nitws.com:587).
+> > Collaborate flow: invite writers by email, accept/decline invitations, green-red sync light, live diff review (old struck through / new in green), 30s auto-poll for collaborator changes.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b3)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b4)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
