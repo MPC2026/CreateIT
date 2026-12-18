@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b8**
+> **v4.0b9**
 >
 > *Published December 18, 2026*
 >
-> > Cleaner sidebar: removed the global change-history and sync icons from the 'My Projects' header — they now live only on each project row.
+> > Project rows show only the updated date — beat count removed.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b8)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b9)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
