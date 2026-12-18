@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b10**
+> **v4.0b11**
 >
 > *Published December 18, 2026*
 >
-> > Project date moved to the far left; auto update check now runs 3s after launch so a new release is announced sooner.
+> > Light writing palette: warm off-white sidebar/header, dark-on-light surfaces, forced light color scheme so system dark mode no longer washes out the UI. Much better text contrast for writing.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b10)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b11)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
