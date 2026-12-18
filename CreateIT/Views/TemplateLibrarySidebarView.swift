@@ -27,6 +27,12 @@ struct TemplateLibrarySidebarView: View {
         VStack(alignment: .leading, spacing: 14) {
             header
 
+            // Collaboration invitations banner — shown when someone has
+            // invited the signed-in user to collaborate on a project.
+            if !sync.invitations.isEmpty {
+                invitationBanner
+            }
+
             // New Project and Save buttons
             HStack(spacing: 8) {
                 Button(action: { library.startNewDraft(with: wizard) }) {
@@ -250,6 +256,64 @@ struct TemplateLibrarySidebarView: View {
                 .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
         }
+    }
+
+    /// Banner shown at the top of My Projects when there are pending
+    /// collaboration invitations. Lists each inviter + project with
+    /// Accept / Decline buttons right in the sidebar.
+    private var invitationBanner: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "person.2.fill")
+                    .font(.system(size: settings.scaled(11)))
+                    .foregroundStyle(.tint)
+                Text("Collaboration invitations")
+                    .font(.system(size: settings.scaled(11), weight: .bold))
+                Spacer()
+                Text("\(sync.invitations.count)")
+                    .font(.system(size: 9, weight: .bold))
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 1)
+                    .background(Capsule().fill(.tint))
+                    .foregroundStyle(.white)
+            }
+
+            ForEach(sync.invitations, id: \.id) { project in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(project.title)
+                        .font(.system(size: settings.scaled(11), weight: .semibold))
+                    if let owner = project.owner {
+                        Text("\(owner.name) wants to collaborate")
+                            .font(.system(size: settings.scaled(9)))
+                            .foregroundStyle(.secondary)
+                    }
+                    HStack(spacing: 6) {
+                        Button("Decline") {
+                            Task { await sync.declineInvitation(project) }
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        Button("Accept") {
+                            Task { await sync.acceptInvitation(project) }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                    }
+                }
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(Color.accentColor.opacity(0.08)))
+            }
+        }
+        .padding(10)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color(nsColor: .controlBackgroundColor)))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Color.accentColor.opacity(0.35), lineWidth: 1))
     }
 
     /// Green/red sync light. Green = everything in sync. Red = a collaborator
