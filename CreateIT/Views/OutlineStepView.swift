@@ -20,6 +20,10 @@ struct OutlineStepView: View {
     @State private var includeGuidance = true
     @State private var collapsedBeatKeys: Set<String> = []
     @State private var editingScene: SceneOutlineScene?
+    /// The standalone window presenting the scene card. A real NSWindow we
+    /// own — sheets kept clipping the header/footer on small screens
+    /// (MacBook Neo) no matter how the sheet was sized.
+    @State private var sceneWindow: NSWindow?
     /// Scene awaiting delete confirmation.
     @State private var scenePendingDelete: SceneOutlineScene?
     @State private var showDeleteConfirmation = false
@@ -185,27 +189,15 @@ struct OutlineStepView: View {
                     .padding(.bottom, 8)
             }
         }
-        .sheet(item: $editingScene) { scene in
-            EditSceneView(scene: scene) { updatedScene in
-                if let index = wizard.scenes.firstIndex(where: { $0.id == scene.id }) {
-                    wizard.scenes[index] = updatedScene
-                }
-            }
-            .frame(
-                minWidth: min(900, (NSScreen.main?.visibleFrame.width ?? 1200) - 40),
-                idealWidth: 1000,
-                maxWidth: .infinity,
-                minHeight: min(680, (NSScreen.main?.visibleFrame.height ?? 800) - 40),
-                idealHeight: 750,
-                maxHeight: .infinity)
-            // Present identically on every Mac (not just the MacBook Pro).
-            // On smaller screens (e.g. the MacBook Neo) the default sheet
-            // presentation shrank to fit the screen and its rounded corners
-            // clipped the pinned header and footer. `.page` sizing proposes a
-            // fixed page-sized presentation so the scene card looks and
-            // behaves the same everywhere, with the header/footer always
-            // visible.
-            .modifier(SceneSheetSizingModifier())
+        // The scene card is presented in a STANDALONE NSWindow (see
+        // presentSceneWindow) instead of a .sheet — sheets on small screens
+        // (MacBook Neo) clipped the pinned header and footer regardless of
+        // sizing modifiers. A window we own is sized exactly once, up front,
+        // and nothing can resize it afterwards.
+        .onChange(of: editingScene?.id) { _, newID in
+            guard let newID,
+                  let scene = wizard.scenes.first(where: { $0.id == newID }) else { return }
+            presentSceneWindow(for: scene)
         }
         .sheet(isPresented: $showStoryClock) {
             StoryClockView()
@@ -1595,6 +1587,61 @@ struct OutlineStepView: View {
         if let scene = wizard.scenes.first(where: { $0.id == sceneID }) {
             editingScene = scene
         }
+    }
+
+    /// Presents the scene card in a standalone NSWindow sized to the screen's
+    /// visible area. The window is created fresh for each scene and closed
+    /// when the view dismisses or the window closes.
+    private func presentSceneWindow(for scene: SceneOutlineScene) {
+        // Close any previous scene window.
+        sceneWindow?.close()
+
+        let screen = NSScreen.main ?? NSScreen.screens.first
+        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
+        let margin: CGFloat = 40
+        let width = min(1000, visible.width - margin)
+        let height = min(820, visible.height - margin)
+        let origin = NSPoint(x: visible.midX - width / 2, y: visible.midY - height / 2)
+
+        let window = NSWindow(
+            contentRect: NSRect(x: origin.x, y: origin.y, width: width, height: height),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            backing: .buffered,
+            defer: false)
+        window.title = "Scene \(scene.beatSceneNumber)"
+        window.isReleasedWhenClosed = false
+        window.level = .normal
+        window.collectionBehavior = [.moveToActiveSpace]
+
+        let hosting = NSHostingController(rootView:
+            EditSceneView(scene: scene) { updatedScene in
+                if let index = wizard.scenes.firstIndex(where: { $0.id == updatedScene.id }) {
+                    wizard.scenes[index] = updatedScene
+                }
+            }
+            .environmentObject(settings)
+            .environmentObject(wizard)
+            .environmentObject(ai)
+            .environmentObject(templateLibrary)
+        )
+        window.contentViewController = hosting
+        window.setContentSize(NSSize(width: width, height: height))
+        window.center()
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+
+        // When the window closes (Save/Cancel/X button), clear editingScene
+        // so a re-open of the same scene re-presents correctly.
+        NotificationCenter.default.addObserver(
+            forName: NSWindow.willCloseNotification,
+            object: window,
+            queue: .main
+        ) { _ in
+            editingScene = nil
+            sceneWindow = nil
+        }
+
+        sceneWindow = window
     }
 
     private func draftScenesWithAI() {
