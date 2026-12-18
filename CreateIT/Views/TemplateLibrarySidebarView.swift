@@ -369,8 +369,8 @@ struct TemplateLibrarySidebarView: View {
                     .foregroundStyle(.secondary)
 
                 HStack {
-                    Spacer()
                     Text(template.updatedAt.formatted(date: .abbreviated, time: .shortened))
+                    Spacer()
                 }
                 .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.tertiary)

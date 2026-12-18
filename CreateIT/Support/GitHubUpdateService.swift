@@ -120,7 +120,7 @@ final class GitHubUpdateService: ObservableObject {
         guard backgroundCheckTask == nil else { return }
         backgroundCheckTask = Task { [weak self] in
             // First check shortly after launch (let the UI settle).
-            try? await Task.sleep(nanoseconds: 8 * NSEC_PER_SEC)
+            try? await Task.sleep(nanoseconds: 3 * NSEC_PER_SEC)
             while !Task.isCancelled {
                 guard let self else { return }
                 await self.performSilentCheck()
