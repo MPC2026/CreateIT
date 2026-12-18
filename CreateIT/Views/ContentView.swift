@@ -680,6 +680,10 @@ struct ContentView: View {
             Text("Create beats before moving on").foregroundStyle(.secondary).font(.system(size: settings.scaled(12)))
         case .template:
             Text("Move into Scenes once the beats feel right").foregroundStyle(.secondary).font(.system(size: settings.scaled(12)))
+        case .genre where !wizard.canAdvance:
+            Text(wizard.genreMode == nil
+                 ? "Pick a selection mode, then choose your genre(s)"
+                 : "Select your genre(s) to continue").foregroundStyle(.secondary).font(.system(size: settings.scaled(12)))
         case .outline:
             Text("Edit scenes, add new ones, then open Final Draft when you're ready").foregroundStyle(.secondary).font(.system(size: settings.scaled(12)))
         case .finalDraft:

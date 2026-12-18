@@ -131,6 +131,20 @@ struct GenreStepView: View {
             .padding()
             .background(Color.primary.opacity(0.1))
             .cornerRadius(8)
+
+            // Continue button — the genre step has no footer button, so
+            // without this the writer is stuck after selecting genres.
+            HStack {
+                Spacer()
+                Button {
+                    wizard.next()
+                } label: {
+                    Label("Continue to Plot", systemImage: "chevron.right")
+                }
+                .keyboardShortcut(.defaultAction)
+                .buttonStyle(.borderedProminent)
+                .disabled(!wizard.canAdvance)
+            }
         }
         .alert("Genre Selection", isPresented: $showingSelectionAlert) {
             Button("Continue") {
