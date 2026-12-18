@@ -215,3 +215,53 @@ struct AccountStatusView: View {
         }
     }
 }
+
+/// Icon-only account button for the top navbar — matches the other icon
+/// buttons (Characters, AI, Settings). Signed-in shows a filled person
+/// circle with a menu; signed-out shows an outline person circle.
+struct AccountStatusIconButton: View {
+    @EnvironmentObject private var account: AccountStore
+    @State private var showAccount = false
+
+    var body: some View {
+        if account.isSignedIn, let user = account.user {
+            Menu {
+                Text(user.name)
+                Text(user.email)
+                if !account.isEmailVerified {
+                    Text("⚠️ Email not verified")
+                        .foregroundStyle(.orange)
+                }
+                Divider()
+                Button("Account…") { showAccount = true }
+                Button("Sign Out", role: .destructive) { account.logout() }
+            } label: {
+                Image(systemName: account.isEmailVerified
+                      ? "person.crop.circle.fill"
+                      : "person.crop.circle.badge.exclamationmark")
+                    .font(.system(size: 16, weight: .medium))
+                    .frame(width: 22, height: 22)
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("\(user.name) — \(user.email)")
+            .sheet(isPresented: $showAccount) {
+                AccountView()
+            }
+        } else {
+            Button {
+                showAccount = true
+            } label: {
+                Image(systemName: "person.crop.circle")
+                    .font(.system(size: 16, weight: .medium))
+                    .frame(width: 22, height: 22)
+            }
+            .buttonStyle(.plain)
+            .help("Sign in or create an account")
+            .sheet(isPresented: $showAccount) {
+                AccountView()
+            }
+        }
+    }
+}
