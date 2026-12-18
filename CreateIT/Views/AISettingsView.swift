@@ -39,6 +39,18 @@ struct AISettingsView: View {
                     .foregroundStyle(ai.model.isEmpty || ai.connection == .connected(modelCount: 0) ? Color.secondary : Color.green)
                 }
                 .buttonStyle(.plain)
+
+                // Explicit Close button — the sheet had no obvious way out.
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: settings.scaled(18)))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .keyboardShortcut(.cancelAction)
+                .help("Close")
             }
             
             Text("Connect any local LLM server with an OpenAI-compatible API — LM Studio, Ollama, llama.cpp, Jan, and more.")

@@ -65,6 +65,9 @@ struct StepHeader: View {
 struct StepIndicator: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
+    /// Opens the Characters & Locations sheet. Rendered as a tile at the
+    /// END of the step row (next to Beats / Scenes / Acts).
+    var onShowEntities: () -> Void = {}
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -111,6 +114,35 @@ struct StepIndicator: View {
                             .frame(width: 10, height: 1)
                     }
                 }
+
+                // Characters & Locations tile — sits at the end of the row,
+                // styled like the step tiles but with its own icon.
+                Rectangle()
+                    .fill(Color.secondary.opacity(0.18))
+                    .frame(width: 10, height: 1)
+
+                Button(action: onShowEntities) {
+                    VStack(spacing: 3) {
+                        ZStack {
+                            Circle()
+                                .fill(Color.secondary.opacity(0.25))
+                                .frame(width: 18, height: 18)
+                            Image(systemName: "person.2.circlepath")
+                                .font(.system(size: settings.scaled(9), weight: .semibold))
+                                .foregroundStyle(.primary)
+                        }
+                        Text("Characters")
+                            .font(.system(size: settings.scaled(9), weight: .regular))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .frame(width: 58, alignment: .center)
+                    }
+                    .frame(width: 64)
+                    .padding(.vertical, 2)
+                }
+                .buttonStyle(.plain)
+                .help("Characters & Locations")
             }
         }
     }
