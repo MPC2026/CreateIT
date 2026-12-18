@@ -500,9 +500,20 @@ final class GitHubUpdateService: ObservableObject {
         UPDATED_APP="$TARGET_DIR/$(basename "$APP_SOURCE")"
         TMP_APP="$TARGET_DIR/.CreateIT.tmp"
         rm -rf "$TMP_APP"
-        rm -rf "$UPDATED_APP"
+
+        # Remove the old app. If the user lacks write permission on the
+        # directory (e.g. it was installed by an admin or via the .pkg),
+        # retry with sudo — Terminal prompts for the password once.
+        if ! rm -rf "$UPDATED_APP" 2>/dev/null; then
+            echo "🔐 Need permission to replace the app — enter your password if prompted."
+            sudo rm -rf "$UPDATED_APP"
+        fi
+
         ditto "$APP_SOURCE" "$TMP_APP"
-        mv "$TMP_APP" "$UPDATED_APP"
+        if ! mv "$TMP_APP" "$UPDATED_APP" 2>/dev/null; then
+            echo "🔐 Need permission to move the new app — enter your password if prompted."
+            sudo mv "$TMP_APP" "$UPDATED_APP"
+        fi
         hdiutil detach "$MOUNT_POINT" -quiet || true
 
         echo "✅ Update installed"
@@ -511,6 +522,11 @@ final class GitHubUpdateService: ObservableObject {
 
         # Clear quarantine so Gatekeeper doesn't block the fresh copy.
         xattr -dr com.apple.quarantine "$UPDATED_APP" 2>/dev/null || true
+        # If the app was replaced with sudo, ownership may be root — hand it
+        # back to the current user so future updates don't need sudo again.
+        if [ "$(stat -f '%Su' "$UPDATED_APP" 2>/dev/null)" = "root" ]; then
+            sudo chown -R "$(whoami)" "$UPDATED_APP" 2>/dev/null || true
+        fi
 
         open "$UPDATED_APP"
         rm -rf "$DMG_PATH" "$MOUNT_POINT"
