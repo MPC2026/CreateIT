@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b36**
+> **v4.0b37**
 >
 > *Published December 18, 2026*
 >
-> > Scenes page: Beats/Scenes/Acts tiles removed — only Characters and Locations remain, each with a small arrow badge in the corner showing it's clickable. Scene card: SCRIPT section removed (scene details only).
+> > Beats/Scenes/Acts cards restored. Scene edit now has a 'Characters in this scene' field (comma-separated) — on save, those characters AND the location feed the Characters/Locations cards automatically, no scanning needed. AI scan uses Final Draft formatting rules.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b36)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b37)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
