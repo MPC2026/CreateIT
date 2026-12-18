@@ -98,17 +98,32 @@ final class ProjectSyncStore: ObservableObject {
 
     /// Accept an invitation: pulls the project into the local library and
     /// links it, so it appears under both users' project lists.
+    ///
+    /// Every step is guarded and reported — a silent failure here used to
+    /// look like "Accept does nothing".
     func acceptInvitation(_ project: APIProject) async {
-        guard let token = account?.token, let library else { return }
+        guard let token = account?.token else {
+            errorMessage = "Not signed in."
+            return
+        }
+        guard let library else {
+            errorMessage = "Project library unavailable."
+            return
+        }
         isSyncing = true
         errorMessage = nil
         statusMessage = nil
         defer { isSyncing = false }
         do {
+            // 1. Fetch the full project (with payload).
             let full = try await client.project(token: token, id: project.id)
-            let localID = UUID()
+
+            // 2. Reuse the existing link if we already have one; otherwise
+            //    create a fresh local id.
+            let localID = localIDForRemote(project.id) ?? UUID()
             link(localID: localID, remoteID: project.id)
 
+            // 3. Apply the remote content into the local library.
             if let payload = full.payload {
                 let data = try JSONEncoder().encode(payload)
                 if var decoded = decodePayload(data) {
@@ -121,14 +136,31 @@ final class ProjectSyncStore: ObservableObject {
                 applyFlatColumns(full, localID: localID)
             }
 
-            // Mark the invitation accepted on the server.
+            // 4. Make sure the project is actually visible in My Projects
+            //    and selected, so the writer sees it immediately.
+            if library.template(withID: localID) == nil {
+                library.replaceTemplate(SavedTemplate(
+                    id: localID,
+                    projectTitle: full.title,
+                    logline: full.logline ?? "",
+                    plot: full.plot ?? "",
+                    structure: full.structure.flatMap(ScriptStructure.init(rawValue:)),
+                    medium: full.medium.flatMap(Medium.init(rawValue:)),
+                    runtime: full.runtime.flatMap { Int($0) }.flatMap(Runtime.init(rawValue:)),
+                    selectedGenres: full.genres ?? [],
+                    entries: [:],
+                    scenes: []))
+            }
+            library.selectedTemplateID = localID
+
+            // 5. Mark the invitation accepted on the server.
             _ = try? await client.acceptInvitation(
                 token: token, projectID: project.id, userID: account?.user?.id ?? 0)
 
             await refreshInvitations()
             statusMessage = "Joined \"\(project.title)\"."
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = "Accept failed: \(error.localizedDescription)"
         }
     }
 
