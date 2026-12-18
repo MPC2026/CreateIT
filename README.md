@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b33**
+> **v4.0b34**
 >
 > *Published December 18, 2026*
 >
-> > Scenes page: the Characters and Locations summary tiles are now clickable (they open their lists); the Scenes/Characters/Locations tab picker is gone; each list has a 'Back to Scenes' button. Tile width bumped so 'Characters' no longer wraps.
+> > Scene card: now shows the SCRIPT (Final Draft text) field and has an explicit × close button. Characters/Locations scan now uses Final Draft formatting rules: characters = ALL-CAPS dialogue cues (parentheticals/VO stripped), locations = INT./EXT. scene headings (location parsed before DAY/NIGHT).
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b33)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b34)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
