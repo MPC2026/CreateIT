@@ -27,6 +27,11 @@ final class ProjectSyncStore: ObservableObject {
     /// ("red light"). Empty = everything in sync ("green light").
     @Published private(set) var projectsNeedingPull: Set<Int> = []
 
+    /// The collaborator's remote content for each flagged project, keyed by
+    /// API project id. Fetched during the poll so the review UI can show
+    /// the incoming edits inline (red strikethrough) without a second fetch.
+    @Published private(set) var pendingRemoteContent: [Int: APIProject] = [:]
+
     /// Whether a background poll is currently running.
     @Published private(set) var isPolling = false
 
@@ -66,6 +71,10 @@ final class ProjectSyncStore: ObservableObject {
     /// "Keep Mine" in the diff view.
     func markSeen(localID: UUID) {
         defaults.set(Date().timeIntervalSince1970, forKey: lastPulledKey(localID))
+        if let remoteID = remoteID(for: localID) {
+            projectsNeedingPull.remove(remoteID)
+            pendingRemoteContent[remoteID] = nil
+        }
         Task { await checkForRemoteChanges() }
     }
 
@@ -231,6 +240,17 @@ final class ProjectSyncStore: ObservableObject {
         }
     }
 
+    /// Auto-pushes the selected project when it is already linked to the
+    /// API (collaborated). Called after saves so collaborators never have
+    /// to press Push manually. Debounced by the caller's save cadence.
+    func autoPushSelectedIfLinked() {
+        guard let library, let template = library.selectedTemplate,
+              remoteID(for: template.id) != nil else { return }
+        Task {
+            _ = try? await push(template)
+        }
+    }
+
     /// Builds the API request body: flat columns + full payload blob.
     private func pushBody(for template: SavedTemplate) -> [String: Any] {
         var body: [String: Any] = [
@@ -350,6 +370,12 @@ final class ProjectSyncStore: ObservableObject {
         }
 
         defaults.set(Date().timeIntervalSince1970, forKey: lastPulledKey(localID))
+
+        // Clear the notification for this project.
+        if let remoteID = remoteID(for: localID) {
+            projectsNeedingPull.remove(remoteID)
+            pendingRemoteContent[remoteID] = nil
+        }
     }
 
     private func applyFlatColumns(_ remote: APIProject, localID: UUID?) {
@@ -376,6 +402,10 @@ final class ProjectSyncStore: ObservableObject {
         // Reload the open wizard so the change is visible immediately.
         if library.selectedTemplateID == localID, let wizard {
             library.open(template, into: wizard)
+        }
+        if let remoteID = remoteID(for: localID) {
+            projectsNeedingPull.remove(remoteID)
+            pendingRemoteContent[remoteID] = nil
         }
     }
 
@@ -432,6 +462,7 @@ final class ProjectSyncStore: ObservableObject {
             invitations = (try? await invitesTask) ?? []
 
             var changed: Set<Int> = []
+            var contents: [Int: APIProject] = [:]
             for remote in remotes {
                 guard let localID = localIDForRemote(remote.id) else { continue }
                 // Only flag when the remote is newer than our last pull.
@@ -439,9 +470,15 @@ final class ProjectSyncStore: ObservableObject {
                 if let remoteDate = isoDate(remote.updatedAt),
                    remoteDate.timeIntervalSince1970 > lastPulled + 1 {
                     changed.insert(remote.id)
+                    // Fetch the FULL content once so the review UI can show
+                    // the collaborator's edits inline (red strikethrough).
+                    if let full = try? await client.project(token: token, id: remote.id) {
+                        contents[remote.id] = full
+                    }
                 }
             }
             projectsNeedingPull = changed
+            pendingRemoteContent = contents
             return Array(changed)
         } catch {
             return []

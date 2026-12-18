@@ -225,19 +225,6 @@ struct TemplateLibrarySidebarView: View {
                         Label("Collaborators…", systemImage: "person.2")
                     }
                     .disabled(!account.isSignedIn || library.selectedTemplate == nil)
-                    // Push the selected project when it's already linked.
-                    if let template = library.selectedTemplate,
-                       let remoteID = sync.remoteID(for: template.id) {
-                        Button {
-                            Task {
-                                library.saveCurrent(from: wizard)
-                                _ = try? await sync.push(template)
-                            }
-                        } label: {
-                            Label("Push to CreateIT", systemImage: "arrow.up.circle")
-                        }
-                        .disabled(sync.isSyncing)
-                    }
                     Divider()
                     Button {
                         collaborateTemplate = library.selectedTemplate
@@ -331,33 +318,37 @@ struct TemplateLibrarySidebarView: View {
                 .strokeBorder(Color.accentColor.opacity(0.35), lineWidth: 1))
     }
 
-    /// Green/red sync light. Green = everything in sync. Red = a collaborator
-    /// changed something remotely; tapping opens the diff review.
+    /// Collaboration notification bell. Red badge when a collaborator
+    /// changed something; tapping opens the review of the first changed
+    /// project. No push/pull UI — collaborated projects sync automatically.
     private var syncStatusLight: some View {
         let needsPull = sync.projectsNeedingPull
         let firstChanged = sync.remoteProjects.first(where: { needsPull.contains($0.id) })
 
         return Button {
             if let firstChanged {
-                showDiff = firstChanged
-            } else {
-                showSync = true
+                let remote = sync.pendingRemoteContent[firstChanged.id] ?? firstChanged
+                showDiff = remote
             }
         } label: {
-            ZStack(alignment: .bottomTrailing) {
-                Image(systemName: "arrow.triangle.2.circlepath")
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: needsPull.isEmpty ? "bell" : "bell.fill")
                     .font(.system(size: settings.scaled(12)))
-                    .foregroundStyle(.secondary)
-                Circle()
-                    .fill(needsPull.isEmpty ? Color.green : Color.red)
-                    .frame(width: 7, height: 7)
-                    .offset(x: 2, y: 2)
+                    .foregroundStyle(needsPull.isEmpty ? Color.secondary : Color.red)
+                if !needsPull.isEmpty {
+                    Text("\(needsPull.count)")
+                        .font(.system(size: 7, weight: .bold))
+                        .padding(2.5)
+                        .background(Circle().fill(.red))
+                        .foregroundStyle(.white)
+                        .offset(x: 5, y: -4)
+                }
             }
         }
         .buttonStyle(.plain)
         .help(needsPull.isEmpty
-              ? "In sync with CreateIT"
-              : "\(needsPull.count) project(s) have remote changes — click to review")
+              ? "No collaborator changes"
+              : "\(needsPull.count) project(s) have collaborator changes — click to review")
     }
 
     /// Small bell-style badge showing pending changes; opens the change
@@ -536,39 +527,42 @@ struct TemplateLibrarySidebarView: View {
               : "Change history for this project")
     }
 
-    /// Per-project sync icon — green when in sync, red when the remote copy
-    /// is newer. Tapping opens the diff review (or the sync sheet when
-    /// unlinked).
+    /// Per-project NOTIFICATION icon — a bell that lights up red when a
+    /// collaborator changed something. Tapping opens the review sheet
+    /// showing the edits in red with a Confirm button. No push/pull UI:
+    /// collaborated projects sync automatically.
     private func rowSyncButton(_ template: SavedTemplate) -> some View {
         let remoteID = sync.remoteID(for: template.id)
         let needsPull = remoteID.map { sync.projectsNeedingPull.contains($0) } ?? false
 
         return Button {
             if let remoteID,
-               let remote = sync.remoteProjects.first(where: { $0.id == remoteID }) {
+               let remote = sync.pendingRemoteContent[remoteID]
+                    ?? sync.remoteProjects.first(where: { $0.id == remoteID }) {
                 showDiff = remote
-            } else {
+            } else if let remoteID {
+                // Content not fetched yet — fetch on demand.
                 syncProject = template
                 showSync = true
             }
         } label: {
-            ZStack(alignment: .bottomTrailing) {
-                Image(systemName: "arrow.triangle.2.circlepath")
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: needsPull ? "bell.fill" : "bell")
                     .font(.system(size: settings.scaled(10)))
-                    .foregroundStyle(.secondary)
-                if remoteID != nil {
+                    .foregroundStyle(needsPull ? .red : .secondary)
+                if needsPull {
                     Circle()
-                        .fill(needsPull ? Color.red : Color.green)
+                        .fill(.red)
                         .frame(width: 6, height: 6)
-                        .offset(x: 2, y: 2)
+                        .offset(x: 3, y: -3)
                 }
             }
             .frame(width: 16, height: 16)
         }
         .buttonStyle(.plain)
-        .help(remoteID == nil
-              ? "Not synced — click to open Project Sync"
-              : (needsPull ? "Remote changes — click to review" : "In sync"))
+        .help(needsPull
+              ? "Collaborator made changes — click to review"
+              : "Collaboration notifications")
     }
 }
 
