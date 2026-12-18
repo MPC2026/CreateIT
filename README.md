@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b24**
+> **v4.0b25**
 >
 > *Published December 18, 2026*
 >
-> > Registration fix: after the code email is sent, the sheet now STAYS OPEN on the verify page (Check Your Email) instead of closing — enter the 6-digit code, set a password, and the account is created without reopening anything.
+> > Update fix: the Terminal window now closes reliably after an update — the script finds its own window by matching the command and closes it, with the parent-shell kill as fallback (Terminate? alert if Terminal is set to keep the window).
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b24)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b25)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
