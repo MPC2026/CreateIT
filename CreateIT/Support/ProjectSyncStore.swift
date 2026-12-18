@@ -115,15 +115,22 @@ final class ProjectSyncStore: ObservableObject {
         statusMessage = nil
         defer { isSyncing = false }
         do {
-            // 1. Fetch the full project (with payload).
+            // 1. Mark the invitation accepted on the server FIRST. The
+            //    project `show` endpoint requires status=accepted, so
+            //    fetching before accepting failed with "Not a
+            //    collaborator on this project."
+            _ = try await client.acceptInvitation(
+                token: token, projectID: project.id, userID: account?.user?.id ?? 0)
+
+            // 2. Now fetch the full project (with payload) — allowed.
             let full = try await client.project(token: token, id: project.id)
 
-            // 2. Reuse the existing link if we already have one; otherwise
+            // 3. Reuse the existing link if we already have one; otherwise
             //    create a fresh local id.
             let localID = localIDForRemote(project.id) ?? UUID()
             link(localID: localID, remoteID: project.id)
 
-            // 3. Apply the remote content into the local library.
+            // 4. Apply the remote content into the local library.
             if let payload = full.payload {
                 let data = try JSONEncoder().encode(payload)
                 if var decoded = decodePayload(data) {
@@ -136,7 +143,7 @@ final class ProjectSyncStore: ObservableObject {
                 applyFlatColumns(full, localID: localID)
             }
 
-            // 4. Make sure the project is actually visible in My Projects
+            // 5. Make sure the project is actually visible in My Projects
             //    and selected, so the writer sees it immediately.
             if library.template(withID: localID) == nil {
                 library.replaceTemplate(SavedTemplate(
@@ -152,10 +159,6 @@ final class ProjectSyncStore: ObservableObject {
                     scenes: []))
             }
             library.selectedTemplateID = localID
-
-            // 5. Mark the invitation accepted on the server.
-            _ = try? await client.acceptInvitation(
-                token: token, projectID: project.id, userID: account?.user?.id ?? 0)
 
             await refreshInvitations()
             statusMessage = "Joined \"\(project.title)\"."
