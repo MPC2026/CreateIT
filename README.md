@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b50**
+> **CreateIT v4.0b51**
 >
 > *Published December 18, 2026*
 >
-> > New 'Collaboration invitations' banner at the top of My Projects: shows who wants to collaborate with each pending project, with Accept/Decline buttons right in the sidebar. Also: API no longer requires email verification (verified=true always; User model dropped MustVerifyEmail).
+> > Account page now shows a Profile view (name, email, verified status, Sign Out) when already signed in — no more bouncing to the login form. New ProfileView struct added to AccountView.swift.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b50)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b51)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
