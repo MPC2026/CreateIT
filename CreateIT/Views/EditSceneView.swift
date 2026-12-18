@@ -33,6 +33,11 @@ struct EditSceneView: View {
     /// The screen's visible area (minus menu bar / Dock), used to cap the
     /// sheet size so it fits on smaller screens like the MacBook Neo.
     @State private var screenVisibleSize: CGSize = NSScreen.main?.visibleFrame.size ?? .init(width: 1200, height: 800)
+    /// The sheet's own window, found by walking the view hierarchy. Used to
+    /// force a real title bar + traffic-light buttons so the sheet is a
+    /// proper window on every Mac — sheets on smaller screens (MacBook Neo)
+    /// clipped the pinned header and footer with no way to move or resize.
+    @State private var sheetWindow: NSWindow?
     
     init(scene: SceneOutlineScene, onSave: @escaping (SceneOutlineScene) -> Void) {
         self.scene = scene
@@ -350,7 +355,40 @@ struct EditSceneView: View {
             if let screen = NSScreen.main {
                 screenVisibleSize = screen.visibleFrame.size
             }
+            // Find our own window and turn it into a proper window: title
+            // bar with traffic lights, movable, resizable. Sheets on the
+            // MacBook Neo clipped the header/footer with no escape; a real
+            // window can always be moved or resized by the user.
+            DispatchQueue.main.async {
+                guard let window = Self.findWindow() else { return }
+                sheetWindow = window
+                window.title = "Scene \(scene.beatSceneNumber)"
+                window.titlebarAppearsTransparent = false
+                window.styleMask.insert([.titled, .closable, .miniaturizable, .resizable])
+                window.isMovableByWindowBackground = true
+                // Keep the window inside the screen's visible area.
+                if let screen = window.screen ?? NSScreen.main {
+                    let visible = screen.visibleFrame.insetBy(dx: 20, dy: 20)
+                    if window.frame.height > visible.height || window.frame.width > visible.width {
+                        let w = min(window.frame.width, visible.width)
+                        let h = min(window.frame.height, visible.height)
+                        window.setFrame(NSRect(x: visible.midX - w / 2,
+                                               y: visible.midY - h / 2,
+                                               width: w, height: h),
+                                        display: true)
+                    }
+                }
+            }
         }
+    }
+
+    /// Finds the sheet window: the visible sheet attached to any window,
+    /// falling back to the key window.
+    private static func findWindow() -> NSWindow? {
+        for window in NSApp.windows.reversed() {
+            if window.isSheet, window.isVisible { return window }
+        }
+        return NSApp.keyWindow
     }
 
     /// Whether any field differs from the original scene values.
