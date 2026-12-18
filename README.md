@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b40**
+> **CreateIT v4.0b41**
 >
 > *Published December 18, 2026*
 >
-> > Fixes: (1) crash when clicking Connect to AI Server — infinite recursion in AIAssistant.client getter; (2) scene edit sheet now presents at fixed page size on all Macs so the pinned header/footer are no longer clipped by rounded corners on smaller screens (MacBook Neo).
+> > Scene edit sheet now sizes itself to the screen's visible area instead of a fixed 760pt minimum, so the SCENE CARD header and Cancel/Save footer are fully visible on smaller screens (MacBook Neo).
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b40)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b41)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
