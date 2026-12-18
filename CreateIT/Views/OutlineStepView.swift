@@ -24,6 +24,7 @@ struct OutlineStepView: View {
     @State private var scenePendingDelete: SceneOutlineScene?
     @State private var showDeleteConfirmation = false
     @State private var showStoryClock = false
+    @State private var showStoryEntities = false
 
     /// Scene board layout option. Option 1 = card board (current),
     /// Option 2 = beat-sheet infographic (compact icon tiles per beat).
@@ -51,6 +52,17 @@ struct OutlineStepView: View {
                 .controlSize(.small)
                 .disabled(wizard.scenes.isEmpty)
                 .help("View all scenes on a story clock for pacing check & balance")
+
+                // Characters & Locations — lives on the Scenes page.
+                Button {
+                    showStoryEntities = true
+                } label: {
+                    Label("Characters & Locations", systemImage: "person.2.circlepath")
+                        .font(.system(size: settings.scaled(10)))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .help("Track characters and locations for this project")
 
                 ClearArchiveControls(target: .scenes)
                 scenesExportMenu
@@ -186,6 +198,9 @@ struct OutlineStepView: View {
         }
         .sheet(isPresented: $showStoryClock) {
             StoryClockView()
+        }
+        .sheet(isPresented: $showStoryEntities) {
+            StoryEntitiesView()
         }
         // Safe-delete confirmation for user-added scenes.
         .alert("Delete Scene?", isPresented: $showDeleteConfirmation, presenting: scenePendingDelete) { scene in
@@ -545,15 +560,16 @@ struct OutlineStepView: View {
 
     // MARK: - Act Lane (index-card board layout)
 
-    /// Vivid lane colors per act lane, matching the beat-sheet infographic style.
+    /// Calm, readable lane colors per act lane — muted tones that read well
+    /// on the light palette without shouting.
     /// Lane ids: 1 = Act 1, 2 = Act 2A, 3 = Act 2B, 4 = Act 3 (3-act structure).
     private func actLaneColor(for lane: Int) -> Color {
         switch lane {
-        case 1: return Color(red: 0.48, green: 0.35, blue: 0.95)   // violet
-        case 2: return Color(red: 0.95, green: 0.20, blue: 0.55)   // magenta
-        case 3: return Color(red: 0.10, green: 0.85, blue: 0.85)   // teal
-        case 4: return Color(red: 0.62, green: 0.85, blue: 0.20)   // lime
-        default: return Color(red: 0.55, green: 0.55, blue: 0.60)  // gray fallback
+        case 1: return Color(red: 0.36, green: 0.48, blue: 0.78)   // slate blue
+        case 2: return Color(red: 0.78, green: 0.45, blue: 0.30)   // terracotta
+        case 3: return Color(red: 0.28, green: 0.60, blue: 0.55)   // deep teal
+        case 4: return Color(red: 0.52, green: 0.62, blue: 0.28)   // olive
+        default: return Color(red: 0.50, green: 0.50, blue: 0.55)  // gray fallback
         }
     }
 
@@ -1896,10 +1912,10 @@ struct OutlineStepView: View {
 
     private func laneColor(for act: Int) -> Color {
         switch act {
-        case 1: return .blue
-        case 2: return .orange
-        case 3: return .green
-        default: return .purple
+        case 1: return Color(red: 0.36, green: 0.48, blue: 0.78)   // slate blue
+        case 2: return Color(red: 0.78, green: 0.45, blue: 0.30)   // terracotta
+        case 3: return Color(red: 0.28, green: 0.60, blue: 0.55)   // deep teal
+        default: return Color(red: 0.52, green: 0.62, blue: 0.28)  // olive
         }
     }
 
