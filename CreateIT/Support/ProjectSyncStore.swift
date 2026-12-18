@@ -25,12 +25,12 @@ final class ProjectSyncStore: ObservableObject {
 
     /// Remote project ids whose server copy is newer than the local copy
     /// ("red light"). Empty = everything in sync ("green light").
-    @Published private(set) var projectsNeedingPull: Set<Int> = []
+    @Published var projectsNeedingPull: Set<Int> = []
 
     /// The collaborator's remote content for each flagged project, keyed by
     /// API project id. Fetched during the poll so the review UI can show
     /// the incoming edits inline (red strikethrough) without a second fetch.
-    @Published private(set) var pendingRemoteContent: [Int: APIProject] = [:]
+    @Published var pendingRemoteContent: [Int: APIProject] = [:]
 
     /// Whether a background poll is currently running.
     @Published private(set) var isPolling = false

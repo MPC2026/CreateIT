@@ -5,6 +5,7 @@ struct PlotStepView: View {
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var ai: AIAssistant
     @EnvironmentObject private var templateLibrary: TemplateLibraryStore
+    @EnvironmentObject private var sync: ProjectSyncStore
     @State private var isDraftingStoryline = false
     @State private var storylineError: String?
     @State private var isAnalyzingPlot = false
@@ -64,6 +65,10 @@ struct PlotStepView: View {
 
     private var primaryColumn: some View {
         VStack(alignment: .leading, spacing: 18) {
+            // Collaborator change review — shown when the collaborator
+            // changed the plot/logline/title. Accept merges just this.
+            CollabReviewBanner(section: .plot)
+
             VStack(alignment: .leading, spacing: 8) {
                 Text("Title")
                     .font(.system(size: settings.scaled(13)))
