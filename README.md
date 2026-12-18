@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b37**
+> **v4.0b38**
 >
 > *Published December 18, 2026*
 >
-> > Beats/Scenes/Acts cards restored. Scene edit now has a 'Characters in this scene' field (comma-separated) — on save, those characters AND the location feed the Characters/Locations cards automatically, no scanning needed. AI scan uses Final Draft formatting rules.
+> > 1) Collaborate icon (person.2) on the bottom-right of every project card — opens the Collaborate sheet for that project. 2) Final Draft links removed from Beats and Scenes; the last step is now the SCRIPT page with the industry-standard screenplay editor. 3) Scene edit header (SCENE CARD + ×) is now pinned above the scroll area — no more corner clipping on the MacBook Neo.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b37)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b38)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
