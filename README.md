@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b26**
+> **v4.0b27**
 >
 > *Published December 18, 2026*
 >
-> > Fixes 'Unexpected server response' when confirming the registration code: APIUser now decodes leniently (verified/email_verified_at optional), so a response missing those keys no longer fails the whole decode. Code field placeholder changed from 000000 to ••••••.
+> > Scenes page: summary tiles (Beats/Scenes/Acts) get distinct calm colors with tinted icon badges and borders; Characters & Locations button moved down next to Add Scene (out of the top header row).
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b26)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b27)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
