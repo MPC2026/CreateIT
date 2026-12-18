@@ -1,6 +1,7 @@
 import Foundation
 
-/// A user account returned by the CreateIT API.
+/// A user account returned by the CreateIT API. Includes contact and
+/// writing-credit details (all optional — older rows have none).
 struct APIUser: Codable, Equatable {
     let id: Int
     var name: String
@@ -8,8 +9,30 @@ struct APIUser: Codable, Equatable {
     var emailVerifiedAt: String?
     var verified: Bool
 
+    // Contact information.
+    var phone: String?
+    var address1: String?
+    var address2: String?
+    var city: String?
+    var state: String?
+    var postalCode: String?
+    var country: String?
+
+    // Writing-credit information.
+    var penName: String?
+    var website: String?
+    var bio: String?
+    var agency: String?
+    var credits: String?
+    var wgaStatus: String?
+
     enum CodingKeys: String, CodingKey {
-        case id, name, email, verified
+        case id, name, email, verified, phone
+        case address1, address2, city, state, country
+        case penName = "pen_name"
+        case website, bio, agency, credits
+        case postalCode = "postal_code"
+        case wgaStatus = "wga_status"
         case emailVerifiedAt = "email_verified_at"
     }
 
@@ -24,6 +47,41 @@ struct APIUser: Codable, Equatable {
         email = try c.decode(String.self, forKey: .email)
         emailVerifiedAt = try c.decodeIfPresent(String.self, forKey: .emailVerifiedAt)
         verified = try c.decodeIfPresent(Bool.self, forKey: .verified) ?? false
+        phone = try c.decodeIfPresent(String.self, forKey: .phone)
+        address1 = try c.decodeIfPresent(String.self, forKey: .address1)
+        address2 = try c.decodeIfPresent(String.self, forKey: .address2)
+        city = try c.decodeIfPresent(String.self, forKey: .city)
+        state = try c.decodeIfPresent(String.self, forKey: .state)
+        postalCode = try c.decodeIfPresent(String.self, forKey: .postalCode)
+        country = try c.decodeIfPresent(String.self, forKey: .country)
+        penName = try c.decodeIfPresent(String.self, forKey: .penName)
+        website = try c.decodeIfPresent(String.self, forKey: .website)
+        bio = try c.decodeIfPresent(String.self, forKey: .bio)
+        agency = try c.decodeIfPresent(String.self, forKey: .agency)
+        credits = try c.decodeIfPresent(String.self, forKey: .credits)
+        wgaStatus = try c.decodeIfPresent(String.self, forKey: .wgaStatus)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
+        try c.encode(email, forKey: .email)
+        try c.encodeIfPresent(emailVerifiedAt, forKey: .emailVerifiedAt)
+        try c.encode(verified, forKey: .verified)
+        try c.encodeIfPresent(phone, forKey: .phone)
+        try c.encodeIfPresent(address1, forKey: .address1)
+        try c.encodeIfPresent(address2, forKey: .address2)
+        try c.encodeIfPresent(city, forKey: .city)
+        try c.encodeIfPresent(state, forKey: .state)
+        try c.encodeIfPresent(postalCode, forKey: .postalCode)
+        try c.encodeIfPresent(country, forKey: .country)
+        try c.encodeIfPresent(penName, forKey: .penName)
+        try c.encodeIfPresent(website, forKey: .website)
+        try c.encodeIfPresent(bio, forKey: .bio)
+        try c.encodeIfPresent(agency, forKey: .agency)
+        try c.encodeIfPresent(credits, forKey: .credits)
+        try c.encodeIfPresent(wgaStatus, forKey: .wgaStatus)
     }
 }
 
@@ -311,6 +369,12 @@ struct APIClient {
 
     func me(token: String) async throws -> APIUser {
         try await send("auth/me", token: token)
+    }
+
+    /// Updates the signed-in user's contact + writing-credit details.
+    /// Returns the full updated user.
+    func updateProfile(token: String, body: [String: Any]) async throws -> APIUser {
+        try await send("auth/me", method: "PUT", body: body, token: token)
     }
 
     func logout(token: String) async throws {

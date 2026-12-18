@@ -327,14 +327,20 @@ struct AccountStatusView: View {
     }
 }
 
-/// The signed-in user's profile page: name, email, account status, and
-/// quick actions. Shown from the account menu's "Profile…" item.
+/// The signed-in user's profile page: contact information and writing
+/// credits (editable), account status, and quick actions. Shown from the
+/// account menu's "Profile…" item.
 struct ProfileView: View {
     @EnvironmentObject private var account: AccountStore
     @Environment(\.dismiss) private var dismiss
 
+    @State private var updates = ProfileUpdates(user: nil)
+    @State private var saveError: String?
+    @State private var savedFlash = false
+    @State private var didLoad = false
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 Image(systemName: "person.crop.circle.fill")
                     .font(.system(size: 44))
@@ -347,21 +353,77 @@ struct ProfileView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    if savedFlash {
+                        Label("Saved", systemImage: "checkmark.circle.fill")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(.green)
+                            .transition(.opacity)
+                    }
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.title3)
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
 
             Divider()
 
-            VStack(alignment: .leading, spacing: 8) {
-                profileRow("Status",
-                           account.isEmailVerified ? "Verified" : "Not verified")
-                profileRow("Projects sync",
-                           "Pushed projects appear under CreateIT for collaboration.")
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    section("Contact Information", icon: "phone.fill") {
+                        profileField("Name", text: $updates.name, prompt: "Your name")
+                        profileField("Phone", text: $updates.phone, prompt: "(555) 555-5555")
+                        profileField("Email", text: .constant(account.user?.email ?? ""),
+                                     prompt: "Email (set at registration)")
+                    }
+
+                    section("Address", icon: "mappin.and.ellipse") {
+                        profileField("Street", text: $updates.address1, prompt: "Street address")
+                        profileField("Street 2", text: $updates.address2, prompt: "Apt, suite, unit")
+                        HStack(spacing: 10) {
+                            profileField("City", text: $updates.city, prompt: "City")
+                            profileField("State / Province", text: $updates.state, prompt: "State")
+                            profileField("Postal Code", text: $updates.postalCode, prompt: "ZIP / Postcode")
+                        }
+                        profileField("Country", text: $updates.country, prompt: "Country")
+                    }
+
+                    section("Writing Credits", icon: "text.badge.star") {
+                        profileField("Pen Name", text: $updates.penName, prompt: "Name you write under")
+                        profileField("Website", text: $updates.website, prompt: "https://…")
+                        profileField("Agency / Management", text: $updates.agency,
+                                     prompt: "Literary agency or manager")
+                        profileField("WGA / Guild Status", text: $updates.wgaStatus,
+                                     prompt: "e.g. WGA Member, Non-Member")
+                        profileTextArea("Prior Credits", text: $updates.credits,
+                                        prompt: "Produced or written credits, one per line…")
+                        profileTextArea("Bio", text: $updates.bio,
+                                        prompt: "Short writer's biography…")
+                    }
+
+                    if let saveError {
+                        HStack(spacing: 6) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.orange)
+                            Text(saveError)
+                                .font(.system(size: 11))
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                        }
+                    }
+
+                    HStack(spacing: 6) {
+                        Image(systemName: account.isEmailVerified
+                              ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                            .foregroundStyle(account.isEmailVerified ? .green : .orange)
+                        Text(account.isEmailVerified ? "Email verified" : "Email not verified")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                    }
+                }
             }
 
             Divider()
@@ -374,22 +436,80 @@ struct ProfileView: View {
                 .buttonStyle(.bordered)
                 Spacer()
                 Button("Done") { dismiss() }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.bordered)
+                Button {
+                    Task { await save() }
+                } label: {
+                    HStack(spacing: 6) {
+                        if account.isBusy { ProgressView().controlSize(.small) }
+                        Text("Save")
+                    }
+                    .frame(minWidth: 60)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(account.isBusy)
             }
         }
         .padding(20)
-        .frame(minWidth: 400, idealWidth: 440, minHeight: 300, idealHeight: 340)
+        .frame(minWidth: 480, idealWidth: 540, minHeight: 520, idealHeight: 620)
+        .onAppear {
+            guard !didLoad else { return }
+            didLoad = true
+            updates = ProfileUpdates(user: account.user)
+        }
     }
 
-    private func profileRow(_ label: String, _ value: String) -> some View {
-        HStack(alignment: .top) {
+    // MARK: - Helpers
+
+    @ViewBuilder
+    private func section<Content: View>(_ title: String, icon: String,
+                                        @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: icon)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.tint)
+                Text(title)
+                    .font(.system(size: 12, weight: .bold))
+            }
+            content()
+        }
+    }
+
+    private func profileField(_ label: String, text: Binding<String>, prompt: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
             Text(label)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.secondary)
-                .frame(width: 110, alignment: .leading)
-            Text(value)
+            TextField(prompt, text: text)
+                .textFieldStyle(.roundedBorder)
                 .font(.system(size: 12))
-            Spacer()
+        }
+    }
+
+    private func profileTextArea(_ label: String, text: Binding<String>, prompt: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(label)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(.secondary)
+            TextEditor(text: text)
+                .font(.system(size: 12))
+                .frame(minHeight: 56, maxHeight: 110)
+                .scrollContentBackground(.hidden)
+                .padding(6)
+                .background(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .strokeBorder(Color(nsColor: .separatorColor), lineWidth: 1))
+        }
+    }
+
+    private func save() async {
+        saveError = await account.saveProfile(updates)
+        if saveError == nil {
+            withAnimation { savedFlash = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+                withAnimation { savedFlash = false }
+            }
         }
     }
 }

@@ -109,6 +109,25 @@ final class AccountStore: ObservableObject {
         defaults.removeObject(forKey: "account.user")
     }
 
+    /// Saves the profile (contact + writing-credit details) to the API and
+    /// adopts the returned user. Returns nil on success, an error message
+    /// on failure.
+    @discardableResult
+    func saveProfile(_ updates: ProfileUpdates) async -> String? {
+        guard isSignedIn, let token else { return "Not signed in." }
+        isBusy = true
+        errorMessage = nil
+        defer { isBusy = false }
+        do {
+            let updated = try await client.updateProfile(token: token, body: updates.body)
+            user = updated
+            persist()
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
     /// Re-validates the stored token against /auth/me on launch.
     func refreshIfNeeded() async {
         guard isSignedIn, let token else { return }
@@ -136,5 +155,64 @@ final class AccountStore: ObservableObject {
         if let user, let data = try? JSONEncoder().encode(user) {
             defaults.set(data, forKey: "account.user")
         }
+    }
+}
+
+/// Editable profile fields — contact information + writing-credit details.
+/// Empty strings are sent as null so the server clears them.
+struct ProfileUpdates {
+    var name: String
+    var phone: String
+    var address1: String
+    var address2: String
+    var city: String
+    var state: String
+    var postalCode: String
+    var country: String
+    var penName: String
+    var website: String
+    var bio: String
+    var agency: String
+    var credits: String
+    var wgaStatus: String
+
+    /// Builds the updates from the current user, pre-filling the form.
+    init(user: APIUser?) {
+        name = user?.name ?? ""
+        phone = user?.phone ?? ""
+        address1 = user?.address1 ?? ""
+        address2 = user?.address2 ?? ""
+        city = user?.city ?? ""
+        state = user?.state ?? ""
+        postalCode = user?.postalCode ?? ""
+        country = user?.country ?? ""
+        penName = user?.penName ?? ""
+        website = user?.website ?? ""
+        bio = user?.bio ?? ""
+        agency = user?.agency ?? ""
+        credits = user?.credits ?? ""
+        wgaStatus = user?.wgaStatus ?? ""
+    }
+
+    var body: [String: Any] {
+        func nilIfEmpty(_ s: String) -> Any {
+            s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? NSNull() : s
+        }
+        return [
+            "name": name,
+            "phone": nilIfEmpty(phone),
+            "address1": nilIfEmpty(address1),
+            "address2": nilIfEmpty(address2),
+            "city": nilIfEmpty(city),
+            "state": nilIfEmpty(state),
+            "postal_code": nilIfEmpty(postalCode),
+            "country": nilIfEmpty(country),
+            "pen_name": nilIfEmpty(penName),
+            "website": nilIfEmpty(website),
+            "bio": nilIfEmpty(bio),
+            "agency": nilIfEmpty(agency),
+            "credits": nilIfEmpty(credits),
+            "wga_status": nilIfEmpty(wgaStatus),
+        ]
     }
 }
