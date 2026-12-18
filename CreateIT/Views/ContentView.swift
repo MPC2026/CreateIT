@@ -394,35 +394,23 @@ struct ContentView: View {
     }
 
     private func sidebarHeader(expanded: Bool) -> some View {
-        VStack(alignment: .leading, spacing: expanded ? 8 : 6) {
-            HStack {
-                if expanded {
-                    Text("Projects")
-                        .font(.system(size: settings.scaled(13), weight: .semibold))
-                        .lineLimit(1)
-                } else {
-                    Image(systemName: "sidebar.left")
-                        .font(.system(size: settings.scaled(10), weight: .semibold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 18)
-                }
-                Spacer()
-                Button {
-                    withAnimation(.easeInOut(duration: 0.24)) {
-                        showTemplatePanel.toggle()
-                    }
-                } label: {
-                    Image(systemName: expanded ? "chevron.left" : "chevron.right")
-                        .font(.system(size: settings.scaled(10), weight: .bold))
-                }
-                .buttonStyle(.borderless)
-            }
-
-            if expanded {
-                Text("Keep saved outlines handy without giving up space.")
-                    .font(.system(size: settings.scaled(10)))
+        HStack {
+            if !expanded {
+                Image(systemName: "sidebar.left")
+                    .font(.system(size: settings.scaled(10), weight: .semibold))
                     .foregroundStyle(.secondary)
+                    .frame(width: 18)
             }
+            Spacer()
+            Button {
+                withAnimation(.easeInOut(duration: 0.24)) {
+                    showTemplatePanel.toggle()
+                }
+            } label: {
+                Image(systemName: expanded ? "chevron.left" : "chevron.right")
+                    .font(.system(size: settings.scaled(10), weight: .bold))
+            }
+            .buttonStyle(.borderless)
         }
         .padding(.horizontal, expanded ? 4 : 2)
         .padding(.top, expanded ? 2 : 0)
