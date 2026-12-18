@@ -59,7 +59,7 @@ struct AccountView: View {
                         Text("Confirmation Code")
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(.secondary)
-                        TextField("000000", text: $code)
+                        TextField("••••••", text: $code)
                             .textFieldStyle(.roundedBorder)
                             .font(.system(size: 22, weight: .bold, design: .monospaced))
                             .multilineTextAlignment(.center)

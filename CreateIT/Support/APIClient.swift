@@ -12,6 +12,19 @@ struct APIUser: Codable, Equatable {
         case id, name, email, verified
         case emailVerifiedAt = "email_verified_at"
     }
+
+    /// Lenient decoder: `verified` and `email_verified_at` are optional on
+    /// the wire (Laravel omits nulls in some responses). Without this, one
+    /// missing key fails the whole decode and the app reports
+    /// "Unexpected server response" on a perfectly good login/confirm.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        email = try c.decode(String.self, forKey: .email)
+        emailVerifiedAt = try c.decodeIfPresent(String.self, forKey: .emailVerifiedAt)
+        verified = try c.decodeIfPresent(Bool.self, forKey: .verified) ?? false
+    }
 }
 
 /// A project row from the API.
