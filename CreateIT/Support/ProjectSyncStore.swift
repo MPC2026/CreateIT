@@ -33,6 +33,8 @@ final class ProjectSyncStore: ObservableObject {
     weak var library: TemplateLibraryStore?
     weak var account: AccountStore?
     weak var changeTracker: ChangeTracker?
+    /// The live wizard, so a pull can reload the currently-open project.
+    weak var wizard: WizardState?
 
     private var pollTimer: Timer?
 
@@ -158,7 +160,14 @@ final class ProjectSyncStore: ObservableObject {
                     entries: [:],
                     scenes: []))
             }
-            library.selectedTemplateID = localID
+            // Open it into the wizard so the content is actually visible —
+            // setting selectedTemplateID alone left the wizard showing the
+            // previous project.
+            if let joined = library.template(withID: localID), let wizard {
+                library.open(joined, into: wizard)
+            } else {
+                library.selectedTemplateID = localID
+            }
 
             await refreshInvitations()
             statusMessage = "Joined \"\(project.title)\"."
@@ -333,6 +342,13 @@ final class ProjectSyncStore: ObservableObject {
         // against the baseline and only records when content differs.
         changeTracker?.recordCollaboratorUpdate(for: payload.template)
 
+        // If this project is currently OPEN in the wizard, reload it into
+        // the wizard too — otherwise the writer keeps looking at the old
+        // content and the collaborator's edit "doesn't come through".
+        if library.selectedTemplateID == localID, let wizard {
+            library.open(payload.template, into: wizard)
+        }
+
         defaults.set(Date().timeIntervalSince1970, forKey: lastPulledKey(localID))
     }
 
@@ -357,6 +373,10 @@ final class ProjectSyncStore: ObservableObject {
         if let r = remote.runtime { template.runtime = Runtime(rawValue: Int(r) ?? 0) }
         if let g = remote.genres { template.selectedGenres = g }
         library.replaceTemplate(template)
+        // Reload the open wizard so the change is visible immediately.
+        if library.selectedTemplateID == localID, let wizard {
+            library.open(template, into: wizard)
+        }
     }
 
     // MARK: - Link / unlink
