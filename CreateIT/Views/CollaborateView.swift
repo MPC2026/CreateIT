@@ -1,0 +1,228 @@
+import SwiftUI
+
+/// The "Collaborate" sheet: enter a collaborator's email to invite them to
+/// the current project. Shows pending invitations addressed to the signed-in
+/// user with Accept / Decline, and lists current collaborators.
+struct CollaborateView: View {
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var library: TemplateLibraryStore
+    @EnvironmentObject private var account: AccountStore
+    @EnvironmentObject private var sync: ProjectSyncStore
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var inviteEmail = ""
+    @State private var isInviting = false
+    @State private var errorMessage: String?
+    @State private var infoMessage: String?
+
+    /// The remote project id for the open local project.
+    private var remoteID: Int? {
+        guard let template = library.selectedTemplate else { return nil }
+        return sync.remoteID(for: template.id)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            header
+
+            if remoteID == nil {
+                notPushedState
+            } else {
+                inviteSection
+                Divider()
+                collaboratorsSection
+                Divider()
+                invitationsSection
+            }
+
+            Divider()
+            footer
+        }
+        .padding(20)
+        .frame(minWidth: 520, idealWidth: 580, minHeight: 440, idealHeight: 520)
+        .task {
+            await sync.refreshRemoteList()
+            await sync.refreshInvitations()
+        }
+    }
+
+    private var header: some View {
+        HStack {
+            Image(systemName: "person.2.fill")
+                .font(.title2)
+                .foregroundStyle(.tint)
+            Text("Collaborate")
+                .font(.title2.weight(.bold))
+            Spacer()
+            Button { dismiss() } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var notPushedState: some View {
+        VStack(spacing: 10) {
+            Spacer()
+            Image(systemName: "arrow.up.circle")
+                .font(.system(size: settings.scaled(28)))
+                .foregroundStyle(.secondary)
+            Text("Push this project first")
+                .font(.system(size: settings.scaled(14), weight: .semibold))
+            Text("Use Project Sync in the sidebar menu to push \"\(library.selectedTemplate?.displayTitle ?? "")\" to CreateIT, then come back to invite collaborators.")
+                .font(.system(size: settings.scaled(11)))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Spacer()
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - Invite
+
+    private var inviteSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Invite a writer")
+                .font(.system(size: settings.scaled(12), weight: .semibold))
+            HStack(spacing: 8) {
+                TextField("writer@example.com", text: $inviteEmail)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit { Task { await invite() } }
+                Button {
+                    Task { await invite() }
+                } label: {
+                    Label("Invite", systemImage: "paperplane.fill")
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(!inviteEmail.contains("@") || isInviting)
+            }
+            if let error = errorMessage {
+                Label(error, systemImage: "exclamationmark.triangle.fill")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.orange)
+            }
+            if let info = infoMessage {
+                Label(info, systemImage: "info.circle")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    // MARK: - Current collaborators
+
+    private var collaboratorsSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Collaborators")
+                .font(.system(size: settings.scaled(12), weight: .semibold))
+            let collaborators = remoteProject?.collaboratedBy ?? []
+            if collaborators.isEmpty {
+                Text("No collaborators yet.")
+                    .font(.system(size: settings.scaled(11)))
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(collaborators) { c in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(c.name)
+                                .font(.system(size: settings.scaled(12), weight: .medium))
+                            Text(c.email)
+                                .font(.system(size: settings.scaled(9)))
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(c.status?.capitalized ?? c.role?.capitalized ?? "")
+                            .font(.system(size: settings.scaled(9)))
+                            .foregroundStyle(c.status == "accepted" ? .green : .orange)
+                    }
+                    .padding(8)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(Color(nsColor: .controlBackgroundColor)))
+                }
+            }
+        }
+    }
+
+    private var remoteProject: APIProject? {
+        guard let remoteID else { return nil }
+        return sync.remoteProjects.first(where: { $0.id == remoteID })
+    }
+
+    // MARK: - Invitations addressed to me
+
+    private var invitationsSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Invitations for you")
+                .font(.system(size: settings.scaled(12), weight: .semibold))
+            if sync.invitations.isEmpty {
+                Text("No pending invitations.")
+                    .font(.system(size: settings.scaled(11)))
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(sync.invitations, id: \.id) { project in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(project.title)
+                                .font(.system(size: settings.scaled(12), weight: .medium))
+                            if let owner = project.owner {
+                                Text("from \(owner.name)")
+                                    .font(.system(size: settings.scaled(9)))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        Spacer()
+                        Button("Decline") {
+                            Task { await sync.declineInvitation(project) }
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        Button("Accept") {
+                            Task { await sync.acceptInvitation(project) }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                    }
+                    .padding(8)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(Color(nsColor: .controlBackgroundColor)))
+                }
+            }
+        }
+    }
+
+    private var footer: some View {
+        HStack {
+            Text("Signed in as \(account.user?.email ?? "")")
+                .font(.system(size: settings.scaled(10)))
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button("Done") { dismiss() }
+                .buttonStyle(.bordered)
+        }
+    }
+
+    // MARK: - Actions
+
+    private func invite() async {
+        guard let token = account.token, let remoteID else { return }
+        isInviting = true
+        errorMessage = nil
+        infoMessage = nil
+        defer { isInviting = false }
+        do {
+            _ = try await APIClient.shared.inviteCollaborator(
+                token: token, projectID: remoteID, email: inviteEmail)
+            inviteEmail = ""
+            infoMessage = "Invitation sent."
+            await sync.refreshRemoteList()
+        } catch APIError.http(404, let message) {
+            infoMessage = message.isEmpty ? "No user with that email yet." : message
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+}

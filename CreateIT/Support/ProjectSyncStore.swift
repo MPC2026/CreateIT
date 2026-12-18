@@ -23,9 +23,18 @@ final class ProjectSyncStore: ObservableObject {
     /// True when the signed-in user has online storage enabled.
     @AppStorage("storage.mode") var storageMode: StorageMode = .local
 
+    /// Remote project ids whose server copy is newer than the local copy
+    /// ("red light"). Empty = everything in sync ("green light").
+    @Published private(set) var projectsNeedingPull: Set<Int> = []
+
+    /// Whether a background poll is currently running.
+    @Published private(set) var isPolling = false
+
     weak var library: TemplateLibraryStore?
     weak var account: AccountStore?
     weak var changeTracker: ChangeTracker?
+
+    private var pollTimer: Timer?
 
     private let defaults = UserDefaults.standard
     private let client = APIClient.shared
@@ -40,9 +49,22 @@ final class ProjectSyncStore: ObservableObject {
         defaults.object(forKey: remoteIDKey(localID)) as? Int
     }
 
+    /// The local project id linked to a remote API id, if any.
+    func localID(forRemote remoteID: Int) -> UUID? {
+        localIDForRemote(remoteID)
+    }
+
     /// Whether a local project is synced to the API.
     func isSynced(_ localID: UUID) -> Bool {
         remoteID(for: localID) != nil
+    }
+
+    /// Clears the "red light" for a project without pulling — records the
+    /// current time as seen so the change stops being flagged. Used by
+    /// "Keep Mine" in the diff view.
+    func markSeen(localID: UUID) {
+        defaults.set(Date().timeIntervalSince1970, forKey: lastPulledKey(localID))
+        Task { await checkForRemoteChanges() }
     }
 
     // MARK: - List remote projects
@@ -53,6 +75,70 @@ final class ProjectSyncStore: ObservableObject {
             remoteProjects = try await client.projects(token: token)
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+
+    // MARK: - Invitations
+
+    /// Projects the signed-in user has been invited to collaborate on
+    /// (pending). Used to show the "you've been invited" notice.
+    @Published private(set) var invitations: [APIProject] = []
+
+    func refreshInvitations() async {
+        guard account?.isSignedIn == true, let token = account?.token else {
+            invitations = []
+            return
+        }
+        do {
+            invitations = try await client.invitations(token: token)
+        } catch {
+            // Non-fatal — the notice just stays empty.
+        }
+    }
+
+    /// Accept an invitation: pulls the project into the local library and
+    /// links it, so it appears under both users' project lists.
+    func acceptInvitation(_ project: APIProject) async {
+        guard let token = account?.token, let library else { return }
+        isSyncing = true
+        errorMessage = nil
+        statusMessage = nil
+        defer { isSyncing = false }
+        do {
+            let full = try await client.project(token: token, id: project.id)
+            let localID = UUID()
+            link(localID: localID, remoteID: project.id)
+
+            if let payload = full.payload {
+                let data = try JSONEncoder().encode(payload)
+                if var decoded = decodePayload(data) {
+                    decoded.template = withLocalID(decoded.template, localID)
+                    applyPayload(decoded, remote: full)
+                } else {
+                    applyFlatColumns(full, localID: localID)
+                }
+            } else {
+                applyFlatColumns(full, localID: localID)
+            }
+
+            // Mark the invitation accepted on the server.
+            _ = try? await client.acceptInvitation(
+                token: token, projectID: project.id, userID: account?.user?.id ?? 0)
+
+            await refreshInvitations()
+            statusMessage = "Joined \"\(project.title)\"."
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Decline an invitation (removes the pending pivot row).
+    func declineInvitation(_ project: APIProject) async {
+        guard let token = account?.token else { return }
+        do {
+            _ = try? await client.declineInvitation(
+                token: token, projectID: project.id, userID: account?.user?.id ?? 0)
+            await refreshInvitations()
         }
     }
 
@@ -260,6 +346,71 @@ final class ProjectSyncStore: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// Lightweight background check: fetches the remote project list and
+    /// compares each linked project's `updated_at` against the last time we
+    /// saw it. Updates `projectsNeedingPull` (the "red light" set) and
+    /// refreshes invitations. No payload is downloaded, so this is cheap
+    /// enough to poll on a timer.
+    @discardableResult
+    func checkForRemoteChanges() async -> [Int] {
+        guard account?.isSignedIn == true, let token = account?.token else {
+            projectsNeedingPull = []
+            return []
+        }
+        isPolling = true
+        defer { isPolling = false }
+        do {
+            async let remotesTask = client.projects(token: token)
+            async let invitesTask = client.invitations(token: token)
+            let remotes = try await remotesTask
+            remoteProjects = remotes
+            invitations = (try? await invitesTask) ?? []
+
+            var changed: Set<Int> = []
+            for remote in remotes {
+                guard let localID = localIDForRemote(remote.id) else { continue }
+                // Only flag when the remote is newer than our last pull.
+                let lastPulled = defaults.double(forKey: lastPulledKey(localID))
+                if let remoteDate = isoDate(remote.updatedAt),
+                   remoteDate.timeIntervalSince1970 > lastPulled + 1 {
+                    changed.insert(remote.id)
+                }
+            }
+            projectsNeedingPull = changed
+            return Array(changed)
+        } catch {
+            return []
+        }
+    }
+
+    /// Starts a repeating background poll (every `interval` seconds) that
+    /// checks for collaborator changes and new invitations. Call once from
+    /// the app; stops automatically when the store is deinited or signed out.
+    func startPolling(interval: TimeInterval = 30) {
+        stopPolling()
+        pollTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                await self?.checkForRemoteChanges()
+            }
+        }
+    }
+
+    func stopPolling() {
+        pollTimer?.invalidate()
+        pollTimer = nil
+    }
+
+    /// Parses an ISO-8601 timestamp like "2026-12-17T19:31:07.000000Z".
+    private func isoDate(_ string: String?) -> Date? {
+        guard let string else { return nil }
+        let withFractional = string
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
+        if let d = formatter.date(from: withFractional) { return d }
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.date(from: withFractional)
     }
 
     /// Pulls every remote project that is linked to a local one. Unlinked

@@ -38,6 +38,9 @@ struct CreateITApp: App {
                     sync.library = templateLibrary
                     sync.account = account
                     sync.changeTracker = changeTracker
+                    // Poll for collaborator changes + invitations in the
+                    // background (green/red light + invite notices).
+                    sync.startPolling()
                     // Proactively check for updates in the background so the
                     // writer is told when a new release exists.
                     updates.startBackgroundChecks()

@@ -15,8 +15,10 @@ struct TemplateLibrarySidebarView: View {
     @State private var showRestoreAlert = false
     @State private var showProjectArchive = false
     @State private var showCollaborators = false
+    @State private var showCollaborate = false
     @State private var showChangeHistory = false
     @State private var showSync = false
+    @State private var showDiff: APIProject?
     @State private var archivedDeleteCandidate: ArchivedProject?
 
     var body: some View {
@@ -109,6 +111,15 @@ struct TemplateLibrarySidebarView: View {
         .sheet(isPresented: $showSync) {
             ProjectSyncView()
         }
+        .sheet(isPresented: $showCollaborate) {
+            CollaborateView()
+        }
+        .sheet(item: $showDiff) { remote in
+            ChangeDiffView(remote: remote)
+                .environmentObject(settings)
+                .environmentObject(library)
+                .environmentObject(sync)
+        }
         .sheet(isPresented: $showCollaborators) {
             if let template = library.selectedTemplate {
                 CollaboratorsView(project: APIProject(
@@ -190,6 +201,11 @@ struct TemplateLibrarySidebarView: View {
                 // Change-history badge — visible when anything is pending.
                 changeBadgeButton
 
+                // Sync status light — green when in sync, red when a
+                // collaborator changed something remotely. Tapping opens the
+                // diff review for the first changed project.
+                syncStatusLight
+
                 // Backup/Restore/Archive dropdown
                 Menu {
                     Button(action: { Task { await performBackup() } }) {
@@ -227,6 +243,12 @@ struct TemplateLibrarySidebarView: View {
                     }
                     Divider()
                     Button {
+                        showCollaborate = true
+                    } label: {
+                        Label("Collaborate…", systemImage: "person.2.fill")
+                    }
+                    .disabled(!account.isSignedIn || library.selectedTemplate == nil)
+                    Button {
                         showChangeHistory = true
                     } label: {
                         Label("Change History…", systemImage: "clock.arrow.circlepath")
@@ -247,6 +269,35 @@ struct TemplateLibrarySidebarView: View {
                 .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
         }
+    }
+
+    /// Green/red sync light. Green = everything in sync. Red = a collaborator
+    /// changed something remotely; tapping opens the diff review.
+    private var syncStatusLight: some View {
+        let needsPull = sync.projectsNeedingPull
+        let firstChanged = sync.remoteProjects.first(where: { needsPull.contains($0.id) })
+
+        return Button {
+            if let firstChanged {
+                showDiff = firstChanged
+            } else {
+                showSync = true
+            }
+        } label: {
+            ZStack(alignment: .bottomTrailing) {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .font(.system(size: settings.scaled(12)))
+                    .foregroundStyle(.secondary)
+                Circle()
+                    .fill(needsPull.isEmpty ? Color.green : Color.red)
+                    .frame(width: 7, height: 7)
+                    .offset(x: 2, y: 2)
+            }
+        }
+        .buttonStyle(.plain)
+        .help(needsPull.isEmpty
+              ? "In sync with CreateIT"
+              : "\(needsPull.count) project(s) have remote changes — click to review")
     }
 
     /// Small bell-style badge showing pending changes; opens the change

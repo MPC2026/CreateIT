@@ -14,6 +14,7 @@
 		0B2FBA32386A9DA53FEFC86D /* ProjectSyncStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CA203A53080411B18D32C1A /* ProjectSyncStore.swift */; };
 		0DE76C09D3B0CB18E7AEB0D5 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C13878F35B232177F742DC1 /* AppSettings.swift */; };
 		102DC075DD7D19FDCD60950D /* BeatDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C7535FD11B0991BE68C99BF /* BeatDetailView.swift */; };
+		1366C4E5962AC8111DA60849 /* CollaborateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9B5C6EB77851A0710E6DF05 /* CollaborateView.swift */; };
 		16F41834BB23FB6EB6BFBBD2 /* UpdateCenterView.swift.bak4 in Resources */ = {isa = PBXBuildFile; fileRef = 74F250393D31E48F800B57B8 /* UpdateCenterView.swift.bak4 */; };
 		1A13A2E5BED6FFBCC055B912 /* SceneOutline.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA535918C75941BECCA1E337 /* SceneOutline.swift */; };
 		1CB9961980B07C2F40358EA5 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EBF12D1CCFD44D80B96C06C /* AccountView.swift */; };
@@ -67,6 +68,7 @@
 		C62F9FB0F8CFA405051C028E /* BackupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 592C4C13879AEC2ECCF689FB /* BackupManager.swift */; };
 		C989FD5647194BAF9B68EC54 /* PlotAnalysisView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB8F98C746C42E82FA4B1B90 /* PlotAnalysisView.swift */; };
 		CADC41A8CE1136AAA588042B /* AccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0E61A6DD5D892C041C65BCB /* AccountStore.swift */; };
+		D4267CE6FF6EE4A71579DF02 /* ChangeDiffView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CD142A14BC0FF8E445F0DEF /* ChangeDiffView.swift */; };
 		D7E2D21BB93ECEDA30DEA0DA /* BeatSheetPDFExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1B163B4281735EE3E9EB03 /* BeatSheetPDFExporter.swift */; };
 		DDF7FB0B91F0C0389B8D4764 /* LoglineAssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1DF57EA8C64E5A6AA461F26 /* LoglineAssistantView.swift */; };
 		E1D790BF729EFAE74B57E7E0 /* VersionHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 385F0A9A13E9658804CDC588 /* VersionHistoryView.swift */; };
@@ -113,6 +115,7 @@
 		710341C0B48C2B3B61F01E33 /* PlotHelperView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlotHelperView.swift; sourceTree = "<group>"; };
 		74F250393D31E48F800B57B8 /* UpdateCenterView.swift.bak4 */ = {isa = PBXFileReference; path = UpdateCenterView.swift.bak4; sourceTree = "<group>"; };
 		78D154A183D0D1C96A991DD8 /* GitHubUpdateService.swift.bak2 */ = {isa = PBXFileReference; path = GitHubUpdateService.swift.bak2; sourceTree = "<group>"; };
+		7CD142A14BC0FF8E445F0DEF /* ChangeDiffView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeDiffView.swift; sourceTree = "<group>"; };
 		8CA203A53080411B18D32C1A /* ProjectSyncStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectSyncStore.swift; sourceTree = "<group>"; };
 		8D219D4F4FB2E73704778285 /* Beat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Beat.swift; sourceTree = "<group>"; };
 		8EBF12D1CCFD44D80B96C06C /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
@@ -135,6 +138,7 @@
 		CC164401EB304C3DC069F8C5 /* AppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
 		D049EDA4643D8D70A461B8B3 /* GitHubUpdateService.swift.bak */ = {isa = PBXFileReference; path = GitHubUpdateService.swift.bak; sourceTree = "<group>"; };
 		D2F76A65186C9CC92CF62B97 /* BackupRestoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupRestoreView.swift; sourceTree = "<group>"; };
+		D9B5C6EB77851A0710E6DF05 /* CollaborateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollaborateView.swift; sourceTree = "<group>"; };
 		DA535918C75941BECCA1E337 /* SceneOutline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneOutline.swift; sourceTree = "<group>"; };
 		DE95C45E901ADD64A7C197CA /* GitHubUpdateService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubUpdateService.swift; sourceTree = "<group>"; };
 		E220F06764E68E66B48CF10F /* EditSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditSceneView.swift; sourceTree = "<group>"; };
@@ -256,7 +260,9 @@
 				4469044A118C4729536036F6 /* ArchiveView.swift */,
 				D2F76A65186C9CC92CF62B97 /* BackupRestoreView.swift */,
 				1C7535FD11B0991BE68C99BF /* BeatDetailView.swift */,
+				7CD142A14BC0FF8E445F0DEF /* ChangeDiffView.swift */,
 				958FD9ACE550B251566B905D /* ChangeHistoryView.swift */,
+				D9B5C6EB77851A0710E6DF05 /* CollaborateView.swift */,
 				FEB5A2DBB46B051B4E5ED260 /* CollaboratorsView.swift */,
 				05ABD7B2FDFDC98B6CB2C6DF /* Components.swift */,
 				EF36BF2EE7E3FB08ECFA72CB /* ContentView.swift */,
@@ -409,8 +415,10 @@
 				81DF55C65EE613E5047CE6F0 /* Beat.swift in Sources */,
 				102DC075DD7D19FDCD60950D /* BeatDetailView.swift in Sources */,
 				D7E2D21BB93ECEDA30DEA0DA /* BeatSheetPDFExporter.swift in Sources */,
+				D4267CE6FF6EE4A71579DF02 /* ChangeDiffView.swift in Sources */,
 				3222B410211DD8878C47833D /* ChangeHistoryView.swift in Sources */,
 				F41EA90DF2C953501E42874E /* ChangeTracker.swift in Sources */,
+				1366C4E5962AC8111DA60849 /* CollaborateView.swift in Sources */,
 				A7E944593219A4ED23E5F30E /* CollaboratorsView.swift in Sources */,
 				71BF9BE7319AB400233516C8 /* Components.swift in Sources */,
 				E7878C8B6FAFC3176C9A6102 /* ContentView.swift in Sources */,
