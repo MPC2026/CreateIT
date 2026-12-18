@@ -206,22 +206,13 @@ struct ContentView: View {
 
             Spacer(minLength: 10)
 
-            StepIndicator()
+            StepIndicator {
+                showStoryEntities = true
+            }
 
             Spacer(minLength: 8)
 
             HStack(spacing: 10) {
-                // Characters & Locations — single icon button.
-                Button {
-                    showStoryEntities = true
-                } label: {
-                    Image(systemName: "person.2.circlepath")
-                        .font(.system(size: settings.scaled(14), weight: .medium))
-                        .frame(width: 22, height: 22)
-                }
-                .buttonStyle(.plain)
-                .help("Characters & Locations")
-
                 // AI — icon button, green tint when connected.
                 Button {
                     showAISettings = true
