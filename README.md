@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b18**
+> **v4.0b19**
 >
 > *Published December 18, 2026*
 >
-> > Test release: verifies the in-app updater works from b17 (the null_glob fix is now in the installed app's script generator).
+> > The update Terminal window now closes itself via AppleScript after the install completes — no more 'Terminate?' prompt to dismiss.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b18)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b19)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
