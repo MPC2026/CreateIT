@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b16**
+> **v4.0b17**
 >
 > *Published December 18, 2026*
 >
-> > Registration fix: the confirmation-code step was easy to miss. Now shows a large centered code field, a 'check your inbox' instruction, an envelope header, and a Back button to re-enter the email.
+> > Update fix: 'no matches found: /Volumes/CreateITMount*' — the stale-mount scan glob now uses setopt null_glob so an empty /Volumes no longer aborts the script under set -u.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b16)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b17)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
