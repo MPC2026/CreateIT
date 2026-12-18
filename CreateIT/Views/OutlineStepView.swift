@@ -249,38 +249,6 @@ struct OutlineStepView: View {
             } label: {
                 Label("Export…", systemImage: "square.and.arrow.up")
             }
-
-            Divider()
-
-            // Save the Cat format — native template beats with page goals,
-            // positions, and connections.
-            Button {
-                exportBeatSheetOnlyFDX(framework: .saveTheCat)
-            } label: {
-                Label("Export Beat Sheet (Save the Cat) .fdx…", systemImage: "square.and.arrow.down")
-            }
-
-            Button {
-                exportBeatSheetAndScriptFDX(framework: .saveTheCat)
-            } label: {
-                Label("Export Beat Sheet + Script (Save the Cat) .fdx…", systemImage: "square.and.arrow.up.on.square")
-            }
-
-            Divider()
-
-            // NEW format — the user's own beats and scenes exactly as
-            // organized in the app (no Save the Cat matching).
-            Button {
-                exportBeatSheetOnlyFDX(framework: .custom)
-            } label: {
-                Label("Export Beat Sheet (My Beats) .fdx…", systemImage: "square.and.arrow.down")
-            }
-
-            Button {
-                exportBeatSheetAndScriptFDX(framework: .custom)
-            } label: {
-                Label("Export Beat Sheet + Script (My Beats) .fdx…", systemImage: "square.and.arrow.up.on.square")
-            }
         } label: {
             Label("Save / Export", systemImage: "film.stack")
         }

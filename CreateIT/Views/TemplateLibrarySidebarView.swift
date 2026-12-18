@@ -375,6 +375,19 @@ struct TemplateLibrarySidebarView: View {
                 HStack {
                     Text(template.updatedAt.formatted(date: .abbreviated, time: .shortened))
                     Spacer()
+                    // Collaborate icon — bottom right of the card. Opens the
+                    // Collaborate sheet for THIS project (invite or manage).
+                    Button {
+                        collaborateTemplate = template
+                    } label: {
+                        Image(systemName: "person.2.fill")
+                            .font(.system(size: settings.scaled(11)))
+                            .foregroundStyle(.secondary)
+                            .padding(4)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("Collaborate on this project")
                 }
                 .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.tertiary)

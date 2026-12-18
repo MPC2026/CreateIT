@@ -51,41 +51,47 @@ struct EditSceneView: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    // Scene card header — "SCENE CARD" title with scene number on the right,
-                    // matching the printed scene card layout.
-                    HStack(alignment: .firstTextBaseline) {
-                    Text("SCENE CARD")
-                        .font(.system(size: settings.scaled(16), weight: .heavy, design: .rounded))
+            // PINNED HEADER — "SCENE CARD" + scene # + close button stay
+            // visible at the top, outside the ScrollView. On smaller screens
+            // (e.g. the MacBook Neo) the sheet's rounded corners used to
+            // cover this header when it scrolled with the content.
+            HStack(alignment: .firstTextBaseline) {
+                Text("SCENE CARD")
+                    .font(.system(size: settings.scaled(16), weight: .heavy, design: .rounded))
+                    .foregroundStyle(.primary)
+
+                Spacer()
+
+                HStack(spacing: 6) {
+                    Text("SCENE #")
+                        .font(.system(size: settings.scaled(10), weight: .bold))
+                        .foregroundStyle(.secondary)
+                    Text("\(scene.beatSceneNumber)")
+                        .font(.system(size: settings.scaled(13), weight: .semibold))
                         .foregroundStyle(.primary)
-
-                    Spacer()
-
-                    HStack(spacing: 6) {
-                        Text("SCENE #")
-                            .font(.system(size: settings.scaled(10), weight: .bold))
-                            .foregroundStyle(.secondary)
-                        Text("\(scene.beatSceneNumber)")
-                            .font(.system(size: settings.scaled(13), weight: .semibold))
-                            .foregroundStyle(.primary)
-                    }
-
-                    // Explicit close button — the sheet had no obvious way out
-                    // besides Cancel at the bottom.
-                    Button {
-                        attemptClose()
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: settings.scaled(18)))
-                            .foregroundStyle(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                    .keyboardShortcut(.cancelAction)
-                    .help("Close")
                 }
 
-                Divider()
+                // Explicit close button — the sheet had no obvious way out
+                // besides Cancel at the bottom.
+                Button {
+                    attemptClose()
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: settings.scaled(18)))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .keyboardShortcut(.cancelAction)
+                .help("Close")
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 20)
+            .padding(.bottom, 12)
+
+            Divider()
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
 
                 // Title field
                 VStack(alignment: .leading, spacing: 6) {

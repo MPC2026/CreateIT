@@ -108,15 +108,15 @@ struct TemplateStepView: View {
     private var beatsExportMenu: some View {
         Menu {
             Button {
-                exportBeatsToFinalDraft(openAfterWrite: true)
+                copyBeatsToClipboard()
             } label: {
-                Label("Open in Final Draft", systemImage: "arrow.up.forward.app")
+                Label("Copy", systemImage: "doc.on.doc")
             }
 
             Button {
-                exportBeatsToFinalDraft(openAfterWrite: false)
+                exportBeatsToFile()
             } label: {
-                Label("Save .fdx…", systemImage: "square.and.arrow.down")
+                Label("Export…", systemImage: "square.and.arrow.up")
             }
         } label: {
             Label("Export", systemImage: "film.stack")
@@ -696,35 +696,56 @@ struct TemplateStepView: View {
                 .strokeBorder(Color.primary.opacity(0.08)))
     }
 
-    private func exportBeatsToFinalDraft(openAfterWrite: Bool) {
+    /// Copies the beat sheet as plain text to the clipboard.
+    private func copyBeatsToClipboard() {
+        var lines: [String] = []
+        if !wizard.projectTitle.isEmpty {
+            lines.append(wizard.projectTitle)
+            lines.append("")
+        }
+        for beat in wizard.beats {
+            lines.append(beat.title)
+            if let text = wizard.entries[beat.key]?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !text.isEmpty {
+                lines.append(text)
+            }
+            lines.append("")
+        }
+        copyToClipboard(lines.joined(separator: "\n"))
+        exportStatusMessage = "Beat sheet copied to clipboard."
+        exportStatusIsError = false
+    }
+
+    /// Exports the beat sheet as a plain-text file.
+    private func exportBeatsToFile() {
         let panel = NSSavePanel()
-        if let fdxType = UTType(filenameExtension: "fdx") {
-            panel.allowedContentTypes = [fdxType]
+        if let txtType = UTType(filenameExtension: "txt") {
+            panel.allowedContentTypes = [txtType]
         }
 
         let safeTitle = wizard.projectTitle.isEmpty ? "CreateIT Beats" : "\(wizard.projectTitle) Beats"
-        panel.nameFieldStringValue = "\(safeTitle).fdx"
+        panel.nameFieldStringValue = "\(safeTitle).txt"
         panel.canCreateDirectories = true
-        panel.allowsOtherFileTypes = false
-        panel.treatsFilePackagesAsDirectories = false
-        panel.isExtensionHidden = false
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
-        let fdx = FDXExporter.export(
-            from: wizard,
-            beatElement: beatElement,
-            includeGuidance: includeGuidance,
-            includeSceneScript: false)
+        var lines: [String] = []
+        if !wizard.projectTitle.isEmpty {
+            lines.append(wizard.projectTitle)
+            lines.append("")
+        }
+        for beat in wizard.beats {
+            lines.append(beat.title)
+            if let text = wizard.entries[beat.key]?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !text.isEmpty {
+                lines.append(text)
+            }
+            lines.append("")
+        }
 
         do {
-            try fdx.write(to: url, atomically: true, encoding: .utf8)
-            if openAfterWrite {
-                NSWorkspace.shared.open(url)
-            exportStatusMessage = "Opened \(url.lastPathComponent) in Final Draft."
-        } else {
-                exportStatusMessage = "Saved \(url.lastPathComponent)."
-            }
+            try lines.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
+            exportStatusMessage = "Saved \(url.lastPathComponent)."
             exportStatusIsError = false
         } catch {
             exportStatusMessage = error.localizedDescription
