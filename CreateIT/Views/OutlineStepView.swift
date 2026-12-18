@@ -30,6 +30,13 @@ struct OutlineStepView: View {
     /// Option 2 = beat-sheet infographic (compact icon tiles per beat).
     @AppStorage("scenes.boardLayoutOption") private var boardLayoutOption: Int = 1
 
+    /// Which tab is showing on the Scenes page: the scene board, the
+    /// Characters list, or the Locations list.
+    private enum ScenePageTab: Hashable {
+        case scenes, characters, locations
+    }
+    @State private var scenePageTab: ScenePageTab = .scenes
+
     init(scrollTargetBeatKey: Binding<String?> = .constant(nil)) {
         _scrollTargetBeatKey = scrollTargetBeatKey
     }
@@ -96,15 +103,6 @@ struct OutlineStepView: View {
                 .buttonStyle(.bordered)
                 .disabled(wizard.beats.isEmpty)
 
-                // Characters & Locations — right next to Add Scene.
-                Button {
-                    showStoryEntities = true
-                } label: {
-                    Label("Characters & Locations", systemImage: "person.2.circlepath")
-                }
-                .buttonStyle(.bordered)
-                .help("Track characters and locations for this project")
-
                 Spacer()
 
                 // Layout switcher — compact icon toggle, right-aligned with the actions.
@@ -150,16 +148,33 @@ struct OutlineStepView: View {
                     .foregroundStyle(.secondary)
             }
 
-            if wizard.scenes.isEmpty {
-                emptyState
-            } else {
-                boardSummary
+            // Tabs: Scenes board | Characters | Locations.
+            Picker("", selection: $scenePageTab) {
+                Label("Scenes", systemImage: "square.grid.2x2").tag(ScenePageTab.scenes)
+                Label("Characters", systemImage: "person.2").tag(ScenePageTab.characters)
+                Label("Locations", systemImage: "mappin.and.ellipse").tag(ScenePageTab.locations)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .frame(width: 360)
 
-                if boardLayoutOption == 1 {
-                    sceneBoard
+            switch scenePageTab {
+            case .scenes:
+                if wizard.scenes.isEmpty {
+                    emptyState
                 } else {
-                    beatSheetBoard
+                    boardSummary
+
+                    if boardLayoutOption == 1 {
+                        sceneBoard
+                    } else {
+                        beatSheetBoard
+                    }
                 }
+            case .characters:
+                StoryEntitiesList(kind: .character)
+            case .locations:
+                StoryEntitiesList(kind: .location)
             }
         }
         .onAppear {
@@ -1933,6 +1948,310 @@ struct OutlineStepView: View {
             collapsedBeatKeys.remove(beatKey)
         } else {
             collapsedBeatKeys.insert(beatKey)
+        }
+    }
+}
+
+// MARK: - Characters / Locations tab list
+
+/// An inline list of one entity kind (characters OR locations) for the
+/// Scenes page tabs. Add by hand, scan the scenes, or find with AI —
+/// same capabilities as the old Characters & Locations sheet, but split
+/// into two tabs on the Scenes page itself.
+private struct StoryEntitiesList: View {
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var wizard: WizardState
+    @EnvironmentObject private var ai: AIAssistant
+    @EnvironmentObject private var library: TemplateLibraryStore
+
+    let kind: StoryEntity.Kind
+
+    @State private var newName = ""
+    @State private var newNotes = ""
+    @State private var isExtracting = false
+    @State private var statusMessage: String?
+    @State private var errorMessage: String?
+    @State private var editingEntity: StoryEntity?
+    @State private var showClearConfirmation = false
+
+    private var title: String {
+        kind == .character ? "Characters" : "Locations"
+    }
+
+    private var items: [StoryEntity] {
+        library.entities(of: kind)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            // Action row.
+            HStack(spacing: 10) {
+                Button {
+                    scanScenes()
+                } label: {
+                    Label("Scan Scenes", systemImage: "text.magnifyingglass")
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(wizard.scenes.isEmpty)
+                .help("Find \(title.lowercased()) in your scenes — no AI required")
+
+                Button {
+                    extractWithAI()
+                } label: {
+                    if isExtracting {
+                        HStack(spacing: 6) {
+                            ProgressView().controlSize(.small)
+                            Text("Reading…")
+                        }
+                    } else {
+                        Label("Find with AI", systemImage: "sparkles")
+                    }
+                }
+                .buttonStyle(.bordered)
+                .disabled(isExtracting || !ai.isConfigured)
+
+                Button(role: .destructive) {
+                    showClearConfirmation = true
+                } label: {
+                    Label("Clear \(title)", systemImage: "trash")
+                        .font(.system(size: settings.scaled(10)))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(items.isEmpty)
+
+                if let statusMessage {
+                    Text(statusMessage)
+                        .font(.system(size: settings.scaled(10)))
+                        .foregroundStyle(.secondary)
+                }
+                if let errorMessage {
+                    Text(errorMessage)
+                        .font(.system(size: settings.scaled(10)))
+                        .foregroundStyle(.orange)
+                }
+
+                Spacer()
+            }
+
+            // Add-new row.
+            HStack(spacing: 8) {
+                TextField("New \(kind == .character ? "character" : "location") name", text: $newName)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 200)
+                TextField("Notes (role, traits, what it is…)", text: $newNotes)
+                    .textFieldStyle(.roundedBorder)
+                Button {
+                    addNew()
+                } label: {
+                    Label("Add", systemImage: "plus")
+                }
+                .buttonStyle(.bordered)
+                .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+
+            Divider()
+
+            if items.isEmpty {
+                Spacer()
+                Text("No \(title.lowercased()) yet. Add one above, or scan your scenes to find them.")
+                    .font(.system(size: settings.scaled(12)))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                Spacer()
+            } else {
+                ScrollView {
+                    VStack(spacing: 8) {
+                        ForEach(items) { entity in
+                            entityRow(entity)
+                        }
+                    }
+                }
+            }
+        }
+        .confirmationDialog(
+            "Clear all \(title.lowercased())?",
+            isPresented: $showClearConfirmation,
+            titleVisibility: .visible) {
+                Button("Clear \(title)", role: .destructive) {
+                    library.clearEntities(of: kind)
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Removes the \(title.lowercased()) listed here from this project. " +
+                     "Other projects keep theirs.")
+            }
+        .sheet(item: $editingEntity) { entity in
+            EntityEditorSheet(entity: entity) { updated in
+                library.updateEntity(updated)
+            }
+        }
+    }
+
+    // MARK: - Rows
+
+    private func entityRow(_ entity: StoryEntity) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(entity.name)
+                    .font(.system(size: settings.scaled(13), weight: .semibold))
+                if !entity.notes.isEmpty {
+                    Text(entity.notes)
+                        .font(.system(size: settings.scaled(11)))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text("from \(entity.source)")
+                    .font(.system(size: settings.scaled(9)))
+                    .foregroundStyle(.tertiary)
+            }
+
+            Spacer(minLength: 0)
+
+            Button {
+                editingEntity = entity
+            } label: {
+                Image(systemName: "pencil")
+                    .font(.system(size: settings.scaled(10)))
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .help("Edit")
+
+            Button(role: .destructive) {
+                library.deleteEntity(entity)
+            } label: {
+                Image(systemName: "trash")
+                    .font(.system(size: settings.scaled(10)))
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .help("Delete")
+        }
+        .padding(10)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color(nsColor: .controlBackgroundColor)))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08)))
+    }
+
+    // MARK: - Actions
+
+    private func addNew() {
+        let entity = StoryEntity(
+            kind: kind,
+            name: newName.trimmingCharacters(in: .whitespacesAndNewlines),
+            notes: newNotes.trimmingCharacters(in: .whitespacesAndNewlines),
+            source: "manual")
+        if library.addEntity(entity) {
+            newName = ""
+            newNotes = ""
+            statusMessage = nil
+        } else {
+            errorMessage = "That \(kind == .character ? "character" : "location") already exists."
+        }
+    }
+
+    private func extractWithAI() {
+        isExtracting = true
+        errorMessage = nil
+        statusMessage = nil
+
+        Task { @MainActor in
+            defer { isExtracting = false }
+            let result = await ai.extractStoryEntities(wizard: wizard)
+            let entities = kind == .character ? result.characters : result.locations
+            var added = 0
+            for entity in entities where library.addEntity(entity) { added += 1 }
+
+            if added == 0 {
+                statusMessage = "Nothing new found."
+            } else {
+                statusMessage = "Added \(added) new \(added == 1 ? "entry" : "entries")."
+            }
+            if case .failed(let msg) = ai.connection {
+                errorMessage = msg
+            }
+        }
+    }
+
+    /// Scan the scenes for this kind — structured fields first, then a
+    /// capitalized-name pass over the written text. No AI needed.
+    private func scanScenes() {
+        errorMessage = nil
+        statusMessage = nil
+
+        var found: [StoryEntity] = []
+
+        for scene in wizard.scenes {
+            if kind == .character,
+               let pov = scene.povCharacter?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !pov.isEmpty {
+                found.append(StoryEntity(
+                    kind: .character, name: pov,
+                    notes: "POV in \"\(scene.title)\"",
+                    source: "scene: \(scene.title)", isAIFound: false))
+            }
+            if kind == .location,
+               let loc = scene.locationTime?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !loc.isEmpty {
+                found.append(StoryEntity(
+                    kind: .location, name: loc,
+                    notes: "Location in \"\(scene.title)\"",
+                    source: "scene: \(scene.title)", isAIFound: false))
+            }
+        }
+
+        // Capitalized-name pass over the text fields.
+        let commonWords: Set<String> = [
+            "The", "A", "An", "My", "His", "Her", "Their", "Its", "Our",
+            "Then", "Now", "After", "Before", "Later", "Meanwhile", "Finally",
+            "But", "And", "So", "Yet", "However", "Suddenly", "Eventually",
+            "Act", "Scene", "Beat", "INT", "EXT", "INT.", "EXT.", "DAY", "NIGHT",
+            "Morning", "Evening", "Afternoon", "Continued", "Moments",
+        ]
+
+        func extractNames(from text: String) -> [String] {
+            var names: [String] = []
+            let pattern = #"\b([A-Z][a-z'’]+(?:\s+[A-Z][a-z'’]+){0,2})\b"#
+            guard let regex = try? NSRegularExpression(pattern: pattern) else { return names }
+            let ns = text as NSString
+            let matches = regex.matches(in: text, range: NSRange(location: 0, length: ns.length))
+            for match in matches {
+                let name = ns.substring(with: match.range)
+                let firstWord = name.split(separator: " ").first.map(String.init) ?? name
+                guard !commonWords.contains(firstWord), name.count >= 3 else { continue }
+                names.append(name)
+            }
+            return names
+        }
+
+        for scene in wizard.scenes {
+            let text = [scene.summary, scene.scriptText ?? "", scene.action ?? "",
+                        scene.conflict ?? "", scene.outcome ?? ""]
+                .joined(separator: "\n")
+            for name in extractNames(from: text) {
+                found.append(StoryEntity(
+                    kind: kind, name: name,
+                    notes: "Mentioned in \"\(scene.title)\"",
+                    source: "scene: \(scene.title)", isAIFound: false))
+            }
+        }
+
+        var seenNames = Set<String>()
+        var added = 0
+        for entity in found {
+            let key = entity.name.lowercased()
+            guard seenNames.insert(key).inserted else { continue }
+            if library.addEntity(entity) { added += 1 }
+        }
+
+        if added == 0 {
+            statusMessage = "Nothing new found in the scenes."
+        } else {
+            statusMessage = "Added \(added) new \(added == 1 ? "entry" : "entries") from your scenes."
         }
     }
 }
