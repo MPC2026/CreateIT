@@ -81,7 +81,10 @@ struct UpdateCenterView: View {
             footer
         }
         .padding(16)
-        .frame(minWidth: 450, minHeight: 380)
+        // FIXED width: only a minWidth let the sheet resize as content
+        // loaded (releases, commits, notes arriving at different times),
+        // which made the window jump widths. A fixed frame keeps it stable.
+        .frame(width: 560, height: 640)
         .background(Color(nsColor: .windowBackgroundColor))
         .task {
             guard !didLoad else { return }
