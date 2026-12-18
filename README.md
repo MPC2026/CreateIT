@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **v4.0b23**
+> **v4.0b24**
 >
 > *Published December 18, 2026*
 >
-> > Registration: the confirmation code now expires in 2 minutes (was 30). The pending row is ephemeral — it only proves the email exists; nothing is saved to users until the code is confirmed and the password is set.
+> > Registration fix: after the code email is sent, the sheet now STAYS OPEN on the verify page (Check Your Email) instead of closing — enter the 6-digit code, set a password, and the account is created without reopening anything.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b23)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b24)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
