@@ -553,36 +553,18 @@ final class GitHubUpdateService: ObservableObject {
         echo "✨ Done! Closing Terminal..."
         sleep 2
 
-        # Close the Terminal window. The reliable way: find the window whose
-        # tab is running THIS script (matched by the script's own filename in
-        # its command) and close it. `close ... front window` alone can miss
-        # when another window is frontmost; matching by command is exact.
+        # Close the Terminal window the way that USED to work: kill the
+        # parent shell (the window's own zsh) and let Terminal show its
+        # "Terminate window?" alert — one click dismisses the window.
         #
-        # GOTCHA: `close w` on a tab whose shell is still alive triggers
-        # Terminal's "Terminate window?" confirmation, which BLOCKS the
-        # AppleScript until the user clicks — so the window never actually
-        # closed on its own. Fix: kill the shell FIRST (the tab's process),
-        # THEN close the window — with no running process in the tab,
-        # Terminal closes it silently with no prompt.
-        SCRIPT_NAME=$(basename "$0")
-        SHELL_PID=$(ps -o ppid= -p $$ | tr -d ' ')
-        if [ -n "$SHELL_PID" ]; then
-            kill -9 "$SHELL_PID" 2>/dev/null || true
+        # The b42 attempt (kill shell, then AppleScript `close w`) broke
+        # this: after the shell died the AppleScript's own `close` either
+        # found nothing or raced the alert, leaving the window stuck open.
+        # Back to the simple, proven path: kill the parent shell, done.
+        PARENT_PID=$(ps -o ppid= -p $$ | tr -d ' ')
+        if [ -n "$PARENT_PID" ]; then
+            kill -9 "$PARENT_PID" 2>/dev/null || true
         fi
-        # Give Terminal a moment to notice the shell died, then close the
-        # window. `close w` on a tab with a LIVE shell pops the blocking
-        # "Terminate?" confirmation; on a dead shell it closes silently.
-        sleep 1
-        osascript -e "tell application \"Terminal\" to repeat with w in windows" \
-                  -e "  repeat with t in tabs of w" \
-                  -e "    if custom command of t contains \"$SCRIPT_NAME\" then" \
-                  -e "      close w" \
-                  -e "      return" \
-                  -e "    end if" \
-                  -e "  end repeat" \
-                  -e "end repeat" 2>/dev/null || true
-
-        # Last resort: kill this script's own process so nothing is left.
         kill -9 $$ 2>/dev/null || true
         exit 0
         """
