@@ -114,14 +114,16 @@
 - [x] All history/changes saved ONLINE in the project payload (server DB).
 - [x] Dynamic: poll interval cut 30s → 10s so notifications appear fast.
 
-### R11. History-never-clears fix — DONE b79
-- [x] ROOT CAUSE: (1) encodePayload OMITTED declines/itemHistory when
-      empty → a cleared state never reached the server. (2) mergeServer*
-      were APPEND-ONLY → old entries survived on the other computer
-      forever.
-- [x] FIX: pushes ALWAYS ship both keys (empty arrays overwrite the
-      server copy); merges REPLACE local with the server copy (server is
-      authoritative). Clear/Reset on either computer now clears BOTH.
+### R11. History-never-clears fix — DONE b79 + b80
+- [x] b79: pushes ALWAYS ship declines/itemHistory keys (empty arrays
+      overwrite the server copy); merges REPLACE local (server is
+      authoritative).
+- [x] b80 ROOT CAUSE (the real one): the poll's content hash only covers
+      title/logline/plot/entries/scenes — a Clear/Reset that only changed
+      the declines/itemHistory arrays never altered the hash, so the
+      merge never ran and stale history was never re-synced.
+- [x] b80 FIX: declines + itemHistory are synced EVERY poll cycle
+      (10s), unconditionally — not gated on the content hash.
 - [ ] VERIFY live: A clears → B's history empties within 10s; B clears →
       A's history empties within 10s.
 
