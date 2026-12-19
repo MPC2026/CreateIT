@@ -75,7 +75,11 @@ struct EditSceneView: View {
                     Text("SCENE #")
                         .font(.system(size: settings.scaled(10), weight: .bold))
                         .foregroundStyle(.secondary)
-                    Text("\(scene.beatSceneNumber)")
+                    // Use the SAME display number as the scene card on the
+                    // board (orderedScenes index + 1) — beatSceneNumber
+                    // restarts per beat, so the edit window used to show a
+                    // different number than the card ("card 3, window 1").
+                    Text("\(wizard.displaySceneNumber(for: scene.id))")
                         .font(.system(size: settings.scaled(13), weight: .semibold))
                         .foregroundStyle(.primary)
                 }
@@ -394,7 +398,8 @@ struct EditSceneView: View {
             sheetWindow = window
 
             // Square corners + title bar so it reads as a real window.
-            window.title = "Scene \(scene.beatSceneNumber)"
+            // Match the board card's display number (orderedScenes index).
+            window.title = "Scene \(wizard.displaySceneNumber(for: scene.id))"
             window.titlebarAppearsTransparent = false
             window.styleMask.insert([.titled, .closable, .miniaturizable, .resizable])
             window.isMovableByWindowBackground = true

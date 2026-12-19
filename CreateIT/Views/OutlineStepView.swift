@@ -1636,7 +1636,9 @@ struct OutlineStepView: View {
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false)
-        window.title = "Scene \(scene.beatSceneNumber)"
+        // Match the board card's display number (orderedScenes index + 1),
+        // not the per-beat beatSceneNumber which restarts at 1 each beat.
+        window.title = "Scene \(wizard.displaySceneNumber(for: scene.id))"
         window.isReleasedWhenClosed = false
         window.level = .normal
         window.collectionBehavior = [.moveToActiveSpace]
