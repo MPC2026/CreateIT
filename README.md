@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b60**
+> **CreateIT v4.0b61**
 >
-> *Published December 18, 2026*
+> *Published December 19, 2026*
 >
-> > Collaboration review rebuilt: when a collaborator edits, each page (Plot, Beats, Scenes, Characters, Locations) shows an inline banner with their changes — old struck through in RED, new in GREEN — and an Accept button that merges just that section and auto-pushes. Keep Mine rejects that section only. The bell stays lit until every changed section is resolved.
+> > Online-first cleanup (T1): collaborated projects now sync fully automatically — manual Push Current / Push All / Pull All buttons removed from the Project Sync sheet. Saves auto-push; collaborator edits are accepted per-section (green/red inline review) on each page.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b60)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b61)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
