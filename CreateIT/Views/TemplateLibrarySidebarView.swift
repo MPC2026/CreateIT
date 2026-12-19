@@ -17,6 +17,7 @@ struct TemplateLibrarySidebarView: View {
     @State private var showCollaborators = false
     @State private var collaborateTemplate: SavedTemplate?
     @State private var showChangeHistory = false
+    @State private var showNotes = false
     @State private var changeHistoryProjectID: UUID?
     @State private var showSync = false
     @State private var syncProject: SavedTemplate?
@@ -126,6 +127,9 @@ struct TemplateLibrarySidebarView: View {
         }
         .sheet(isPresented: $showChangeHistory) {
             ChangeHistoryView(projectID: changeHistoryProjectID)
+        }
+        .sheet(isPresented: $showNotes) {
+            CollabNotesView()
         }
         .sheet(isPresented: $showSync) {
             ProjectSyncView()
@@ -362,18 +366,19 @@ struct TemplateLibrarySidebarView: View {
               : "\(needsPull.count) project(s) have collaborator changes — click to review")
     }
 
-    /// Small bell-style badge showing pending changes; opens the change
-    /// history sheet when tapped.
-    private var changeBadgeButton: some View {
-        Button {
-            showChangeHistory = true
+    /// NOTES badge — opens the project's Notes page. Badges with the
+    /// count of OPEN notes from the collaborator.
+    private var notesBadgeButton: some View {
+        let openCount = sync.openNotesForOpenProject.count
+        return Button {
+            showNotes = true
         } label: {
             ZStack(alignment: .topTrailing) {
-                Image(systemName: "clock.arrow.circlepath")
+                Image(systemName: "note.text")
                     .font(.system(size: settings.scaled(12)))
-                    .foregroundStyle(.secondary)
-                if changeTracker.totalPending > 0 {
-                    Text("\(changeTracker.totalPending)")
+                    .foregroundStyle(openCount > 0 ? .orange : .secondary)
+                if openCount > 0 {
+                    Text("\(openCount)")
                         .font(.system(size: 8, weight: .bold))
                         .padding(3)
                         .background(Circle().fill(.orange))
@@ -383,9 +388,9 @@ struct TemplateLibrarySidebarView: View {
             }
         }
         .buttonStyle(.plain)
-        .help(changeTracker.totalPending > 0
-              ? "\(changeTracker.totalPending) pending change(s) — click to review"
-              : "Change history")
+        .help(openCount > 0
+              ? "\(openCount) open note(s) from your collaborator"
+              : "Notes")
     }
 
     private func performBackup() async {
@@ -433,11 +438,10 @@ struct TemplateLibrarySidebarView: View {
                         .foregroundStyle(.primary)
                     Spacer()
                     // Per-project action icons on the far right of the name.
-                    // History + sync icons only for collaborated (API-linked)
-                    // projects — local-only projects stay local.
+                    // Notes badge for collaborated (API-linked) projects —
+                    // local-only projects stay local.
                     if sync.remoteID(for: template.id) != nil {
-                        rowHistoryButton(template)
-                        rowSyncButton(template)
+                        rowNotesButton(template)
                     }
                     if library.selectedTemplateID == template.id {
                         Text("Open")
@@ -509,20 +513,24 @@ struct TemplateLibrarySidebarView: View {
         }
     }
 
-    /// Per-project change-history icon — opens the history scoped to THIS
-    /// project only. Shows a count badge when it has pending changes.
-    private func rowHistoryButton(_ template: SavedTemplate) -> some View {
-        let count = changeTracker.pendingCount(for: template.id)
+    /// Per-project NOTES icon — opens the project's Notes page. Badges
+    /// with the count of open notes from the collaborator.
+    private func rowNotesButton(_ template: SavedTemplate) -> some View {
+        let remoteID = sync.remoteID(for: template.id)
+        let openCount = remoteID.map { sync.loadNotes(remoteID: $0).filter { !$0.isClosed }.count } ?? 0
         return Button {
-            changeHistoryProjectID = template.id
-            showChangeHistory = true
+            // Open the project first so the Notes page scopes to it.
+            if library.selectedTemplateID != template.id {
+                library.open(template, into: wizard)
+            }
+            showNotes = true
         } label: {
             ZStack(alignment: .topTrailing) {
-                Image(systemName: "clock.arrow.circlepath")
+                Image(systemName: "note.text")
                     .font(.system(size: settings.scaled(10)))
-                    .foregroundStyle(count > 0 ? .orange : .secondary)
-                if count > 0 {
-                    Text("\(count)")
+                    .foregroundStyle(openCount > 0 ? .orange : .secondary)
+                if openCount > 0 {
+                    Text("\(openCount)")
                         .font(.system(size: 7, weight: .bold))
                         .padding(2.5)
                         .background(Circle().fill(.orange))
@@ -533,9 +541,9 @@ struct TemplateLibrarySidebarView: View {
             .frame(width: 16, height: 16)
         }
         .buttonStyle(.plain)
-        .help(count > 0
-              ? "\(count) pending change(s) in this project"
-              : "Change history for this project")
+        .help(openCount > 0
+              ? "\(openCount) open note(s) on this project"
+              : "Notes for this project")
     }
 
     /// Per-project NOTIFICATION icon — a bell that lights up red when a
