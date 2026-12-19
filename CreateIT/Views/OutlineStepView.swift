@@ -71,10 +71,6 @@ struct OutlineStepView: View {
 
             sceneProgressBar
 
-            // Collaborator change review — shown when the collaborator
-            // changed any scene. Accept merges just the scenes.
-            CollabReviewBanner(section: .scenes)
-
             // Declined changes sent back by a collaborator — the originator
             // can Force (re-apply their edit) or Remove (keep the decline).
             DeclinedChangesPanel()
@@ -834,10 +830,19 @@ struct OutlineStepView: View {
                     Text(wizard.sceneNumberLabel(for: scene.id))
                         .font(.system(size: settings.scaled(9), weight: .bold))
                         .foregroundStyle(tint)
-                    if let collabChange {
-                        CollabChangeBadge(change: collabChange)
-                    }
                     Spacer(minLength: 0)
+                    // Corner notification dot — like an Apple badge. The
+                    // actual change review lives INSIDE the scene edit
+                    // window, not on the card.
+                    if let collabChange {
+                        Circle()
+                            .fill(.orange)
+                            .frame(width: 8, height: 8)
+                            .overlay(Circle().strokeBorder(Color.white, lineWidth: 1))
+                            .help(collabChange.kind == .added
+                                  ? "Collaborator added this scene"
+                                  : "Collaborator changed this scene — click to review")
+                    }
                     // Delete button — only for scenes the user added (empty summary
                     // and generic title), so original seeded scenes can't be deleted here.
                     // Shows a confirmation alert before removing.
@@ -921,11 +926,6 @@ struct OutlineStepView: View {
             } else if hoveredSceneID == scene.id {
                 hoveredSceneID = nil
             }
-        }
-
-        // Inline collaborator review for THIS scene.
-        if let collabChange {
-            CollabItemReviewStrip(change: collabChange)
         }
         }
     }
@@ -1645,6 +1645,7 @@ struct OutlineStepView: View {
             .environmentObject(wizard)
             .environmentObject(ai)
             .environmentObject(templateLibrary)
+            .environmentObject(sync)
         )
         window.contentViewController = hosting
         window.setContentSize(NSSize(width: width, height: height))
@@ -2078,10 +2079,6 @@ private struct StoryEntitiesList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // Collaborator change review — shown when the collaborator
-            // changed characters or locations. Accept merges just this kind.
-            CollabReviewBanner(section: kind == .character ? .characters : .locations)
-
             // Action row.
             HStack(spacing: 10) {
                 Button {
@@ -2204,7 +2201,11 @@ private struct StoryEntitiesList: View {
                         Text(entity.name)
                             .font(.system(size: settings.scaled(13), weight: .semibold))
                         if let collabChange {
-                            CollabChangeBadge(change: collabChange)
+                            Circle()
+                                .fill(.orange)
+                                .frame(width: 8, height: 8)
+                                .overlay(Circle().strokeBorder(Color.white, lineWidth: 1))
+                                .help("Collaborator changed this \(kind == .character ? "character" : "location")")
                         }
                     }
                     if !entity.notes.isEmpty {
@@ -2249,11 +2250,6 @@ private struct StoryEntitiesList: View {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(collabChange != nil ? Color.orange : Color.primary.opacity(0.08),
                                   lineWidth: collabChange != nil ? 1.5 : 1))
-
-            // Inline collaborator review for THIS entity.
-            if let collabChange {
-                CollabItemReviewStrip(change: collabChange)
-            }
         }
     }
 

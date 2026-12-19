@@ -64,7 +64,7 @@ struct CollabReviewBanner: View {
 
 /// Inline per-item review strip. Placed ON the item's card (scene, beat,
 /// character/location). Shows the collaborator's change (old red
-/// strikethrough / new green) with Accept and Decline buttons.
+/// strikethrough / new green) with Agree and Disagree buttons.
 struct CollabItemReviewStrip: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var sync: ProjectSyncStore
@@ -86,24 +86,24 @@ struct CollabItemReviewStrip: View {
                         sync.declineItem(change, remote: remote)
                     }
                 } label: {
-                    Text("Decline")
+                    Text("Disagree")
                         .font(.system(size: settings.scaled(9)))
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
-                .help("Keep mine — sends the decline back to the editor")
+                .help("Keep mine — sends the disagreement back to the editor")
 
                 Button {
                     if let remote = sync.pendingRemoteForOpenProject {
                         sync.acceptItem(change, remote: remote)
                     }
                 } label: {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: settings.scaled(11)))
+                    Text("Agree")
+                        .font(.system(size: settings.scaled(9)))
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
-                .help("Accept their change")
+                .help("Agree with their change")
             }
 
             if !change.oldText.isEmpty {
@@ -139,9 +139,10 @@ struct CollabItemReviewStrip: View {
     }
 }
 
-/// Panel listing changes a collaborator DECLINED (kept mine on my edit).
-/// The originator can Force (re-apply their version) or Remove (accept the
-/// decline). Shown on the Scenes page for the open project.
+/// Panel listing changes a collaborator DISAGREED with (kept mine on my
+/// edit). The originator sees each item marked PENDING with Force (re-apply
+/// their version) or Remove (accept the disagreement). Shown on the Scenes
+/// page for the open project.
 struct DeclinedChangesPanel: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var library: TemplateLibraryStore
@@ -158,12 +159,18 @@ struct DeclinedChangesPanel: View {
                     Image(systemName: "arrow.uturn.backward.circle.fill")
                         .font(.system(size: settings.scaled(11)))
                         .foregroundStyle(.orange)
-                    Text("Declined by your collaborator")
+                    Text("Disagreed by your collaborator")
                         .font(.system(size: settings.scaled(12), weight: .bold))
                     Spacer()
+                    Text("\(declines.count) pending")
+                        .font(.system(size: settings.scaled(9), weight: .bold))
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(Color.orange.opacity(0.2)))
+                        .foregroundStyle(.orange)
                 }
                 Text("They kept their version of these. Force re-applies your edit; " +
-                     "Remove accepts their decline.")
+                     "Remove accepts their disagreement.")
                     .font(.system(size: settings.scaled(10)))
                     .foregroundStyle(.secondary)
 
@@ -172,10 +179,16 @@ struct DeclinedChangesPanel: View {
                         HStack {
                             Text(decline.itemLabel)
                                 .font(.system(size: settings.scaled(11), weight: .semibold))
-                            Text("· declined by \(decline.declinedBy)")
+                            Text("· disagreed by \(decline.declinedBy)")
                                 .font(.system(size: settings.scaled(9)))
                                 .foregroundStyle(.secondary)
                             Spacer(minLength: 0)
+                            Text("PENDING")
+                                .font(.system(size: settings.scaled(8), weight: .heavy))
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(Color.orange.opacity(0.18)))
+                                .foregroundStyle(.orange)
                         }
                         if !decline.newText.isEmpty {
                             Text("Your edit: \(decline.newText)")
