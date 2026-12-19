@@ -200,6 +200,9 @@
       surfaces/borders) applied across header, sidebar, scene lanes, and
       cards — text readable in night mode; scene edit window matches the
       app scheme.
+- [x] b92: the scene edit NSWindow inherited the SYSTEM dark mode and
+      stayed dark regardless of the Settings choice. Its `appearance` now
+      follows `settings.nightMode` (.aqua / .darkAqua).
 
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
