@@ -61,12 +61,6 @@ struct AppSettingsView: View {
                 Text("Settings")
                     .font(.title2.weight(.bold))
                 Spacer()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
-                }
-                .buttonStyle(.plain)
             }
 
             // Text size section
@@ -168,6 +162,26 @@ struct AppSettingsView: View {
             }
 
             Spacer()
+
+            // Footer — Cancel (left) and Done/Confirm (right). Settings
+            // save live, so Done simply closes the sheet; the buttons give
+            // the sense of completion the old top-right X lacked.
+            Divider()
+            HStack {
+                Button("Cancel") { dismiss() }
+                    .buttonStyle(.bordered)
+                    .keyboardShortcut(.cancelAction)
+
+                Spacer()
+
+                Button {
+                    dismiss()
+                } label: {
+                    Label("Done", systemImage: "checkmark.circle.fill")
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+            }
         }
         .padding(24)
         .frame(minWidth: 460, minHeight: 380)
