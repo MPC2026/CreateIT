@@ -19,6 +19,25 @@ enum CollabSection: String, CaseIterable {
     }
 }
 
+/// A single pending collaborator change on ONE item (scene, beat, entity).
+/// The review UI shows this inline on the item's card with Accept / Decline.
+struct CollabItemChange: Identifiable {
+    let id = UUID()
+    let section: CollabSection
+    /// Stable item key: scene UUID, beat key, or entity name (lowercased).
+    let itemKey: String
+    let itemLabel: String
+    let oldText: String
+    let newText: String
+    var kind: CollabChangeKind
+
+    enum CollabChangeKind {
+        case modified
+        case added
+        case removed
+    }
+}
+
 /// One old-vs-new line in a diff.
 struct CollabDiffRowModel: Identifiable {
     let id = UUID()
@@ -60,6 +79,216 @@ extension ProjectSyncStore {
         guard let library, let localID = library.selectedTemplateID,
               let remoteID = remoteID(for: localID) else { return nil }
         return remotePayload(for: remoteID)
+    }
+
+    // MARK: - Per-item changes
+
+    /// All pending per-item changes for the currently OPEN project:
+    /// scenes keyed by scene UUID, beats keyed by beat key, characters and
+    /// locations keyed by lowercased name. Used to badge individual cards.
+    func itemChangesForOpenProject() -> [CollabItemChange] {
+        guard let remote = pendingRemoteForOpenProject,
+              let library, let localID = library.selectedTemplateID,
+              let local = library.template(withID: localID) else { return [] }
+        return itemChanges(section: .scenes, local: local, remote: remote, library: library, localID: localID)
+            + itemChanges(section: .beats, local: local, remote: remote, library: library, localID: localID)
+            + itemChanges(section: .characters, local: local, remote: remote, library: library, localID: localID)
+            + itemChanges(section: .locations, local: local, remote: remote, library: library, localID: localID)
+    }
+
+    /// The pending change for one item, if any.
+    func change(forItem key: String) -> CollabItemChange? {
+        itemChangesForOpenProject().first { $0.itemKey == key }
+    }
+
+    /// Computes per-item changes for one section.
+    private func itemChanges(section: CollabSection,
+                             local: SavedTemplate,
+                             remote: CollabRemotePayload,
+                             library: TemplateLibraryStore,
+                             localID: UUID) -> [CollabItemChange] {
+        switch section {
+        case .plot:
+            return []
+
+        case .beats:
+            var result: [CollabItemChange] = []
+            let allKeys = Set(local.entries.keys).union(remote.template.entries.keys)
+            for key in allKeys.sorted() {
+                let oldText = local.entries[key] ?? ""
+                let newText = remote.template.entries[key] ?? ""
+                guard oldText != newText else { continue }
+                let kind: CollabItemChange.CollabChangeKind =
+                    oldText.isEmpty ? .added : (newText.isEmpty ? .removed : .modified)
+                result.append(CollabItemChange(
+                    section: .beats, itemKey: key, itemLabel: key,
+                    oldText: oldText, newText: newText, kind: kind))
+            }
+            return result
+
+        case .scenes:
+            var result: [CollabItemChange] = []
+            let localScenes = local.scenes
+            let remoteScenes = remote.template.scenes
+            let localIDs = Set(localScenes.map(\.id))
+            let remoteIDs = Set(remoteScenes.map(\.id))
+            for scene in remoteScenes {
+                let oldScene = localScenes.first { $0.id == scene.id }
+                let oldText = sceneText(oldScene)
+                let newText = sceneText(scene)
+                guard oldText != newText else { continue }
+                let kind: CollabItemChange.CollabChangeKind =
+                    oldScene == nil ? .added : (newText.isEmpty ? .removed : .modified)
+                result.append(CollabItemChange(
+                    section: .scenes, itemKey: scene.id.uuidString,
+                    itemLabel: scene.title.isEmpty ? "Scene" : scene.title,
+                    oldText: oldText, newText: newText, kind: kind))
+            }
+            for scene in localScenes where !remoteIDs.contains(scene.id) {
+                result.append(CollabItemChange(
+                    section: .scenes, itemKey: scene.id.uuidString,
+                    itemLabel: scene.title.isEmpty ? "Scene" : scene.title,
+                    oldText: sceneText(scene), newText: "", kind: .removed))
+            }
+            return result
+
+        case .characters, .locations:
+            let kind: StoryEntity.Kind = section == .characters ? .character : .location
+            let localEntities = library.entities.filter {
+                $0.projectID == localID && $0.kind == kind
+            }
+            let remoteEntities = remote.entities.filter { $0.kind == kind }
+            var result: [CollabItemChange] = []
+            let localNames = Set(localEntities.map { $0.name.lowercased() })
+            let remoteNames = Set(remoteEntities.map { $0.name.lowercased() })
+            for e in remoteEntities {
+                let key = e.name.lowercased()
+                let l = localEntities.first { $0.name.lowercased() == key }
+                let oldText = l.map(entityText) ?? ""
+                let newText = entityText(e)
+                guard oldText != newText else { continue }
+                let changeKind: CollabItemChange.CollabChangeKind =
+                    l == nil ? .added : (newText.isEmpty ? .removed : .modified)
+                result.append(CollabItemChange(
+                    section: section, itemKey: key, itemLabel: e.name,
+                    oldText: oldText, newText: newText, kind: changeKind))
+            }
+            for e in localEntities where !remoteNames.contains(e.name.lowercased()) {
+                result.append(CollabItemChange(
+                    section: section, itemKey: e.name.lowercased(),
+                    itemLabel: e.name, oldText: entityText(e), newText: "", kind: .removed))
+            }
+            return result
+        }
+    }
+
+    private func sceneText(_ scene: SceneOutlineScene?) -> String {
+        guard let scene else { return "" }
+        var parts: [String] = []
+        if !scene.title.isEmpty { parts.append(scene.title) }
+        if !scene.summary.isEmpty { parts.append(scene.summary) }
+        return parts.joined(separator: "\n")
+    }
+
+    private func entityText(_ entity: StoryEntity) -> String {
+        entity.notes
+    }
+
+    // MARK: - Accept / decline ONE item
+
+    /// Accepts ONE item's change: merges just that scene/beat/entity into
+    /// the local project, reloads the wizard, and auto-pushes.
+    func acceptItem(_ change: CollabItemChange, remote: CollabRemotePayload) {
+        guard let library, let localID = library.selectedTemplateID,
+              let remoteID = remoteID(for: localID) else { return }
+
+        switch change.section {
+        case .scenes:
+            guard let remoteScene = remote.template.scenes.first(where: {
+                $0.id.uuidString == change.itemKey
+            }) else { return }
+            var current = library.template(withID: localID)
+            guard current != nil else { return }
+            if let index = current!.scenes.firstIndex(where: { $0.id == remoteScene.id }) {
+                current!.scenes[index] = remoteScene
+            } else if !remoteIDsContain(localScenes: current!.scenes, id: remoteScene.id) {
+                current!.scenes.append(remoteScene)
+            }
+            current!.scenes.sort { $0.beatSceneNumber < $1.beatSceneNumber }
+            library.replaceTemplate(current!)
+
+        case .beats:
+            var current = library.template(withID: localID)
+            guard current != nil else { return }
+            if change.newText.isEmpty {
+                current!.entries[change.itemKey] = nil
+            } else {
+                current!.entries[change.itemKey] = change.newText
+            }
+            library.replaceTemplate(current!)
+
+        case .characters, .locations:
+            let kind: StoryEntity.Kind = change.section == .characters ? .character : .location
+            var kept = library.entities.filter {
+                !($0.projectID == localID && $0.kind == kind
+                  && $0.name.lowercased() == change.itemKey)
+            }
+            if let remoteEntity = remote.entities.first(where: {
+                $0.kind == kind && $0.name.lowercased() == change.itemKey
+            }) {
+                var e = remoteEntity
+                e.projectID = localID
+                kept.append(e)
+            }
+            library.entities = kept
+            library.persistLibrary()
+
+        case .plot:
+            break
+        }
+
+        // Reload the open wizard so the change is visible.
+        if let wizard, let updated = library.template(withID: localID) {
+            library.open(updated, into: wizard)
+        }
+
+        // Auto-push the merged state.
+        Task {
+            if let updated = library.template(withID: localID) {
+                _ = try? await push(updated)
+            }
+        }
+
+        // Clear the notification when nothing is pending anymore.
+        if let updated = library.template(withID: localID),
+           remainingPendingSections(for: remoteID, local: updated, remote: remote).isEmpty {
+            clearPendingNotification(remoteID)
+        }
+    }
+
+    private func remoteIDsContain(localScenes: [SceneOutlineScene], id: UUID) -> Bool {
+        localScenes.contains { $0.id == id }
+    }
+
+    /// Declines ONE item's change: pushes the LOCAL version of that item
+    /// back up so the remote matches "keep mine", and records the decline
+    /// so the originator sees it (Force / Remove).
+    func declineItem(_ change: CollabItemChange, remote: CollabRemotePayload) {
+        guard let library, let localID = library.selectedTemplateID,
+              let remoteID = remoteID(for: localID),
+              let local = library.template(withID: localID) else { return }
+
+        // Record the decline for the originator's review UI.
+        recordDecline(projectID: remoteID, change: change)
+
+        // Push the local copy back so the remote matches "keep mine".
+        Task {
+            _ = try? await push(local)
+            if let updated = library.template(withID: localID),
+               remainingPendingSections(for: remoteID, local: updated, remote: remote).isEmpty {
+                clearPendingNotification(remoteID)
+            }
+        }
     }
 
     // MARK: - Diff
@@ -249,5 +478,176 @@ extension ProjectSyncStore {
     func clearPendingNotification(_ remoteID: Int) {
         projectsNeedingPull.remove(remoteID)
         pendingRemoteContent[remoteID] = nil
+    }
+
+    // MARK: - Declines (sent back to the originator)
+
+    /// One declined change, stored per project in UserDefaults and pushed
+    /// to the server inside the payload so the ORIGINATOR sees it and can
+    /// Force (re-apply) or Remove (drop) it.
+    struct DeclinedChange: Codable, Identifiable {
+        var id: String { "\(section):\(itemKey)" }
+        var section: String
+        var itemKey: String
+        var itemLabel: String
+        var oldText: String
+        var newText: String
+        /// The collaborator who declined (filled from the account).
+        var declinedBy: String
+        var declinedAt: Date
+        /// True once the originator forced or removed it.
+        var resolved: Bool
+        /// "force" or "remove" once resolved.
+        var resolution: String?
+    }
+
+    private func declinesKey(_ remoteID: Int) -> String { "sync.declines.\(remoteID)" }
+
+    var declineDecoder: JSONDecoder {
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .iso8601
+        return d
+    }
+
+    var declineEncoder: JSONEncoder {
+        let e = JSONEncoder()
+        e.dateEncodingStrategy = .iso8601
+        return e
+    }
+
+    /// Records a declined change locally (UserDefaults) so the originator
+    /// can see it after their next poll.
+    func recordDecline(projectID remoteID: Int, change: CollabItemChange) {
+        var declines = loadDeclines(remoteID: remoteID)
+        let entry = DeclinedChange(
+            section: change.section.rawValue,
+            itemKey: change.itemKey,
+            itemLabel: change.itemLabel,
+            oldText: change.oldText,
+            newText: change.newText,
+            declinedBy: account?.user?.name ?? "Collaborator",
+            declinedAt: .now,
+            resolved: false,
+            resolution: nil)
+        if let index = declines.firstIndex(where: { $0.id == entry.id }) {
+            declines[index] = entry
+        } else {
+            declines.append(entry)
+        }
+        saveDeclines(declines, remoteID: remoteID)
+    }
+
+    func loadDeclines(remoteID: Int) -> [DeclinedChange] {
+        guard let data = defaults.data(forKey: declinesKey(remoteID)),
+              let decoded = try? declineDecoder.decode([DeclinedChange].self, from: data) else {
+            return []
+        }
+        return decoded
+    }
+
+    private func saveDeclines(_ declines: [DeclinedChange], remoteID: Int) {
+        if let data = try? declineEncoder.encode(declines) {
+            defaults.set(data, forKey: declinesKey(remoteID))
+        }
+    }
+
+    /// Unresolved declines for a project (the originator's action list).
+    func pendingDeclines(remoteID: Int) -> [DeclinedChange] {
+        loadDeclines(remoteID: remoteID).filter { !$0.resolved }
+    }
+
+    /// Merges declines that arrived from the SERVER payload (someone else
+    /// declined MY edit) into the local store, keyed by remote id. Called
+    /// from `checkForRemoteChanges` after fetching full remote content.
+    ///
+    /// Only UNRESOLVED incoming declines are merged — once the originator
+    /// forces or removes one locally, the resolution must not be undone by
+    /// a stale server copy.
+    func mergeServerDeclines(remoteID: Int, payload: [String: AnyJSON]?) {
+        guard let declinesJSON = payload?["declines"]?.arrayValue else { return }
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        guard let data = try? encoder.encode(declinesJSON) else { return }
+        var incoming: [DeclinedChange] = []
+        if let arr = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
+            for dict in arr {
+                if let d = try? JSONDecoder().decode(DeclinedChange.self, from: JSONSerialization.data(withJSONObject: dict)) {
+                    incoming.append(d)
+                }
+            }
+        }
+        guard !incoming.isEmpty else { return }
+        var local = loadDeclines(remoteID: remoteID)
+        for entry in incoming where !entry.resolved {
+            if let index = local.firstIndex(where: { $0.id == entry.id }) {
+                // Keep the local resolution if we already resolved it.
+                if local[index].resolved { continue }
+                local[index] = entry
+            } else {
+                local.append(entry)
+            }
+        }
+        saveDeclines(local, remoteID: remoteID)
+    }
+
+    /// The originator FORCES a declined change: re-applies the collaborator's
+    /// version of the item locally and auto-pushes.
+    func forceDeclinedChange(_ decline: DeclinedChange, remoteID: Int, remote: CollabRemotePayload) {
+        guard let library, let localID = library.selectedTemplateID,
+              let local = library.template(withID: localID) else { return }
+        var current = local
+
+        switch decline.section {
+        case CollabSection.scenes.rawValue:
+            if let remoteScene = remote.template.scenes.first(where: {
+                $0.id.uuidString == decline.itemKey
+            }) {
+                if let index = current.scenes.firstIndex(where: { $0.id == remoteScene.id }) {
+                    current.scenes[index] = remoteScene
+                } else {
+                    current.scenes.append(remoteScene)
+                }
+            }
+        case CollabSection.beats.rawValue:
+            current.entries[decline.itemKey] = decline.newText
+        case CollabSection.characters.rawValue, CollabSection.locations.rawValue:
+            let kind: StoryEntity.Kind =
+                decline.section == CollabSection.characters.rawValue ? .character : .location
+            var kept = library.entities.filter {
+                !($0.projectID == localID && $0.kind == kind
+                  && $0.name.lowercased() == decline.itemKey)
+            }
+            if let remoteEntity = remote.entities.first(where: {
+                $0.kind == kind && $0.name.lowercased() == decline.itemKey
+            }) {
+                var e = remoteEntity
+                e.projectID = localID
+                kept.append(e)
+            }
+            library.entities = kept
+            library.persistLibrary()
+        default:
+            break
+        }
+
+        library.replaceTemplate(current)
+        if let wizard { library.open(current, into: wizard) }
+        markDeclineResolved(decline, remoteID: remoteID, resolution: "force")
+        Task { _ = try? await push(current) }
+    }
+
+    /// The originator REMOVES a declined change: keeps the local version
+    /// (already pushed by the decline) and drops the decline entry.
+    func removeDeclinedChange(_ decline: DeclinedChange, remoteID: Int) {
+        markDeclineResolved(decline, remoteID: remoteID, resolution: "remove")
+    }
+
+    private func markDeclineResolved(_ decline: DeclinedChange, remoteID: Int, resolution: String) {
+        var declines = loadDeclines(remoteID: remoteID)
+        if let index = declines.firstIndex(where: { $0.id == decline.id }) {
+            declines[index].resolved = true
+            declines[index].resolution = resolution
+            saveDeclines(declines, remoteID: remoteID)
+        }
     }
 }
