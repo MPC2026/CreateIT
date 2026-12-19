@@ -176,45 +176,60 @@ struct ChangeHistoryView: View {
 
     // MARK: - Rows
 
+    /// The snapshot this record was recorded FROM — the next-older record
+    /// for the same project, or the tracker baseline when there is none.
+    private func previousSnapshot(for record: ChangeRecord) -> SavedTemplate? {
+        let older = tracker.changes(for: record.projectID)
+            .filter { $0.date < record.date }
+            .sorted { $0.date > $1.date }
+        return older.first?.snapshot
+    }
+
     private func changeRow(_ record: ChangeRecord) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: record.kind == .created ? "sparkles" : "pencil.circle.fill")
-                .font(.system(size: settings.scaled(14)))
-                .foregroundStyle(record.kind == .created ? .green : .orange)
-                .padding(.top, 2)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: record.kind == .created ? "sparkles" : "pencil.circle.fill")
+                    .font(.system(size: settings.scaled(14)))
+                    .foregroundStyle(record.kind == .created ? .green : .orange)
+                    .padding(.top, 2)
 
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(record.projectTitle)
-                        .font(.system(size: settings.scaled(13), weight: .semibold))
-                    if record.source == .collaborator {
-                        Text("COLLABORATOR")
-                            .font(.system(size: settings.scaled(8), weight: .bold))
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1.5)
-                            .background(Capsule().fill(Color.purple.opacity(0.18)))
-                            .foregroundStyle(.purple)
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text(record.projectTitle)
+                            .font(.system(size: settings.scaled(13), weight: .semibold))
+                        if record.source == .collaborator {
+                            Text("COLLABORATOR")
+                                .font(.system(size: settings.scaled(8), weight: .bold))
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 1.5)
+                                .background(Capsule().fill(Color.purple.opacity(0.18)))
+                                .foregroundStyle(.purple)
+                        }
                     }
+                    Text(record.summary)
+                        .font(.system(size: settings.scaled(10)))
+                        .foregroundStyle(.secondary)
+                    Text(record.date.formatted(date: .abbreviated, time: .shortened))
+                        .font(.system(size: settings.scaled(9)))
+                        .foregroundStyle(.tertiary)
                 }
-                Text(record.summary)
-                    .font(.system(size: settings.scaled(10)))
-                    .foregroundStyle(.secondary)
-                Text(record.date.formatted(date: .abbreviated, time: .shortened))
-                    .font(.system(size: settings.scaled(9)))
-                    .foregroundStyle(.tertiary)
+
+                Spacer(minLength: 0)
+
+                Button {
+                    revertCandidate = record
+                } label: {
+                    Label("Revert", systemImage: "arrow.uturn.backward")
+                        .font(.system(size: settings.scaled(10)))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .help("Go back to this version")
             }
 
-            Spacer(minLength: 0)
-
-            Button {
-                revertCandidate = record
-            } label: {
-                Label("Revert", systemImage: "arrow.uturn.backward")
-                    .font(.system(size: settings.scaled(10)))
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
-            .help("Go back to this version")
+            // Show WHAT changed inside this record — the specific scenes,
+            // beats, and fields that differ from the previous snapshot.
+            ChangeDetailList(record: record, previous: previousSnapshot(for: record))
         }
         .padding(10)
         .background(
@@ -272,6 +287,110 @@ struct ChangeHistoryView: View {
         // If it's the open project, load it into the wizard.
         if library.selectedTemplateID == record.projectID {
             library.open(record.snapshot, into: wizard)
+        }
+    }
+}
+
+// MARK: - Change detail list
+
+/// Expands ONE change record into the specific items that changed versus
+/// the previous snapshot: fields (title/logline/plot), individual beats,
+/// and individual scenes — each shown old (red strikethrough) vs new
+/// (green) so the writer can SEE what the change actually contains.
+struct ChangeDetailList: View {
+    @EnvironmentObject private var settings: AppSettings
+    let record: ChangeRecord
+    let previous: SavedTemplate?
+
+    private struct DetailRow: Identifiable {
+        let id = UUID()
+        let label: String
+        let oldText: String
+        let newText: String
+    }
+
+    private var rows: [DetailRow] {
+        guard let previous else {
+            // First record for this project — everything is "new".
+            return [DetailRow(label: "Project created",
+                              oldText: "",
+                              newText: "\(record.snapshot.scenes.count) scenes, "
+                                   + "\(record.snapshot.beatCount) beats written")]
+        }
+        var result: [DetailRow] = []
+        let now = record.snapshot
+
+        if previous.projectTitle != now.projectTitle {
+            result.append(DetailRow(label: "Title", oldText: previous.projectTitle, newText: now.projectTitle))
+        }
+        if previous.logline != now.logline {
+            result.append(DetailRow(label: "Logline", oldText: previous.logline, newText: now.logline))
+        }
+        if previous.plot != now.plot {
+            result.append(DetailRow(label: "Plot", oldText: previous.plot, newText: now.plot))
+        }
+
+        // Beats (entries) — per beat key.
+        for key in Set(previous.entries.keys).union(now.entries.keys).sorted() {
+            let oldText = previous.entries[key] ?? ""
+            let newText = now.entries[key] ?? ""
+            if oldText != newText {
+                result.append(DetailRow(label: "Beat: \(key)", oldText: oldText, newText: newText))
+            }
+        }
+
+        // Scenes — per scene id.
+        let prevScenes = Dictionary(uniqueKeysWithValues: previous.scenes.map { ($0.id, $0) })
+        let nowScenes = Dictionary(uniqueKeysWithValues: now.scenes.map { ($0.id, $0) })
+        for id in Set(prevScenes.keys).union(nowScenes.keys) {
+            let oldScene = prevScenes[id]
+            let newScene = nowScenes[id]
+            let oldText = oldScene.map { "\($0.title)\n\($0.summary)" } ?? ""
+            let newText = newScene.map { "\($0.title)\n\($0.summary)" } ?? ""
+            if oldText != newText {
+                let label = newScene?.title ?? oldScene?.title ?? "Scene"
+                result.append(DetailRow(label: "Scene: \(label)", oldText: oldText, newText: newText))
+            }
+        }
+
+        return result
+    }
+
+    var body: some View {
+        if rows.isEmpty {
+            Text("No item-level differences recorded.")
+                .font(.system(size: settings.scaled(10)))
+                .foregroundStyle(.tertiary)
+                .padding(.leading, 24)
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(rows) { row in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(row.label)
+                            .font(.system(size: settings.scaled(9), weight: .bold))
+                            .foregroundStyle(.secondary)
+                        if !row.oldText.isEmpty {
+                            Text(row.oldText)
+                                .font(.system(size: settings.scaled(10)))
+                                .strikethrough(color: .red)
+                                .foregroundStyle(.red.opacity(0.8))
+                                .lineLimit(3)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Text(row.newText.isEmpty ? "(removed)" : row.newText)
+                            .font(.system(size: settings.scaled(10)))
+                            .foregroundStyle(.green)
+                            .lineLimit(3)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(7)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(Color(nsColor: .controlBackgroundColor).opacity(0.6)))
+                }
+            }
+            .padding(.leading, 24)
         }
     }
 }
