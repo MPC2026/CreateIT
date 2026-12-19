@@ -43,13 +43,9 @@ struct TemplateStepView: View {
             }
             progressBar
 
-            HStack(spacing: 8) {
-                // Collaborator change review — shown when the collaborator
-                // changed any beat. Accept merges just the beats.
-                CollabReviewBanner(section: .beats)
-                Spacer(minLength: 0)
-                CollabRefreshButton()
-            }
+            // Collaborator change review — shown when the collaborator
+            // changed any beat. Accept merges just the beats.
+            CollabReviewBanner(section: .beats)
 
             ForEach(actGroups, id: \.act) { group in
                 VStack(alignment: .leading, spacing: 14) {
@@ -63,8 +59,7 @@ struct TemplateStepView: View {
                             text: wizard.entries[beat.key] ?? "",
                             isSelected: editingBeat?.id == beat.id,
                             onSelect: { editingBeat = beat },
-                            collabChange: sync.change(forItem: beat.key),
-                            onRefresh: { Task { await sync.refreshNow() } }
+                            collabChange: sync.change(forItem: beat.key)
                         )
                     }
                 }
@@ -1215,8 +1210,6 @@ struct BeatListView: View {
     let onSelect: () -> Void
     /// Pending collaborator change for this beat, if any.
     var collabChange: CollabItemChange? = nil
-    /// Fetches collaborator changes now (per-card Refresh button).
-    var onRefresh: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -1243,7 +1236,6 @@ struct BeatListView: View {
                         .background(Capsule().fill(Color.purple.opacity(0.15)))
                 }
                 Spacer()
-                CollabRefreshButton(compact: true)
                 if let runtime = wizard.runtime {
                     Text(beat.timing(for: runtime))
                         .font(.system(size: settings.scaled(10), weight: .medium))

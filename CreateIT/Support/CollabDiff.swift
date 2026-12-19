@@ -81,6 +81,21 @@ extension ProjectSyncStore {
         return remotePayload(for: remoteID)
     }
 
+    /// Which wizard pages have pending collaborator changes for the OPEN
+    /// project — used to badge the step indicator in the header nav.
+    var changedPagesForOpenProject: Set<WizardStep> {
+        guard let remote = pendingRemoteForOpenProject,
+              let library, let localID = library.selectedTemplateID,
+              let local = library.template(withID: localID) else { return [] }
+        var pages: Set<WizardStep> = []
+        if diff(for: .plot, remote: remote) != nil { pages.insert(.plot) }
+        if diff(for: .beats, remote: remote) != nil { pages.insert(.template) }
+        if diff(for: .scenes, remote: remote) != nil { pages.insert(.outline) }
+        if diff(for: .characters, remote: remote) != nil { pages.insert(.outline) }
+        if diff(for: .locations, remote: remote) != nil { pages.insert(.outline) }
+        return pages
+    }
+
     // MARK: - Per-item changes
 
     /// All pending per-item changes for the currently OPEN project:
@@ -273,6 +288,11 @@ extension ProjectSyncStore {
     /// Declines ONE item's change: pushes the LOCAL version of that item
     /// back up so the remote matches "keep mine", and records the decline
     /// so the originator sees it (Force / Remove).
+    ///
+    /// The declined item is also removed from the LOCAL pending set
+    /// immediately — otherwise the card keeps showing the collaborator's
+    /// version until the next poll, which looked like "the decline did
+    /// nothing".
     func declineItem(_ change: CollabItemChange, remote: CollabRemotePayload) {
         guard let library, let localID = library.selectedTemplateID,
               let remoteID = remoteID(for: localID),
@@ -281,6 +301,24 @@ extension ProjectSyncStore {
         // Record the decline for the originator's review UI.
         recordDecline(projectID: remoteID, change: change)
 
+        // Drop the declined item from the pending remote payload so the
+        // card's badge + Accept/Decline strip disappear right away.
+        var updatedRemote = remote
+        switch change.section {
+        case .scenes:
+            updatedRemote.template.scenes.removeAll { $0.id.uuidString == change.itemKey }
+        case .beats:
+            updatedRemote.template.entries[change.itemKey] = local.entries[change.itemKey]
+        case .characters, .locations:
+            let kind: StoryEntity.Kind = change.section == .characters ? .character : .location
+            updatedRemote.entities.removeAll {
+                $0.kind == kind && $0.name.lowercased() == change.itemKey
+            }
+        case .plot:
+            break
+        }
+        applyDeclinedItemToPending(remote: updatedRemote, remoteID: remoteID)
+
         // Push the local copy back so the remote matches "keep mine".
         Task {
             _ = try? await push(local)
@@ -288,6 +326,21 @@ extension ProjectSyncStore {
                remainingPendingSections(for: remoteID, local: updated, remote: remote).isEmpty {
                 clearPendingNotification(remoteID)
             }
+        }
+    }
+
+    /// Re-encodes the (item-removed) remote payload back into
+    /// `pendingRemoteContent` so the diff recomputes without the declined
+    /// item — the card's badge and review strip vanish immediately.
+    private func applyDeclinedItemToPending(remote: CollabRemotePayload, remoteID: Int) {
+        guard let encoder = try? JSONEncoder().encode(remote) else { return }
+        // Rebuild the AnyJSON payload from the encoded data.
+        guard let obj = (try? JSONSerialization.jsonObject(with: encoder)) as? [String: Any],
+              let data = try? JSONSerialization.data(withJSONObject: obj),
+              let payload = try? JSONDecoder().decode([String: AnyJSON].self, from: data) else { return }
+        if var project = pendingRemoteContent[remoteID] {
+            project.payload = payload
+            pendingRemoteContent[remoteID] = project
         }
     }
 
