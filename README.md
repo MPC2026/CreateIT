@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b67**
+> **CreateIT v4.0b68**
 >
 > *Published December 19, 2026*
 >
-> > Apple-style notifications: changed cards show ONLY a small orange corner dot (no inline diff on the card). Click the card — the scene/beat edit window opens and reveals the collaborator's change there with Agree / Disagree buttons. The originator of a disagreed edit sees a PENDING badge with Force / Remove.
+> > Plot-page change review: when a collaborator changes the plot/logline/title, the Plot page shows an orange 'review' notice that opens a sheet with old/new diff and Agree / Disagree buttons (the plot has no card to click). Server cleanup: deploy helpers (routecheck/dbcheck/mkuser/pendingcheck.php) removed from public/.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b67)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b68)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
