@@ -75,6 +75,10 @@ struct OutlineStepView: View {
             // changed any scene. Accept merges just the scenes.
             CollabReviewBanner(section: .scenes)
 
+            // Declined changes sent back by a collaborator — the originator
+            // can Force (re-apply their edit) or Remove (keep the decline).
+            DeclinedChangesPanel()
+
             summaryChips
 
             HStack(spacing: 10) {
@@ -819,8 +823,10 @@ struct OutlineStepView: View {
     private func sceneIndexCard(_ scene: SceneOutlineScene, tint: Color, index: Int) -> some View {
         let isActive = activeSceneID == scene.id
         let summaryPreview = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
+        let collabChange = sync.change(forItem: scene.id.uuidString)
 
-        return Button {
+        return VStack(alignment: .leading, spacing: 6) {
+        Button {
             selectScene(scene.id)
         } label: {
             VStack(alignment: .leading, spacing: 4) {
@@ -828,6 +834,9 @@ struct OutlineStepView: View {
                     Text(wizard.sceneNumberLabel(for: scene.id))
                         .font(.system(size: settings.scaled(9), weight: .bold))
                         .foregroundStyle(tint)
+                    if let collabChange {
+                        CollabChangeBadge(change: collabChange)
+                    }
                     Spacer(minLength: 0)
                     // Delete button — only for scenes the user added (empty summary
                     // and generic title), so original seeded scenes can't be deleted here.
@@ -891,7 +900,9 @@ struct OutlineStepView: View {
                     .fill(isActive ? tint.opacity(0.16) : Color.white.opacity(0.05)))
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(isActive ? tint : tint.opacity(0.22), lineWidth: isActive ? 1.5 : 1))
+                    .strokeBorder(
+                        collabChange != nil ? Color.orange : (isActive ? tint : tint.opacity(0.22)),
+                        lineWidth: collabChange != nil ? 1.5 : (isActive ? 1.5 : 1)))
         }
         .buttonStyle(.plain)
         .onDrag {
@@ -910,6 +921,12 @@ struct OutlineStepView: View {
             } else if hoveredSceneID == scene.id {
                 hoveredSceneID = nil
             }
+        }
+
+        // Inline collaborator review for THIS scene.
+        if let collabChange {
+            CollabItemReviewStrip(change: collabChange)
+        }
         }
     }
 
@@ -2179,50 +2196,65 @@ private struct StoryEntitiesList: View {
     // MARK: - Rows
 
     private func entityRow(_ entity: StoryEntity) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(entity.name)
-                    .font(.system(size: settings.scaled(13), weight: .semibold))
-                if !entity.notes.isEmpty {
-                    Text(entity.notes)
-                        .font(.system(size: settings.scaled(11)))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+        let collabChange = sync.change(forItem: entity.name.lowercased())
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top, spacing: 10) {
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text(entity.name)
+                            .font(.system(size: settings.scaled(13), weight: .semibold))
+                        if let collabChange {
+                            CollabChangeBadge(change: collabChange)
+                        }
+                    }
+                    if !entity.notes.isEmpty {
+                        Text(entity.notes)
+                            .font(.system(size: settings.scaled(11)))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text("from \(entity.source)")
+                        .font(.system(size: settings.scaled(9)))
+                        .foregroundStyle(.tertiary)
                 }
-                Text("from \(entity.source)")
-                    .font(.system(size: settings.scaled(9)))
-                    .foregroundStyle(.tertiary)
-            }
 
-            Spacer(minLength: 0)
+                Spacer(minLength: 0)
 
-            Button {
-                editingEntity = entity
-            } label: {
-                Image(systemName: "pencil")
-                    .font(.system(size: settings.scaled(10)))
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
-            .help("Edit")
+                Button {
+                    editingEntity = entity
+                } label: {
+                    Image(systemName: "pencil")
+                        .font(.system(size: settings.scaled(10)))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .help("Edit")
 
-            Button(role: .destructive) {
-                library.deleteEntity(entity)
-            } label: {
-                Image(systemName: "trash")
-                    .font(.system(size: settings.scaled(10)))
+                Button(role: .destructive) {
+                    library.deleteEntity(entity)
+                } label: {
+                    Image(systemName: "trash")
+                        .font(.system(size: settings.scaled(10)))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .help("Delete")
             }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
-            .help("Delete")
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color(nsColor: .controlBackgroundColor)))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(collabChange != nil ? Color.orange : Color.primary.opacity(0.08),
+                                  lineWidth: collabChange != nil ? 1.5 : 1))
+
+            // Inline collaborator review for THIS entity.
+            if let collabChange {
+                CollabItemReviewStrip(change: collabChange)
+            }
         }
-        .padding(10)
-        .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color(nsColor: .controlBackgroundColor)))
-        .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.08)))
     }
 
     // MARK: - Actions

@@ -43,7 +43,7 @@ final class ProjectSyncStore: ObservableObject {
 
     private var pollTimer: Timer?
 
-    private let defaults = UserDefaults.standard
+    let defaults = UserDefaults.standard
     private let client = APIClient.shared
 
     // MARK: - Mapping keys
@@ -269,12 +269,21 @@ final class ProjectSyncStore: ObservableObject {
     }
 
     /// Encodes the full project (template + entities) into a JSON dict for
-    /// the API `payload` column.
+    /// the API `payload` column. Also embeds any UNRESOLVED declines so the
+    /// originator of an edit sees "declined" notices and can Force/Remove.
     func encodePayload(_ template: SavedTemplate) -> [String: Any]? {
         let entities = library?.entities.filter { $0.projectID == template.id } ?? []
         guard let data = try? encoder.encode(PullPayload(template: template, entities: entities)),
-              let dict = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+              var dict = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return nil
+        }
+        if let remoteID = remoteID(for: template.id) {
+            let declines = pendingDeclines(remoteID: remoteID)
+            if !declines.isEmpty,
+               let declineData = try? declineEncoder.encode(declines),
+               let declineArray = try? JSONSerialization.jsonObject(with: declineData) as? [[String: Any]] {
+                dict["declines"] = declineArray
+            }
         }
         return dict
     }
@@ -474,6 +483,10 @@ final class ProjectSyncStore: ObservableObject {
                     // the collaborator's edits inline (red strikethrough).
                     if let full = try? await client.project(token: token, id: remote.id) {
                         contents[remote.id] = full
+                        // Merge any declines the OTHER user sent back
+                        // (their "keep mine" on my edit) so the originator
+                        // sees Force / Remove options.
+                        mergeServerDeclines(remoteID: remote.id, payload: full.payload)
                     }
                 }
             }

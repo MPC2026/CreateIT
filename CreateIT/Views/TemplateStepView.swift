@@ -58,7 +58,8 @@ struct TemplateStepView: View {
                             beat: beat,
                             text: wizard.entries[beat.key] ?? "",
                             isSelected: editingBeat?.id == beat.id,
-                            onSelect: { editingBeat = beat }
+                            onSelect: { editingBeat = beat },
+                            collabChange: sync.change(forItem: beat.key)
                         )
                     }
                 }
@@ -1207,12 +1208,17 @@ struct BeatListView: View {
     let text: String
     let isSelected: Bool
     let onSelect: () -> Void
+    /// Pending collaborator change for this beat, if any.
+    var collabChange: CollabItemChange? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(beat.title)
                     .font(.system(size: settings.scaled(13), weight: .bold))
+                if let collabChange {
+                    CollabChangeBadge(change: collabChange)
+                }
                 if isSelected {
                     Text("Editing")
                         .font(.system(size: settings.scaled(10), weight: .semibold))
@@ -1259,6 +1265,11 @@ struct BeatListView: View {
                 .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+
+            // Inline collaborator review for THIS beat.
+            if let collabChange {
+                CollabItemReviewStrip(change: collabChange)
+            }
         }
         .padding(16)
         .background(
@@ -1266,7 +1277,9 @@ struct BeatListView: View {
                 .fill(isSelected ? Color.accentColor.opacity(0.08) : Color(nsColor: .controlBackgroundColor)))
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(isSelected ? Color.accentColor.opacity(0.4) : Color.primary.opacity(0.08), lineWidth: isSelected ? 2 : 1))
+                .strokeBorder(
+                    collabChange != nil ? Color.orange : (isSelected ? Color.accentColor.opacity(0.4) : Color.primary.opacity(0.08)),
+                    lineWidth: (collabChange != nil || isSelected) ? 2 : 1))
         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .onTapGesture {
             onSelect()
