@@ -224,6 +224,10 @@ final class ProjectSyncStore: ObservableObject {
         // Record what we pushed so the poll can detect the OTHER user's
         // changes by content hash even when updated_at comparisons fail.
         recordContentHash(localContentHash(template), remoteID: result.id)
+        // Also record the pushed content as the last-seen remote hash so
+        // the next poll doesn't re-flag OUR OWN push as a collaborator
+        // change.
+        recordLastSeenHash(localContentHash(template), remoteID: result.id)
         return result
     }
 
@@ -291,6 +295,10 @@ final class ProjectSyncStore: ObservableObject {
     /// clock comparison fails (timezone/clock skew between Macs).
     private func contentHashKey(_ remoteID: Int) -> String { "sync.contentHash.\(remoteID)" }
 
+    /// Hash of the last-seen REMOTE payload per remote id — the poll
+    /// compares the freshly fetched remote content against this.
+    private func lastSeenHashKey(_ remoteID: Int) -> String { "sync.lastSeenHash.\(remoteID)" }
+
     /// Computes a stable hash of the local project's content.
     func localContentHash(_ template: SavedTemplate) -> String {
         var hasher = Hasher()
@@ -306,6 +314,37 @@ final class ProjectSyncStore: ObservableObject {
         return String(hasher.finalize())
     }
 
+    /// Computes a stable hash of a fetched REMOTE project's payload —
+    /// same shape as `localContentHash` so the two are comparable.
+    func remotePayloadHash(_ remote: APIProject) -> String {
+        guard let templateObj = remote.payload?["template"]?.objectValue else {
+            // No payload — hash the flat columns instead.
+            var hasher = Hasher()
+            hasher.combine(remote.title)
+            hasher.combine(remote.logline ?? "")
+            hasher.combine(remote.plot ?? "")
+            return String(hasher.finalize())
+        }
+        var hasher = Hasher()
+        let str: (AnyJSON?) -> String = { $0?.stringValue ?? "" }
+        hasher.combine(str(templateObj["projectTitle"]))
+        hasher.combine(str(templateObj["logline"]))
+        hasher.combine(str(templateObj["plot"]))
+        if let entries = templateObj["entries"]?.objectValue {
+            for (k, v) in entries.sorted(by: { $0.key < $1.key }) {
+                hasher.combine(k); hasher.combine(str(v))
+            }
+        }
+        if let scenes = templateObj["scenes"]?.arrayValue {
+            for case .object(let scene) in scenes {
+                hasher.combine(str(scene["id"]))
+                hasher.combine(str(scene["title"]))
+                hasher.combine(str(scene["summary"]))
+            }
+        }
+        return String(hasher.finalize())
+    }
+
     /// Records the current local content hash for a remote id.
     func recordContentHash(_ hash: String, remoteID: Int) {
         defaults.set(hash, forKey: contentHashKey(remoteID))
@@ -313,6 +352,13 @@ final class ProjectSyncStore: ObservableObject {
 
     func storedContentHash(remoteID: Int) -> String? {
         defaults.string(forKey: contentHashKey(remoteID))
+    }
+
+    /// Records the last-seen remote payload hash (called after a poll
+    /// fetches content, and after accept/decline so the next poll doesn't
+    /// re-flag the same content).
+    func recordLastSeenHash(_ hash: String, remoteID: Int) {
+        defaults.set(hash, forKey: lastSeenHashKey(remoteID))
     }
 
     /// Builds the API request body: flat columns + full payload blob.
@@ -457,6 +503,7 @@ final class ProjectSyncStore: ObservableObject {
             projectsNeedingPull.remove(remoteID)
             pendingRemoteContent[remoteID] = nil
             recordContentHash(localContentHash(payload.template), remoteID: remoteID)
+            recordLastSeenHash(localContentHash(payload.template), remoteID: remoteID)
         }
     }
 
@@ -548,29 +595,29 @@ final class ProjectSyncStore: ObservableObject {
             for remote in remotes {
                 guard let localID = localIDForRemote(remote.id),
                       let local = library?.template(withID: localID) else { continue }
-                // Only flag when the remote is newer than our last pull.
-                let lastPulled = defaults.double(forKey: lastPulledKey(localID))
-                var remoteNewer: Bool
-                if let remoteDate = isoDate(remote.updatedAt) {
-                    remoteNewer = remoteDate.timeIntervalSince1970 > lastPulled + 1
-                } else {
-                    // No updated_at on the wire — fall back to the content
-                    // hash recorded at the last push/pull.
-                    remoteNewer = storedContentHash(remoteID: remote.id) != localContentHash(local)
-                }
-                if remoteNewer {
+
+                // ALWAYS fetch the full remote content for linked projects
+                // and compare CONTENT — the updated_at vs lastPulled check
+                // proved unreliable (clock skew, +1s window, and the
+                // content-hash fallback only ran when updated_at was
+                // missing). Content comparison is the ground truth: if the
+                // remote payload differs from what we last saw, the
+                // collaborator changed something.
+                guard let full = try? await client.project(token: token, id: remote.id) else { continue }
+
+                let remoteHash = remotePayloadHash(full)
+                let lastSeenHash = defaults.string(forKey: lastSeenHashKey(remote.id))
+                if remoteHash != lastSeenHash {
+                    // Remote content differs from what we last saw.
                     changed.insert(remote.id)
-                    // Fetch the FULL content once so the review UI can show
-                    // the collaborator's edits inline (red strikethrough).
-                    if let full = try? await client.project(token: token, id: remote.id) {
-                        contents[remote.id] = full
-                        // Merge any declines the OTHER user sent back
-                        // (their "keep mine" on my edit) so the originator
-                        // sees Force / Remove options.
-                        mergeServerDeclines(remoteID: remote.id, payload: full.payload)
-                        // Merge the shared item decision history (NOTES).
-                        mergeServerItemHistory(remoteID: remote.id, payload: full.payload)
-                    }
+                    contents[remote.id] = full
+                    defaults.set(remoteHash, forKey: lastSeenHashKey(remote.id))
+                    // Merge any declines the OTHER user sent back
+                    // (their "keep mine" on my edit) so the originator
+                    // sees Force / Remove options.
+                    mergeServerDeclines(remoteID: remote.id, payload: full.payload)
+                    // Merge the shared item decision history (NOTES).
+                    mergeServerItemHistory(remoteID: remote.id, payload: full.payload)
                 }
             }
             projectsNeedingPull = changed
