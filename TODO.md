@@ -86,11 +86,23 @@
       (red strikethrough) vs new (green).
 - [x] "1 pending" is no longer a bare count — the items are visible.
 
-### T7. Refresh buttons — DONE b65
+### T7. Refresh buttons — DONE b65 (removed in b66 per simplification)
 - [x] `CollabRefreshButton` (full + compact styles) calls
       `sync.refreshNow()` → immediate `checkForRemoteChanges()`.
 - [x] Placed on: Plot page, Beats page, Scenes page, Characters/Locations
       list, every beat card, every scene card.
+
+### T8. Simplify collab UI — DONE b66
+- [x] Decline removes the item from the pending remote payload
+      IMMEDIATELY (`applyDeclinedItemToPending`) — card badge + strip
+      vanish at once; previously lingered until next poll.
+- [x] Orange notification dot on the header StepIndicator for pages with
+      pending changes (`changedPagesForOpenProject`).
+- [x] Removed top-of-page CollabReviewBanner + per-card refresh icons —
+      review appears ONLY on the affected card.
+- [ ] VERIFY live: B edits → A sees dot on the page + card-only review →
+      A declines → card clears instantly → B's decline panel shows
+      Force/Remove.
 
 ## Remaining tasks (archive)
 
