@@ -6,6 +6,7 @@ struct EditSceneView: View {
     @EnvironmentObject private var ai: AIAssistant
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var library: TemplateLibraryStore
+    @EnvironmentObject private var sync: ProjectSyncStore
     
     let scene: SceneOutlineScene
     let onSave: (SceneOutlineScene) -> Void
@@ -100,6 +101,15 @@ struct EditSceneView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
+
+                // Collaborator change review for THIS scene — shown only
+                // when the collaborator changed this scene, with the old
+                // (red strikethrough) vs new (green) content and
+                // Agree / Disagree buttons.
+                if let change = sync.change(forItem: scene.id.uuidString),
+                   let remote = sync.pendingRemoteForOpenProject {
+                    CollabItemReviewStrip(change: change)
+                }
 
                 // Title field
                 VStack(alignment: .leading, spacing: 6) {

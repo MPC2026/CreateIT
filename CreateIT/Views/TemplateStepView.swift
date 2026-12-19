@@ -43,10 +43,6 @@ struct TemplateStepView: View {
             }
             progressBar
 
-            // Collaborator change review — shown when the collaborator
-            // changed any beat. Accept merges just the beats.
-            CollabReviewBanner(section: .beats)
-
             ForEach(actGroups, id: \.act) { group in
                 VStack(alignment: .leading, spacing: 14) {
                     Text(group.label)
@@ -1217,7 +1213,13 @@ struct BeatListView: View {
                 Text(beat.title)
                     .font(.system(size: settings.scaled(13), weight: .bold))
                 if let collabChange {
-                    CollabChangeBadge(change: collabChange)
+                    // Corner notification dot — review lives in the beat
+                    // detail window.
+                    Circle()
+                        .fill(.orange)
+                        .frame(width: 8, height: 8)
+                        .overlay(Circle().strokeBorder(Color.white, lineWidth: 1))
+                        .help("Collaborator changed this beat — click to review")
                 }
                 if isSelected {
                     Text("Editing")
@@ -1265,11 +1267,6 @@ struct BeatListView: View {
                 .font(.system(size: settings.scaled(10)))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-
-            // Inline collaborator review for THIS beat.
-            if let collabChange {
-                CollabItemReviewStrip(change: collabChange)
-            }
         }
         .padding(16)
         .background(

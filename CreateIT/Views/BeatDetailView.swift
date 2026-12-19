@@ -5,6 +5,7 @@ struct BeatDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var ai: AIAssistant
     @EnvironmentObject private var wizard: WizardState
+    @EnvironmentObject private var sync: ProjectSyncStore
     
     let beat: BeatTemplate
     @Binding var beatText: String
@@ -46,7 +47,15 @@ struct BeatDetailView: View {
             }
             
             Divider()
-            
+
+            // Collaborator change review for THIS beat — shown only when
+            // the collaborator changed this beat, with old (red
+            // strikethrough) vs new (green) and Agree / Disagree buttons.
+            if let change = sync.change(forItem: beat.key),
+               let remote = sync.pendingRemoteForOpenProject {
+                CollabItemReviewStrip(change: change)
+            }
+
             // Beat text field
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
