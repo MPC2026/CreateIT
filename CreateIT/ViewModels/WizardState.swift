@@ -378,6 +378,27 @@ final class WizardState: ObservableObject {
         }
 
         normalizeSceneOutline()
+        // Re-title the generic "Scene N" placeholders with the GLOBAL
+        // display number (orderedScenes position + 1) so the title matches
+        // the number on the card and in the edit window. The per-beat
+        // beatSceneNumber restarts at 1 each beat, which made "Scene 5"
+        // appear on a card numbered 7.
+        retitleGenericScenes()
+    }
+
+    /// Replaces generic "Scene N" titles with the global display number.
+    /// Only touches titles that are still generic — user-written titles
+    /// are left alone.
+    func retitleGenericScenes() {
+        for index in scenes.indices {
+            let trimmed = scenes[index].title.trimmingCharacters(in: .whitespacesAndNewlines)
+            let isGeneric = trimmed.isEmpty
+                || trimmed == "New Scene"
+                || trimmed.range(of: "^Scene \\d+$", options: .regularExpression) != nil
+            guard isGeneric else { continue }
+            let displayNumber = displaySceneNumber(for: scenes[index].id)
+            scenes[index].title = "Scene \(displayNumber)"
+        }
     }
 
     func normalizeSceneOutline() {
