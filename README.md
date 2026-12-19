@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b85**
+> **CreateIT v4.0b86**
 >
 > *Published December 19, 2026*
 >
-> > Banner echo fix: the 'Collaborator changes' banner was bouncing back and forth because each user's OWN auto-pushed edits echoed back from the server and got flagged as a collaborator change. Item changes now exclude anything the local user already has pending in the wizard — only genuine collaborator edits light the banner, cards, and page dots. The version bar also shows 'Open for edit to make changes' when nobody holds the lock.
+> > Scene title/number match: the seeded generic 'Scene N' titles used the PER-BEAT number (restarts at 1 each beat), so a card numbered 7 could be titled 'Scene 5'. Titles are now renumbered to the global display number (orderedScenes position + 1) whenever the outline is seeded, and the edit window's title placeholder shows the same number as the SCENE # header. User-written titles are untouched.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b85)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b86)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
