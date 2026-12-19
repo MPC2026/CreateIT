@@ -21,30 +21,29 @@
 
 ## ACTIVE TASKS
 
-### T1. Collaborated project = ONLINE-FIRST (no local-only mode)
-- [ ] When a project is linked to the API (collaborated), it LIVES online:
+### T1. Collaborated project = ONLINE-FIRST (no local-only mode) — DONE b61
+- [x] When a project is linked to the API (collaborated), it LIVES online:
       every save auto-pushes (done in b58) and the local copy is just a cache.
-- [ ] Remove/hide manual Push/Pull UI remnants (ProjectSyncView push/pull
-      buttons) for linked projects — keep only what's needed to LINK.
+- [x] Remove/hide manual Push/Pull UI remnants (ProjectSyncView push/pull
+      buttons) for linked projects — keep only what's needed to LINK. (b61:
+      Push Current/Push All/Pull All + per-row push/pull buttons removed;
+      rows show Synced/Local only + Linked badges.)
 - [ ] Verify: create → collaborate → edit on B → edit appears on A with no
-      button presses.
+      button presses. (needs two live users — T3)
 
 ### T2. Inline per-edit review: green = new, red strikethrough = removed,
-      "Accept" button ON EACH changed section
-- [ ] Extend ProjectSyncStore: keep the pending remote payload (template +
-      entities) alongside the local baseline for the open project.
-- [ ] Plot page (PlotStepView): collaborator-changed plot shows old (red
-      strikethrough) vs new (green) + "Accept" accepting JUST the plot.
-- [ ] Beats page (TemplateStepView / BeatListView): per-beat diff — changed
-      beats show old/new inline + "Accept" for that beat only.
-- [ ] Scenes page (OutlineStepView): per-scene diff + "Accept" for that scene.
-- [ ] Characters/Locations (StoryEntitiesList): per-entity diff + "Accept".
-- [ ] Accepting one section merges ONLY that section into local state and
-      auto-pushes; other sections keep their pending state.
-- [ ] Bell notification still lights while ANY section is unaccepted.
+      "Accept" button ON EACH changed section — DONE (code)
+- [x] ProjectSyncStore keeps pending remote payload (`pendingRemoteContent`,
+      fetched during poll) alongside the local baseline.
+- [x] `CollabDiff.swift`: per-section diff (plot/beats/scenes/characters/
+      locations) + `acceptSection`/`rejectSection` merging ONLY that section
+      and auto-pushing; notification clears when no sections remain.
+- [x] `CollabReviewBanner` placed on PlotStepView, TemplateStepView,
+      OutlineStepView (scenes + characters/locations).
+- [x] Bell notification still lights while ANY section is unaccepted.
 
 ### T3. Release + verify live with two users
-- [ ] Bump build, build, DMG, tag, publish.
+- [x] Bump build, build, DMG, tag, publish. (v4.0b61 published)
 - [ ] User A + User B live test: B edits → A sees green/red inline → A
       accepts one section → B's other sections unaffected.
 
