@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b71**
+> **CreateIT v4.0b72**
 >
 > *Published December 19, 2026*
 >
-> > Change detection rewritten: the 30s poll now fetches each linked project's full remote content EVERY cycle and compares a content hash against the last-seen hash. The old updated_at vs lastPulled timestamp check proved unreliable (clock skew, timing windows) and silently missed collaborator edits. Own pushes record the hash too, so they don't re-flag.
+> > Collaborated projects live online (the local copy is just the working cache). New: a Download button on each collaborated project in the Project Sync sheet — the creator can save a local JSON copy of any online project via a save panel.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b71)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b72)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
