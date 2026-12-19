@@ -48,6 +48,14 @@ struct CollabVersionBar: View {
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
                         .background(Capsule().fill(Color.green.opacity(0.14)))
+                } else {
+                    // Nobody holds the lock — anyone can claim it.
+                    Label("Open for edit to make changes", systemImage: "lock.open")
+                        .font(.system(size: settings.scaled(9)))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(Color.secondary.opacity(0.10)))
                 }
 
                 Spacer(minLength: 4)

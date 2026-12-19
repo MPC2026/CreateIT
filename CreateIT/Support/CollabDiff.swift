@@ -83,16 +83,18 @@ extension ProjectSyncStore {
 
     /// Which wizard pages have pending collaborator changes for the OPEN
     /// project — used to badge the step indicator in the header nav.
+    /// Uses the echo-filtered item changes so the user's OWN edits don't
+    /// light up the page dots.
     var changedPagesForOpenProject: Set<WizardStep> {
-        guard let remote = pendingRemoteForOpenProject,
-              let library, let localID = library.selectedTemplateID,
-              let local = library.template(withID: localID) else { return [] }
+        let changes = itemChangesForOpenProject()
         var pages: Set<WizardStep> = []
-        if diff(for: .plot, remote: remote) != nil { pages.insert(.plot) }
-        if diff(for: .beats, remote: remote) != nil { pages.insert(.template) }
-        if diff(for: .scenes, remote: remote) != nil { pages.insert(.outline) }
-        if diff(for: .characters, remote: remote) != nil { pages.insert(.outline) }
-        if diff(for: .locations, remote: remote) != nil { pages.insert(.outline) }
+        for change in changes {
+            switch change.section {
+            case .plot: pages.insert(.plot)
+            case .beats: pages.insert(.template)
+            case .scenes, .characters, .locations: pages.insert(.outline)
+            }
+        }
         return pages
     }
 
@@ -101,14 +103,34 @@ extension ProjectSyncStore {
     /// All pending per-item changes for the currently OPEN project:
     /// scenes keyed by scene UUID, beats keyed by beat key, characters and
     /// locations keyed by lowercased name. Used to badge individual cards.
+    ///
+    /// Changes the LOCAL user made since the last pull are EXCLUDED —
+    /// otherwise the user's own edits (auto-pushed, then seen back from
+    /// the server before the local copy catches up) flag the banner and
+    /// cards "back and forth" between the two users.
     func itemChangesForOpenProject() -> [CollabItemChange] {
         guard let remote = pendingRemoteForOpenProject,
               let library, let localID = library.selectedTemplateID,
               let local = library.template(withID: localID) else { return [] }
-        return itemChanges(section: .scenes, local: local, remote: remote, library: library, localID: localID)
+        let all = itemChanges(section: .scenes, local: local, remote: remote, library: library, localID: localID)
             + itemChanges(section: .beats, local: local, remote: remote, library: library, localID: localID)
             + itemChanges(section: .characters, local: local, remote: remote, library: library, localID: localID)
             + itemChanges(section: .locations, local: local, remote: remote, library: library, localID: localID)
+        // Drop changes where the remote text matches what the local user
+        // ALREADY has pending in the wizard — those are the user's own
+        // edits echoing back, not a collaborator change.
+        guard let wizard else { return all }
+        return all.filter { change in
+            switch change.section {
+            case .scenes:
+                return wizard.scenes.first(where: { $0.id.uuidString == change.itemKey })?.summary
+                    != change.newText
+            case .beats:
+                return wizard.entries[change.itemKey] != change.newText
+            case .characters, .locations, .plot:
+                return true
+            }
+        }
     }
 
     /// The pending change for one item, if any.
