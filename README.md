@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b79**
+> **CreateIT v4.0b80**
 >
 > *Published December 19, 2026*
 >
-> > The history-never-clears fix: the server payload is now AUTHORITATIVE for declines and item history. Pushes always ship both keys (even when EMPTY, so a cleared state overwrites the server copy), and incoming merges REPLACE the local copy instead of append-only merging. Clear/Reset on either computer now actually clears the history on BOTH computers.
+> > The real history-never-clears fix: the poll's content hash only covers title/logline/plot/entries/scenes — a Clear/Reset that only changed the declines/itemHistory arrays never altered the hash, so the stale history was never re-synced to the other computer. Now declines + item history are synced EVERY poll cycle (10s), unconditionally. Clear/Reset on either computer clears BOTH within 10 seconds.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b79)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b80)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
