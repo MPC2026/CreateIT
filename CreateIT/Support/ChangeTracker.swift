@@ -226,6 +226,15 @@ final class ChangeTracker: ObservableObject {
         persist()
     }
 
+    /// Re-anchors a project's baseline to the given snapshot WITHOUT
+    /// recording a change. Used by the Reset flow so the next save diffs
+    /// against the post-reset content instead of the old pre-reset state
+    /// (which made "all the previous changes come back").
+    func reanchorBaseline(_ projectID: UUID, to template: SavedTemplate) {
+        baselines[projectID] = template
+        persist()
+    }
+
     /// Clears the saved change list WITHOUT changing baselines. The next
     /// save that differs from the baseline will record a new change.
     func clearChanges() {
