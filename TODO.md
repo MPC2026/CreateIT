@@ -134,6 +134,19 @@
       `beatSceneNumber`, which restarts at 1 for each beat ("card 3,
       window 1").
 
+### R13. NOTES replace Agree/Disagree — DONE b83
+- [x] `CollabNote` model (Support/CollabNote.swift): section, itemKey,
+      itemLabel, text, author, isClosed. Rides online in the payload
+      under `notes`; merged (replace) every poll cycle.
+- [x] `CollabNotesView`: NEW (open) notes on top, CLOSED at the bottom;
+      Close / Re-open buttons. Opened from the sidebar notes badge.
+- [x] `AddNoteButton` + `NoteComposerSheet` on every scene card, beat
+      card, character/location row, and the plot page.
+- [x] Sidebar per-project notes badge (orange count) replaces the
+      history/sync icons.
+- [ ] VERIFY live: B adds a note → A's badge lights within 10s → A
+      opens Notes page → reads → makes change → closes note.
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).
