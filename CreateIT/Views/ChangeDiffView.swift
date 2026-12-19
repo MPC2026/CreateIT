@@ -172,9 +172,9 @@ struct ChangeDiffView: View {
 
     private var footer: some View {
         HStack(spacing: 10) {
-            Button("Keep Mine") {
-                // Mark as seen without pulling — reset the last-pulled time
-                // so the notification clears.
+            Button("Disagree") {
+                // Keep mine — mark as seen without pulling so the
+                // notification clears.
                 if let localID = sync.localID(forRemote: remote.id) {
                     sync.markSeen(localID: localID)
                 }
@@ -190,7 +190,7 @@ struct ChangeDiffView: View {
                     dismiss()
                 }
             } label: {
-                Label("Confirm", systemImage: "checkmark.circle.fill")
+                Label("Agree", systemImage: "checkmark.circle.fill")
             }
             .buttonStyle(.borderedProminent)
             .disabled(isLoading)
