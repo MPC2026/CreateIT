@@ -84,13 +84,14 @@
       a save panel (creator can keep a local archive).
 - [ ] VERIFY live: download a project → JSON file matches the online copy.
 
-### R9. Reset (true start-over) — DONE b73
+### R9. Reset (true start-over) — DONE b73, fixed b74
 - [x] "Reset" button in Change History footer: restores the project to
       its ORIGINAL baseline snapshot, wipes change records, collaborator
       declines, and the item history archive (`wipeCollabState`).
-- [x] Unlike "Clear Changes" (list-only, re-records on next differing
-      save), Reset makes the baseline the single source of truth again —
-      the changes stay gone.
+- [x] b74 FIX: re-anchor the baseline to the post-reset content
+      (`reanchorBaseline`) — previously the baseline still held the
+      pre-reset state, so the next save diffed against it and re-recorded
+      ALL the previous changes ("they all came back").
 
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
