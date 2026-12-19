@@ -211,6 +211,18 @@
       AppleScript, retries once, then QUITS Terminal entirely as a last
       resort — no more stuck window after the update completes.
 
+### R19. Auto-pull closes the sync loop — DONE b95
+- [x] ROOT CAUSE of the bouncing banner + "B never sees A's changes":
+      the poll only FLAGGED remote changes — the local copy never caught
+      up, so own edits echoed back as "collaborator changes" AND the
+      content never actually updated on the other user.
+- [x] FIX: when the poll detects remote content differs, it now
+      AUTO-PULLS it into the local library + reloads the open wizard
+      immediately (`applyRemoteContent`). Both users see each other's
+      edits within one 10s poll cycle.
+- [ ] VERIFY live: A edits → B sees the change in the content within
+      10s; banner appears once and clears.
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).
