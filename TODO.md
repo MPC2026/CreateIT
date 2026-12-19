@@ -186,6 +186,9 @@
       interaction) also renumbers, so titles stay in sync everywhere.
 - [x] b88: titles now read "BEAT TITLE — Scene N" with CONTINUOUS global
       numbering (1..50+) across all beats, per the user's request.
+- [x] b89: board cards hide the "BEAT — Scene N" title (the card header
+      already shows "Scene N") — no duplicate numbering. The beat-scene
+      title appears only in the scene EDIT window.
 
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
