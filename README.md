@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b61**
+> **CreateIT v4.0b62**
 >
 > *Published December 19, 2026*
 >
-> > Online-first cleanup (T1): collaborated projects now sync fully automatically — manual Push Current / Push All / Pull All buttons removed from the Project Sync sheet. Saves auto-push; collaborator edits are accepted per-section (green/red inline review) on each page.
+> > Per-item collaborator review: changed scenes/beats/characters/locations now show an EDITED/NEW badge right on the card, with the old (red strikethrough) vs new (green) content and Accept / Decline buttons inline. Declining sends the change back to the originator, who sees a 'Declined by your collaborator' panel with Force (re-apply) or Remove (accept the decline).
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b61)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b62)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
