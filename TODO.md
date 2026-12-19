@@ -147,6 +147,20 @@
 - [ ] VERIFY live: B adds a note → A's badge lights within 10s → A
       opens Notes page → reads → makes change → closes note.
 
+### R14. Version/build model + edit lock — DONE b84
+- [x] `CollabVersionInfo` (Support/CollabVersion.swift): version, build,
+      archivedBuilds, edit lock (holder + 60s heartbeat). Rides online
+      in the payload under `versionInfo`; merged every poll cycle.
+- [x] Every save bumps the BUILD (v1 b1 → b2 → b3…).
+- [x] OWNER-ONLY "Bump Version": archives all builds (restorable via
+      ArchivedBuildsSheet) and resets to v(n+1) b1.
+- [x] Edit lock: "Open for Edit" claims it; while held by someone else
+      the other user is read-only; stale locks (>60s) auto-release.
+- [x] `CollabVersionBar` at the top of every collaborated project page.
+- [ ] VERIFY live: A creates → v1 b1; B saves → v1 b2; A bumps → v2 b1
+      with b1 archived; B tries to edit while A holds the lock →
+      read-only.
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).
