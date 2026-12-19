@@ -84,6 +84,14 @@
       a save panel (creator can keep a local archive).
 - [ ] VERIFY live: download a project → JSON file matches the online copy.
 
+### R9. Reset (true start-over) — DONE b73
+- [x] "Reset" button in Change History footer: restores the project to
+      its ORIGINAL baseline snapshot, wipes change records, collaborator
+      declines, and the item history archive (`wipeCollabState`).
+- [x] Unlike "Clear Changes" (list-only, re-records on next differing
+      save), Reset makes the baseline the single source of truth again —
+      the changes stay gone.
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).
