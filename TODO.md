@@ -84,7 +84,7 @@
       a save panel (creator can keep a local archive).
 - [ ] VERIFY live: download a project → JSON file matches the online copy.
 
-### R9. Reset (true start-over) — DONE b73, fixed b74
+### R9. Reset (true start-over) — DONE b73, fixed b74 + b75
 - [x] "Reset" button in Change History footer: restores the project to
       its ORIGINAL baseline snapshot, wipes change records, collaborator
       declines, and the item history archive (`wipeCollabState`).
@@ -92,6 +92,10 @@
       (`reanchorBaseline`) — previously the baseline still held the
       pre-reset state, so the next save diffed against it and re-recorded
       ALL the previous changes ("they all came back").
+- [x] b75 FIX: push the reset content UP (`pushResetState`) so user B's
+      poll sees it — previously the server still held user A's pre-reset
+      payload, so B's bell/diff view kept showing all the previous
+      changes.
 
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
