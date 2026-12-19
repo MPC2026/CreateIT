@@ -114,6 +114,17 @@
 - [x] All history/changes saved ONLINE in the project payload (server DB).
 - [x] Dynamic: poll interval cut 30s → 10s so notifications appear fast.
 
+### R11. History-never-clears fix — DONE b79
+- [x] ROOT CAUSE: (1) encodePayload OMITTED declines/itemHistory when
+      empty → a cleared state never reached the server. (2) mergeServer*
+      were APPEND-ONLY → old entries survived on the other computer
+      forever.
+- [x] FIX: pushes ALWAYS ship both keys (empty arrays overwrite the
+      server copy); merges REPLACE local with the server copy (server is
+      authoritative). Clear/Reset on either computer now clears BOTH.
+- [ ] VERIFY live: A clears → B's history empties within 10s; B clears →
+      A's history empties within 10s.
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).
