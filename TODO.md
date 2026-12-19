@@ -56,8 +56,20 @@
       `localBeatTitle` from BeatLibrary) instead of the raw key
       ("themeStated" → "Theme Stated") — notification points at the
       right place.
-- [ ] VERIFY live: A edits scene → B sees dot on the SCENE card (not
-      beat); A's own disagreed edits show PENDING + Force/Remove.
+
+### R6. Simplified flow: banner + NOTES history — DONE b70
+- [x] `CollabNotificationBanner`: Apple-style banner top-right when a
+      collaborator changes the open project; "Review" jumps to the
+      first changed page.
+- [x] `ItemHistoryEntry` archive per item ("sync.history.<remoteID>"):
+      every Agree/Disagree decision recorded with old/new + who decided.
+- [x] `CollabNotesButton` + `ItemHistorySheet`: NOTES icon on cards with
+      history (scene/beat/entity); no history → no icon.
+- [x] History ships in the payload (`itemHistory` key) and merges on
+      poll (`mergeServerItemHistory`) so both users share the archive.
+- [ ] VERIFY live: A edits → B gets banner → B clicks card → Agree/
+      Disagree → A sees NOTES icon on the card with the decision in
+      history.
 
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
