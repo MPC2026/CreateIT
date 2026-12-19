@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b75**
+> **CreateIT v4.0b76**
 >
 > *Published December 19, 2026*
 >
-> > Reset fix (other side): after Reset, the reset content is now PUSHED to the server so the collaborator's next poll sees it. Previously user A reset locally but the server still held the pre-reset payload — so user B's bell/diff view kept showing all the previous changes. Now both users see the reset state.
+> > Bell fix: after Reset/Clear, the last-seen content hash is re-anchored to the pushed content. Previously the next poll compared the freshly pushed content against the OLD hash, re-flagged it as a collaborator change, and lit the bell back up. Now the bell stays clear after a reset.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b75)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b76)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
