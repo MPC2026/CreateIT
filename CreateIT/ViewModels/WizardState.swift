@@ -386,18 +386,23 @@ final class WizardState: ObservableObject {
         retitleGenericScenes()
     }
 
-    /// Replaces generic "Scene N" titles with the global display number.
-    /// Only touches titles that are still generic — user-written titles
-    /// are left alone.
+    /// Replaces generic "Scene N" titles with "BEAT TITLE — Scene N"
+    /// where N is the GLOBAL display number (continuous 1..50+ across all
+    /// beats). Only touches titles that are still generic — user-written
+    /// titles are left alone.
     func retitleGenericScenes() {
         for index in scenes.indices {
             let trimmed = scenes[index].title.trimmingCharacters(in: .whitespacesAndNewlines)
             let isGeneric = trimmed.isEmpty
                 || trimmed == "New Scene"
                 || trimmed.range(of: "^Scene \\d+$", options: .regularExpression) != nil
+                || trimmed.range(of: "^.+ — Scene \\d+$", options: .regularExpression) != nil
             guard isGeneric else { continue }
             let displayNumber = displaySceneNumber(for: scenes[index].id)
-            scenes[index].title = "Scene \(displayNumber)"
+            let beatTitle = scenes[index].beatKey.flatMap { key in
+                beats.first(where: { $0.key == key })?.title
+            } ?? "Scene"
+            scenes[index].title = "\(beatTitle) — Scene \(displayNumber)"
         }
     }
 
