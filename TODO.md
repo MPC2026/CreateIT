@@ -47,6 +47,18 @@
 ### R4. Release hygiene — DONE b68
 - [x] v4.0b68 published.
 
+### R5. Save + notification-location fixes — DONE b69
+- [x] Scene edit window + beat detail sheet now call
+      `templateLibrary.saveCurrent(from: wizard)` on Save → immediate
+      persist + auto-push. Previously memory-only; the debounced
+      auto-save could miss the edit ("no change was saved").
+- [x] Beat change notifications use the beat's real title (via
+      `localBeatTitle` from BeatLibrary) instead of the raw key
+      ("themeStated" → "Theme Stated") — notification points at the
+      right place.
+- [ ] VERIFY live: A edits scene → B sees dot on the SCENE card (not
+      beat); A's own disagreed edits show PENDING + Force/Remove.
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).
