@@ -348,6 +348,14 @@ final class ProjectSyncStore: ObservableObject {
                let declineArray = try? JSONSerialization.jsonObject(with: declineData) as? [[String: Any]] {
                 dict["declines"] = declineArray
             }
+            // Ship the item decision history too so BOTH users keep the
+            // same NOTES archive.
+            let history = loadItemHistory(remoteID: remoteID)
+            if !history.isEmpty,
+               let historyData = try? declineEncoder.encode(history),
+               let historyArray = try? JSONSerialization.jsonObject(with: historyData) as? [[String: Any]] {
+                dict["itemHistory"] = historyArray
+            }
         }
         return dict
     }
@@ -560,6 +568,8 @@ final class ProjectSyncStore: ObservableObject {
                         // (their "keep mine" on my edit) so the originator
                         // sees Force / Remove options.
                         mergeServerDeclines(remoteID: remote.id, payload: full.payload)
+                        // Merge the shared item decision history (NOTES).
+                        mergeServerItemHistory(remoteID: remote.id, payload: full.payload)
                     }
                 }
             }

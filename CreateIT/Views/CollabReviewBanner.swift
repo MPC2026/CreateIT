@@ -237,6 +237,185 @@ struct DeclinedChangesPanel: View {
     }
 }
 
+/// Apple-style notification banner shown at the top-right when a
+/// collaborator changes something on the open project. "Review" jumps to
+/// the first changed page.
+struct CollabNotificationBanner: View {
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var wizard: WizardState
+    @EnvironmentObject private var library: TemplateLibraryStore
+    @EnvironmentObject private var sync: ProjectSyncStore
+
+    var body: some View {
+        let changes = sync.itemChangesForOpenProject()
+        if !changes.isEmpty {
+            let count = changes.count
+            HStack(spacing: 10) {
+                Image(systemName: "person.2.fill")
+                    .font(.system(size: settings.scaled(13)))
+                    .foregroundStyle(.orange)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Collaborator change\(count == 1 ? "" : "s")")
+                        .font(.system(size: settings.scaled(12), weight: .semibold))
+                        .foregroundStyle(.white)
+                    Text(count == 1
+                         ? "1 item changed — open it to review"
+                         : "\(count) items changed — open them to review")
+                        .font(.system(size: settings.scaled(10)))
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+                Spacer(minLength: 8)
+                Button("Review") {
+                    let pages = sync.changedPagesForOpenProject
+                    if pages.contains(.outline) {
+                        wizard.go(to: .outline)
+                    } else if pages.contains(.template) {
+                        wizard.go(to: .template)
+                    } else if pages.contains(.plot) {
+                        wizard.go(to: .plot)
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(.black.opacity(0.88)))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Color.orange.opacity(0.4)))
+            .padding(.top, 54)
+            .padding(.trailing, 16)
+            .transition(.move(edge: .top).combined(with: .opacity))
+        }
+    }
+}
+
+/// A small NOTES icon shown on a card's top-right corner when the item
+/// has decision history (an agreed or disagreed change). Tapping opens
+/// the item's history archive. No history → no icon.
+struct CollabNotesButton: View {
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var library: TemplateLibraryStore
+    @EnvironmentObject private var sync: ProjectSyncStore
+
+    let itemKey: String
+    @State private var showHistory = false
+
+    var body: some View {
+        Button {
+            showHistory = true
+        } label: {
+            Image(systemName: "note.text")
+                .font(.system(size: settings.scaled(9)))
+                .foregroundStyle(.secondary)
+                .padding(3)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Change history for this item")
+        .sheet(isPresented: $showHistory) {
+            ItemHistorySheet(itemKey: itemKey)
+        }
+    }
+}
+
+/// The per-item history archive sheet — every agreed/disagreed decision
+/// on this item, newest first.
+struct ItemHistorySheet: View {
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var library: TemplateLibraryStore
+    @EnvironmentObject private var sync: ProjectSyncStore
+    @Environment(\.dismiss) private var dismiss
+
+    let itemKey: String
+
+    private var remoteID: Int? {
+        library.selectedTemplateID.flatMap { sync.remoteID(for: $0) }
+    }
+
+    private var entries: [ProjectSyncStore.ItemHistoryEntry] {
+        guard let remoteID else { return [] }
+        return sync.itemHistory(forItem: itemKey, remoteID: remoteID)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: "note.text")
+                    .font(.title3)
+                    .foregroundStyle(.tint)
+                Text("Change History")
+                    .font(.title3.weight(.bold))
+                Spacer()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+
+            if entries.isEmpty {
+                Spacer()
+                Text("No changes recorded for this item yet.")
+                    .font(.system(size: settings.scaled(11)))
+                    .foregroundStyle(.secondary)
+                Spacer()
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(entries) { entry in
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack(spacing: 6) {
+                                    Text(entry.decision == "agree" ? "AGREED" : "DISAGREED")
+                                        .font(.system(size: settings.scaled(8), weight: .heavy))
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(Capsule().fill(
+                                            entry.decision == "agree"
+                                                ? Color.green.opacity(0.18)
+                                                : Color.orange.opacity(0.18)))
+                                        .foregroundStyle(entry.decision == "agree" ? .green : .orange)
+                                    Text("by \(entry.decidedBy)")
+                                        .font(.system(size: settings.scaled(9)))
+                                        .foregroundStyle(.secondary)
+                                    Spacer(minLength: 0)
+                                    Text(entry.decidedAt.formatted(date: .abbreviated, time: .shortened))
+                                        .font(.system(size: settings.scaled(9)))
+                                        .foregroundStyle(.tertiary)
+                                }
+                                if !entry.oldText.isEmpty {
+                                    Text(entry.oldText)
+                                        .font(.system(size: settings.scaled(10)))
+                                        .strikethrough(color: .red)
+                                        .foregroundStyle(.red.opacity(0.8))
+                                        .lineLimit(3)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                Text(entry.newText.isEmpty ? "(removed)" : entry.newText)
+                                    .font(.system(size: settings.scaled(10)))
+                                    .foregroundStyle(.green)
+                                    .lineLimit(3)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .padding(9)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .fill(Color(nsColor: .controlBackgroundColor)))
+                        }
+                    }
+                }
+            }
+        }
+        .padding(18)
+        .frame(minWidth: 460, idealWidth: 540, minHeight: 340, idealHeight: 440)
+    }
+}
+
 /// A small orange dot badge shown on a card when a collaborator changed it.
 struct CollabChangeBadge: View {
     @EnvironmentObject private var settings: AppSettings

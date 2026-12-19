@@ -274,6 +274,12 @@ extension ProjectSyncStore {
             break
         }
 
+        // Archive the decision in the item's history (NOTES icon).
+        recordItemHistory(change, decision: "agree",
+                          changedBy: "Collaborator",
+                          decidedBy: account?.user?.name ?? "You",
+                          remoteID: remoteID)
+
         // Reload the open wizard so the change is visible.
         if let wizard, let updated = library.template(withID: localID) {
             library.open(updated, into: wizard)
@@ -312,6 +318,12 @@ extension ProjectSyncStore {
 
         // Record the decline for the originator's review UI.
         recordDecline(projectID: remoteID, change: change)
+
+        // Archive the decision in the item's history (NOTES icon).
+        recordItemHistory(change, decision: "disagree",
+                          changedBy: "Collaborator",
+                          decidedBy: account?.user?.name ?? "You",
+                          remoteID: remoteID)
 
         // Drop the declined item from the pending remote payload so the
         // card's badge + Accept/Decline strip disappear right away.
@@ -713,6 +725,89 @@ extension ProjectSyncStore {
             declines[index].resolved = true
             declines[index].resolution = resolution
             saveDeclines(declines, remoteID: remoteID)
+        }
+    }
+}
+
+// MARK: - Per-item decision history (the NOTES archive)
+
+extension ProjectSyncStore {
+    /// One resolved decision on an item — the permanent history entry
+    /// shown behind the NOTES icon on each card.
+    struct ItemHistoryEntry: Codable, Identifiable {
+        var id: String { "\(section):\(itemKey):\(decidedAt.timeIntervalSince1970)" }
+        var section: String
+        var itemKey: String
+        var itemLabel: String
+        var oldText: String
+        var newText: String
+        /// "agree" or "disagree" — the decision that was made.
+        var decision: String
+        /// Who made the original change.
+        var changedBy: String
+        /// Who decided (agree/disagree).
+        var decidedBy: String
+        var decidedAt: Date
+    }
+
+    private func historyKey(_ remoteID: Int) -> String { "sync.history.\(remoteID)" }
+
+    /// Appends a resolved decision to the item's history archive.
+    func recordItemHistory(_ change: CollabItemChange, decision: String,
+                           changedBy: String, decidedBy: String, remoteID: Int) {
+        var history = loadItemHistory(remoteID: remoteID)
+        let entry = ItemHistoryEntry(
+            section: change.section.rawValue,
+            itemKey: change.itemKey,
+            itemLabel: change.itemLabel,
+            oldText: change.oldText,
+            newText: change.newText,
+            decision: decision,
+            changedBy: changedBy,
+            decidedBy: decidedBy,
+            decidedAt: .now)
+        history.insert(entry, at: 0)
+        if let data = try? declineEncoder.encode(history) {
+            defaults.set(data, forKey: historyKey(remoteID))
+        }
+    }
+
+    func loadItemHistory(remoteID: Int) -> [ItemHistoryEntry] {
+        guard let data = defaults.data(forKey: historyKey(remoteID)),
+              let decoded = try? declineDecoder.decode([ItemHistoryEntry].self, from: data) else {
+            return []
+        }
+        return decoded
+    }
+
+    /// History entries for ONE item (scene UUID / beat key / entity name).
+    func itemHistory(forItem key: String, remoteID: Int) -> [ItemHistoryEntry] {
+        loadItemHistory(remoteID: remoteID).filter { $0.itemKey == key }
+    }
+
+    /// Whether an item has ANY history (drives the NOTES icon).
+    func hasItemHistory(forItem key: String, remoteID: Int) -> Bool {
+        !itemHistory(forItem: key, remoteID: remoteID).isEmpty
+    }
+
+    /// Merges history entries that arrived from the SERVER payload so both
+    /// users keep the same archive. Only appends entries not already local.
+    func mergeServerItemHistory(remoteID: Int, payload: [String: AnyJSON]?) {
+        guard let historyJSON = payload?["itemHistory"]?.arrayValue else { return }
+        guard let data = try? declineEncoder.encode(historyJSON),
+              let arr = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return }
+        var local = loadItemHistory(remoteID: remoteID)
+        let existingIDs = Set(local.map(\.id))
+        for dict in arr {
+            if let entry = try? JSONDecoder().decode(ItemHistoryEntry.self,
+                                                      from: JSONSerialization.data(withJSONObject: dict)),
+               !existingIDs.contains(entry.id) {
+                local.append(entry)
+            }
+        }
+        local.sort { $0.decidedAt > $1.decidedAt }
+        if let data = try? declineEncoder.encode(local) {
+            defaults.set(data, forKey: historyKey(remoteID))
         }
     }
 }

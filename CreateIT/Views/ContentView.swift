@@ -23,6 +23,7 @@ struct ContentView: View {
     @EnvironmentObject private var updates: GitHubUpdateService
     @EnvironmentObject private var templateLibrary: TemplateLibraryStore
     @EnvironmentObject private var appSettings: AppSettings
+    @EnvironmentObject private var sync: ProjectSyncStore
     @State private var showAISettings = false
     @State private var showAppSettings = false
     @State private var showUpdates = false
@@ -36,6 +37,13 @@ struct ContentView: View {
     @State private var outlineScrollTargetBeatKey: String?
     /// Temporarily suppresses change detection while a project is loading.
     @State private var suppressUnsavedAlert = false
+
+    /// Animation key for the collaborator notification banner — a simple
+    /// String so the compiler doesn't choke on the nested optional chain.
+    private var collabBannerKey: String {
+        guard let remote = sync.pendingRemoteForOpenProject else { return "none" }
+        return "\(remote.template.updatedAt.timeIntervalSince1970)"
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -82,60 +90,15 @@ struct ContentView: View {
             StoryEntitiesView()
         }
         .overlay(alignment: .bottom) {
-            VStack(spacing: 8) {
-                // Update announcement — shown automatically when a background
-                // check finds a newer release.
-                if let announcement = updates.pendingUpdateAnnouncement {
-                    HStack(spacing: 10) {
-                        Image(systemName: "arrow.down.circle.fill")
-                            .font(.system(size: settings.scaled(14), weight: .semibold))
-                            .foregroundStyle(.orange)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Update available: \(announcement.tagName)")
-                                .font(.system(size: settings.scaled(12), weight: .semibold))
-                            Text("You're on \(AppInfo.displayVersion). Open Updates to install.")
-                                .font(.system(size: settings.scaled(10)))
-                                .foregroundStyle(.secondary)
-                        }
-                        Button("View") {
-                            updates.consumeUpdateAnnouncement()
-                            showUpdates = true
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.small)
-                        Button {
-                            updates.consumeUpdateAnnouncement()
-                        } label: {
-                            Image(systemName: "xmark")
-                                .font(.system(size: settings.scaled(10), weight: .semibold))
-                                .foregroundStyle(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(.black.opacity(0.88)))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(Color.orange.opacity(0.4)))
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-
-                if showProjectLoadedToast {
-                    Text("Loaded \(loadedProjectTitle)")
-                        .font(.system(size: settings.scaled(12), weight: .medium))
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .background(Capsule().fill(.black.opacity(0.84)))
-                        .foregroundStyle(.white)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-            }
-            .padding(.bottom, 14)
+            bottomOverlayContent
         }
         .animation(.easeInOut(duration: 0.24), value: updates.pendingUpdateAnnouncement?.tagName)
+        // Apple-style notification banner — slides in at the top-right
+        // when a collaborator changes something on the open project.
+        .overlay(alignment: .topTrailing) {
+            CollabNotificationBanner()
+        }
+        .animation(.easeInOut(duration: 0.25), value: collabBannerKey)
         .onChange(of: templateLibrary.projectOpenToken) { _, _ in
             guard let template = templateLibrary.selectedTemplate else { return }
             loadedProjectTitle = template.displayTitle
@@ -418,6 +381,65 @@ struct ContentView: View {
         .padding(.horizontal, expanded ? 4 : 2)
         .padding(.top, expanded ? 2 : 0)
         .padding(.bottom, expanded ? 4 : 0)
+    }
+
+    /// The bottom overlay: update announcement + project-loaded toast.
+    /// Extracted into its own computed property so the compiler can
+    /// type-check the body in reasonable time.
+    @ViewBuilder
+    private var bottomOverlayContent: some View {
+        VStack(spacing: 8) {
+            // Update announcement — shown automatically when a background
+            // check finds a newer release.
+            if let announcement = updates.pendingUpdateAnnouncement {
+                HStack(spacing: 10) {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .font(.system(size: settings.scaled(14), weight: .semibold))
+                        .foregroundStyle(.orange)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Update available: \(announcement.tagName)")
+                            .font(.system(size: settings.scaled(12), weight: .semibold))
+                        Text("You're on \(AppInfo.displayVersion). Open Updates to install.")
+                            .font(.system(size: settings.scaled(10)))
+                            .foregroundStyle(.secondary)
+                    }
+                    Button("View") {
+                        updates.consumeUpdateAnnouncement()
+                        showUpdates = true
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                    Button {
+                        updates.consumeUpdateAnnouncement()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: settings.scaled(10), weight: .semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(.black.opacity(0.88)))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Color.orange.opacity(0.4)))
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+
+            if showProjectLoadedToast {
+                Text("Loaded \(loadedProjectTitle)")
+                    .font(.system(size: settings.scaled(12), weight: .medium))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(Capsule().fill(.black.opacity(0.84)))
+                    .foregroundStyle(.white)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .padding(.bottom, 14)
     }
 
     private var mainContent: some View {
