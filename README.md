@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b73**
+> **CreateIT v4.0b74**
 >
 > *Published December 19, 2026*
 >
-> > New RESET button in Change History: a true start-over. Restores the project to its ORIGINAL baseline state and wipes everything accumulated on top — change records, collaborator declines, and the item history archive. Unlike 'Clear Changes' (which only empties the list and lets the next differing save re-record), Reset makes the baseline the single source of truth again so the changes stay gone.
+> > Reset fix: after Reset, the baseline is now re-anchored to the post-reset content. Previously the baseline still held the pre-reset state, so the next save diffed against it and re-recorded ALL the previous changes ('they all came back'). Now Reset is a true start-over — the changes stay gone.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b73)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b74)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
