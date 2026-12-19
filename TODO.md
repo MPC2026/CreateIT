@@ -231,13 +231,16 @@
       so the poll doesn't re-flag it. Every save now visibly bumps the
       build (v1 b1 → b2 → b3…).
 
-### R21. Edit mode (read-only by default) — DONE b97
+### R21. Edit mode (read-only by default) — DONE b97, extended b99
 - [x] `collab.editMode` @AppStorage. Collaborated projects open
       READ-ONLY (dimmed, hit-testing off). Click EDIT in the version bar
       to make changes (saves live); Done Editing / Save returns to
       read-only and releases the lock.
-- [x] Local-only projects stay fully editable.
-- [x] Kills the constant sync churn while just reading.
+- [x] b99: extended to ALL projects — local-only projects are also
+      read-only until Edit is clicked. The bar shows for every project.
+- [x] b99: "Save & Done" saves + returns to read-only (build bumps).
+- [x] b99: single-request push (was two) + 20s poll — kills the
+      "constantly loading" feel.
 
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
