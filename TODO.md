@@ -203,6 +203,8 @@
 - [x] b92: the scene edit NSWindow inherited the SYSTEM dark mode and
       stayed dark regardless of the Settings choice. Its `appearance` now
       follows `settings.nightMode` (.aqua / .darkAqua).
+- [x] b93: Settings footer — Cancel (left) + Done ✓ (right) replaces the
+      top-right X. Settings still save live.
 
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
