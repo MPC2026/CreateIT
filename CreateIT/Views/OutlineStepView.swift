@@ -1660,6 +1660,10 @@ struct OutlineStepView: View {
         window.isReleasedWhenClosed = false
         window.level = .normal
         window.collectionBehavior = [.moveToActiveSpace]
+        // Follow the APP's night-mode setting, not the system appearance —
+        // the standalone NSWindow inherited the system dark mode and stayed
+        // dark even when the user chose Day in Settings.
+        window.appearance = NSAppearance(named: settings.nightMode ? .darkAqua : .aqua)
 
         let hosting = NSHostingController(rootView:
             EditSceneView(scene: scene) { updatedScene in
