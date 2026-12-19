@@ -650,7 +650,11 @@ struct ContentView: View {
             if sync.openProjectRemoteID != nil {
                 CollabVersionBar()
             }
+            // Collaborated projects are READ-ONLY unless the user clicked
+            // Edit. Local-only projects are always editable.
             stepBody
+                .allowsHitTesting(sync.openProjectRemoteID == nil || settings.collabEditMode)
+                .opacity(sync.openProjectRemoteID != nil && !settings.collabEditMode ? 0.85 : 1)
         }
     }
 

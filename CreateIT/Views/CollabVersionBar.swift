@@ -21,6 +21,7 @@ struct CollabVersionBar: View {
         let lockedByOther = sync.editLockedByOther(remoteID: remoteID)
         let heldByMe = sync.editLockHeldByMe(remoteID: remoteID)
         let isOwner = sync.isOwnerOfOpenProject()
+        let editing = settings.collabEditMode
 
         return AnyView(
             HStack(spacing: 8) {
@@ -32,25 +33,24 @@ struct CollabVersionBar: View {
                     .font(.system(size: settings.scaled(11), weight: .bold, design: .rounded))
                     .foregroundStyle(.primary)
 
-                // Edit lock state.
-                if lockedByOther {
-                    Label("Editing: \(info.editLockByName ?? "collaborator")",
+                // Mode state.
+                if editing {
+                    Label("EDITING — changes save live", systemImage: "pencil")
+                        .font(.system(size: settings.scaled(9), weight: .medium))
+                        .foregroundStyle(.green)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(Color.green.opacity(0.14)))
+                } else if lockedByOther {
+                    Label("Read-only — \(info.editLockByName ?? "collaborator") is editing",
                           systemImage: "lock.fill")
                         .font(.system(size: settings.scaled(9), weight: .medium))
                         .foregroundStyle(.orange)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
                         .background(Capsule().fill(Color.orange.opacity(0.14)))
-                } else if heldByMe {
-                    Label("You're editing", systemImage: "pencil")
-                        .font(.system(size: settings.scaled(9), weight: .medium))
-                        .foregroundStyle(.green)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3)
-                        .background(Capsule().fill(Color.green.opacity(0.14)))
                 } else {
-                    // Nobody holds the lock — anyone can claim it.
-                    Label("Open for edit to make changes", systemImage: "lock.open")
+                    Label("Read-only", systemImage: "lock.open")
                         .font(.system(size: settings.scaled(9)))
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 7)
@@ -60,25 +60,34 @@ struct CollabVersionBar: View {
 
                 Spacer(minLength: 4)
 
-                // Open / Close for edit.
-                if lockedByOther {
-                    Text("Read-only while \(info.editLockByName ?? "they") edit")
+                // Edit toggle — the ONLY way into edit mode. Clicking Edit
+                // claims the lock; Save (or Close for Edit) returns to
+                // read-only and releases it.
+                if editing {
+                    Button {
+                        settings.collabEditMode = false
+                        sync.releaseEditLock(remoteID: remoteID)
+                    } label: {
+                        Label("Done Editing", systemImage: "checkmark.circle")
+                            .font(.system(size: settings.scaled(9)))
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                } else if lockedByOther {
+                    Text("Wait for \(info.editLockByName ?? "them") to finish")
                         .font(.system(size: settings.scaled(9)))
                         .foregroundStyle(.secondary)
                 } else {
                     Button {
-                        if heldByMe {
-                            sync.releaseEditLock(remoteID: remoteID)
-                        } else {
-                            sync.claimEditLock(remoteID: remoteID)
-                        }
+                        settings.collabEditMode = true
+                        sync.claimEditLock(remoteID: remoteID)
                     } label: {
-                        Label(heldByMe ? "Close for Edit" : "Open for Edit",
-                              systemImage: heldByMe ? "pencil.slash" : "pencil.circle")
+                        Label("Edit", systemImage: "pencil.circle")
                             .font(.system(size: settings.scaled(9)))
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
+                    .help("Make changes — Save returns to read-only")
                 }
 
                 // Owner-only version bump.

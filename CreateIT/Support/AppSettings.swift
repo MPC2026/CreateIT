@@ -32,6 +32,12 @@ final class AppSettings: ObservableObject {
     /// choice survives relaunches. Default: light.
     @AppStorage("app.nightMode") var nightMode: Bool = false
 
+    /// EDIT MODE for collaborated projects. Collaborated projects open
+    /// READ-ONLY by default; the user clicks "Edit" to make changes, and
+    /// clicking Save returns to read-only. Local-only projects are always
+    /// editable (this flag is ignored for them).
+    @AppStorage("collab.editMode") var collabEditMode: Bool = false
+
     static let minScale = 0.85
     static let maxScale = 1.6
 
