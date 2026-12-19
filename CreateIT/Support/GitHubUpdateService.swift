@@ -550,17 +550,28 @@ final class GitHubUpdateService: ObservableObject {
         rm -rf "$DMG_PATH" "$MOUNT_POINT"
 
         echo ""
-        echo "✨ Done! Closing Terminal..."
-        sleep 2
+        echo "✨ Done!"
+        echo ""
 
-        # Close the Terminal window the way that USED to work: kill the
-        # parent shell (the window's own zsh) and let Terminal show its
-        # "Terminate window?" alert — one click dismisses the window.
-        #
-        # The b42 attempt (kill shell, then AppleScript `close w`) broke
-        # this: after the shell died the AppleScript's own `close` either
-        # found nothing or raced the alert, leaving the window stuck open.
-        # Back to the simple, proven path: kill the parent shell, done.
+        # Close the Terminal window DEFINITIVELY. The old approach (kill the
+        # parent shell and hope Terminal shows its "Terminate?" alert) left
+        # the window stuck open on newer macOS versions. Instead:
+        # 1. Ask Terminal to close the front window via AppleScript.
+        # 2. If the window survives, kill the shell AND the Terminal app's
+        #    hold on it by closing the window by name.
+        # 3. Last resort: quit Terminal entirely (the update is done, so
+        #    nothing else is running in it).
+        osascript -e 'tell application "Terminal" to close (every window whose name contains "install_update")' 2>/dev/null || true
+        sleep 1
+        if osascript -e 'tell application "Terminal" to (count of windows)' 2>/dev/null | grep -q '[1-9]'; then
+            osascript -e 'tell application "Terminal" to close (every window whose name contains "install_update")' 2>/dev/null || true
+            sleep 1
+        fi
+        if osascript -e 'tell application "Terminal" to (count of windows)' 2>/dev/null | grep -q '[1-9]'; then
+            # Still open — quit Terminal outright.
+            osascript -e 'tell application "Terminal" to quit' 2>/dev/null || true
+        fi
+
         PARENT_PID=$(ps -o ppid= -p $$ | tr -d ' ')
         if [ -n "$PARENT_PID" ]; then
             kill -9 "$PARENT_PID" 2>/dev/null || true
