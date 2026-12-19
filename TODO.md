@@ -66,6 +66,19 @@
       users are signed in and the project is LINKED (Synced badge) — the
       poll only fetches payload for linked projects newer than last pull.
 
+### T5. Sync root-cause fixes — DONE b63
+- [x] ROOT CAUSE #1: ContentView watched `wizard.scenes.count` only —
+      editing a scene's summary/title/scriptText never triggered
+      auto-save → never auto-pushed. Now watches the full `scenes` array
+      (+ selectedGenres).
+- [x] ROOT CAUSE #2: auto-push used `try?` — failures were invisible.
+      Now debounced (1.5s) and `lastPushError` shows in the sidebar.
+- [x] ROOT CAUSE #3: change detection relied solely on updated_at vs
+      lastPulled (clock skew between Macs breaks it). Added content-hash
+      fallback: push/pull record a hash; poll compares when updated_at
+      is missing or stale.
+- [ ] VERIFY live: both users on b63, edit on B → badge appears on A.
+
 ## Remaining tasks (archive)
 
 ### 1. API: finish pending-first registration deploy + test live — DONE 2026-12-17
