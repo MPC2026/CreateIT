@@ -184,6 +184,8 @@
 - [x] b87: b86 only renumbered at SEED time — existing projects kept
       stale titles. Now `normalizeSceneOutline()` (runs on every board
       interaction) also renumbers, so titles stay in sync everywhere.
+- [x] b88: titles now read "BEAT TITLE — Scene N" with CONTINUOUS global
+      numbering (1..50+) across all beats, per the user's request.
 
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
