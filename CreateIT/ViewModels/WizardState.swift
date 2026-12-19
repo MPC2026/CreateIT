@@ -409,6 +409,10 @@ final class WizardState: ObservableObject {
                 scenes[index].beatSceneNumber = counters[beatKey] ?? 1
             }
         }
+        // Keep generic "Scene N" titles in sync with the global display
+        // number — normalize runs on every board interaction (drag, add,
+        // delete), so titles stay correct without a separate renumber pass.
+        retitleGenericScenes()
     }
 
     func nextSceneNumber(for beatKey: String) -> Int {
