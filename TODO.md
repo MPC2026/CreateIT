@@ -96,6 +96,10 @@
       poll sees it — previously the server still held user A's pre-reset
       payload, so B's bell/diff view kept showing all the previous
       changes.
+- [x] b76 FIX: re-anchor the last-seen hash after the reset push
+      (`reanchorLastSeenHash`) — previously the next poll compared the
+      freshly pushed content against the OLD hash, re-flagged it as a
+      collaborator change, and lit the bell back up after Reset/Clear.
 
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
