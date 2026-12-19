@@ -65,9 +65,13 @@ struct PlotStepView: View {
 
     private var primaryColumn: some View {
         VStack(alignment: .leading, spacing: 18) {
-            // Collaborator change review — shown when the collaborator
-            // changed the plot/logline/title. Accept merges just this.
-            CollabReviewBanner(section: .plot)
+            HStack(spacing: 8) {
+                // Collaborator change review — shown when the collaborator
+                // changed the plot/logline/title. Accept merges just this.
+                CollabReviewBanner(section: .plot)
+                Spacer(minLength: 0)
+                CollabRefreshButton()
+            }
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Title")
