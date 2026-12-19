@@ -100,6 +100,10 @@
       (`reanchorLastSeenHash`) — previously the next poll compared the
       freshly pushed content against the OLD hash, re-flagged it as a
       collaborator change, and lit the bell back up after Reset/Clear.
+- [x] b77 FIX: `applyPayload` now clears the project's stale change
+      records + re-anchors the baseline on every pull — user B's history
+      no longer keeps showing user A's pre-reset changes (the records
+      lived only in each user's local UserDefaults).
 
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
