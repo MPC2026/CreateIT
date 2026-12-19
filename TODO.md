@@ -36,20 +36,16 @@
       check sidebar for orange push-error warning; check
       `defaults read com.createit.app | grep sync.` for link + hash keys.
 
-### R2. Plot-page change review (gap)
-- [ ] Plot/logline/title changes currently have NO card to click — the
-      header dot lights the Plot step but there's no in-page review.
-      Add a small "1 change" notice on the Plot page that opens a sheet
-      with the old/new diff + Agree/Disagree (reuse CollabItemReviewStrip
-      with section .plot).
+### R2. Plot-page change review — DONE b68
+- [x] Orange "Collaborator changed the plot — review" notice on the Plot
+      page opens `PlotChangeReviewSheet` with old/new diff + Agree/Disagree.
 
-### R3. Server cleanup
-- [ ] Delete deploy helpers left in public/: routecheck.php, dbcheck.php,
-      mkuser.php (key=1776). SFTP `rm` each (retry on auth flakiness).
+### R3. Server cleanup — DONE b68
+- [x] Deleted routecheck.php, dbcheck.php, mkuser.php, pendingcheck.php
+      from public/ (only favicon/index/robots remain).
 
-### R4. Release hygiene
-- [ ] After R1–R3: bump build, build, DMG, tag, publish (routine in
-      user memory: createit-release.md).
+### R4. Release hygiene — DONE b68
+- [x] v4.0b68 published.
 
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
