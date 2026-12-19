@@ -320,6 +320,13 @@ struct ChangeHistoryView: View {
             if let remoteID = sync.remoteID(for: id) {
                 sync.wipeCollabState(remoteID: remoteID)
             }
+            // 4. Re-anchor the baseline to the CURRENT content so the next
+            //    save doesn't re-record everything. Without this, the
+            //    baseline still held the pre-reset state and every save
+            //    diffed against it — "all the previous changes came back".
+            if let current = library.template(withID: id) {
+                tracker.reanchorBaseline(id, to: current)
+            }
         }
         dismiss()
     }
