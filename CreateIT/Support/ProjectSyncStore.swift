@@ -273,6 +273,17 @@ final class ProjectSyncStore: ObservableObject {
     private var autoPushTimer: DispatchWorkItem?
     @Published var lastPushError: String?
 
+    /// Per-page "Refresh" buttons call this: fetches the remote project
+    /// list + full content for linked projects and updates the red-light
+    /// set immediately, without waiting for the 30s poll.
+    @Published private(set) var isRefreshing = false
+
+    func refreshNow() async {
+        isRefreshing = true
+        defer { isRefreshing = false }
+        await checkForRemoteChanges()
+    }
+
     // MARK: - Content-hash fallback detection
 
     /// A short hash of a project's content, stored per remote id so the
