@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b90**
+> **CreateIT v4.0b91**
 >
 > *Published December 19, 2026*
 >
-> > Night mode: a new toggle in Settings → Appearance switches the ENTIRE app between light and dark — including the scene edit window that was rendering dark. The choice persists across relaunches. Default stays light.
+> > Night mode readability fix: the BrandPalette now has dark variants — dark backgrounds, white-tint surfaces and borders — applied across the header, sidebar, scene lanes, and cards, so text is readable in night mode. The scene edit window follows the app's color scheme instead of staying dark.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b90)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b91)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
