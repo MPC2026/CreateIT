@@ -100,9 +100,17 @@
       pending changes (`changedPagesForOpenProject`).
 - [x] Removed top-of-page CollabReviewBanner + per-card refresh icons —
       review appears ONLY on the affected card.
-- [ ] VERIFY live: B edits → A sees dot on the page + card-only review →
-      A declines → card clears instantly → B's decline panel shows
-      Force/Remove.
+
+### T9. Notification-style review — DONE b67
+- [x] Cards show ONLY a small orange corner dot (Apple badge style) —
+      no inline diff on scene/beat/entity cards.
+- [x] Clicking the card opens the edit window (scene window / beat sheet)
+      which reveals the collaborator's change INSIDE with Agree/Disagree.
+- [x] Accept/Decline renamed to AGREE/DISAGREE everywhere.
+- [x] Originator of a disagreed edit sees PENDING badge + Force/Remove.
+- [ ] VERIFY live: B edits scene 3 → A sees dot on scene 3 card → A
+      clicks → edit window shows change → Agree/Disagree → B sees
+      PENDING + Force/Remove.
 
 ## Remaining tasks (archive)
 
