@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b87**
+> **CreateIT v4.0b88**
 >
 > *Published December 19, 2026*
 >
-> > Scene titles stay correct: b86 only renumbered titles at seed time, so existing projects kept their stale per-beat titles. Now normalizeSceneOutline() — which runs on every board interaction (drag, add, delete, open) — also renumbers generic 'Scene N' titles to the global display number. Every scene card and edit window shows the matching number. User-written titles are untouched.
+> > Scene titles now read 'BEAT TITLE — Scene N' (e.g. 'Catalyst — Scene 7') with CONTINUOUS global numbering across all beats (1, 2, 3 … 50+), instead of the per-beat number that restarted at 1. Titles auto-update on every board interaction; user-written titles are untouched.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b87)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b88)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
