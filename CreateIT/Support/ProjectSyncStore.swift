@@ -494,6 +494,22 @@ final class ProjectSyncStore: ObservableObject {
         return found
     }
 
+    /// Applies a freshly fetched remote project into the local library +
+    /// wizard. Used by the poll's auto-pull path.
+    private func applyRemoteContent(_ remote: APIProject) {
+        guard let payload = remote.payload else {
+            applyFlatColumns(remote, localID: localIDForRemote(remote.id))
+            return
+        }
+        let data = try? JSONEncoder().encode(payload)
+        guard let data else { return }
+        guard var decoded = decodePayload(data) else { return }
+        if let localID = localIDForRemote(remote.id) {
+            decoded.template = withLocalID(decoded.template, localID)
+        }
+        applyPayload(decoded, remote: remote)
+    }
+
     private func applyPayload(_ payload: PullPayload, remote: APIProject) {
         guard let library else { return }
         let localID = payload.template.id
@@ -652,6 +668,15 @@ final class ProjectSyncStore: ObservableObject {
                     changed.insert(remote.id)
                     contents[remote.id] = full
                     defaults.set(remoteHash, forKey: lastSeenHashKey(remote.id))
+
+                    // AUTO-PULL: apply the remote content into the local
+                    // library + wizard immediately. Without this, the
+                    // banner kept showing the diff forever (the local copy
+                    // never caught up) AND the user's own edits echoed back
+                    // as "collaborator changes" — the back-and-forth loop.
+                    // The hash is already recorded, so this runs once per
+                    // genuine remote change.
+                    applyRemoteContent(full)
                 }
             }
             projectsNeedingPull = changed
