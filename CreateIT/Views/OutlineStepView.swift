@@ -71,13 +71,9 @@ struct OutlineStepView: View {
 
             sceneProgressBar
 
-            HStack(spacing: 8) {
-                // Collaborator change review — shown when the collaborator
-                // changed any scene. Accept merges just the scenes.
-                CollabReviewBanner(section: .scenes)
-                Spacer(minLength: 0)
-                CollabRefreshButton()
-            }
+            // Collaborator change review — shown when the collaborator
+            // changed any scene. Accept merges just the scenes.
+            CollabReviewBanner(section: .scenes)
 
             // Declined changes sent back by a collaborator — the originator
             // can Force (re-apply their edit) or Remove (keep the decline).
@@ -842,7 +838,6 @@ struct OutlineStepView: View {
                         CollabChangeBadge(change: collabChange)
                     }
                     Spacer(minLength: 0)
-                    CollabRefreshButton(compact: true)
                     // Delete button — only for scenes the user added (empty summary
                     // and generic title), so original seeded scenes can't be deleted here.
                     // Shows a confirmation alert before removing.
@@ -2083,13 +2078,10 @@ private struct StoryEntitiesList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 8) {
-                        // Collaborator change review — shown when the collaborator
-                        // changed characters or locations. Accept merges just this kind.
-                        CollabReviewBanner(section: kind == .character ? .characters : .locations)
-                        Spacer(minLength: 0)
-                        CollabRefreshButton()
-                    }
+            // Collaborator change review — shown when the collaborator
+            // changed characters or locations. Accept merges just this kind.
+            CollabReviewBanner(section: kind == .character ? .characters : .locations)
+
             // Action row.
             HStack(spacing: 10) {
                 Button {
