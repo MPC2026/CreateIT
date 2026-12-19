@@ -174,6 +174,14 @@
 - [ ] VERIFY live: A edits a scene → B sees the banner ONCE (not
       bouncing); B's own edits don't light A's banner.
 
+### R16. Scene title/number match — DONE b86
+- [x] Seeded generic "Scene N" titles used the PER-BEAT number (restarts
+      at 1 each beat) — a card numbered 7 could be titled "Scene 5".
+- [x] `retitleGenericScenes()` renumbers generic titles to the global
+      display number on every seed; user-written titles untouched.
+- [x] Edit window title placeholder now shows the same number as the
+      SCENE # header.
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).
