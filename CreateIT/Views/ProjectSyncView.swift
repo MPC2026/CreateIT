@@ -102,40 +102,9 @@ struct ProjectSyncView: View {
                 Text("This Mac")
                     .font(.system(size: settings.scaled(12), weight: .semibold))
                 Spacer()
-                Button {
-                    Task {
-                        if library.selectedTemplate != nil {
-                            library.saveCurrent(from: wizard)
-                        }
-                        await sync.pushSelected()
-                    }
-                } label: {
-                    Label("Push Current", systemImage: "arrow.up.circle")
-                        .font(.system(size: settings.scaled(10)))
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-                .disabled(library.selectedTemplate == nil || sync.isSyncing)
-
-                Button {
-                    Task { await sync.pushAll() }
-                } label: {
-                    Label("Push All", systemImage: "arrow.up.circle.fill")
-                        .font(.system(size: settings.scaled(10)))
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.small)
-                .disabled(library.templates.isEmpty || sync.isSyncing)
-
-                Button {
-                    Task { await sync.pullAll() }
-                } label: {
-                    Label("Pull All", systemImage: "arrow.down.circle.fill")
-                        .font(.system(size: settings.scaled(10)))
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-                .disabled(sync.remoteProjects.isEmpty || sync.isSyncing)
+                Text("Synced projects save automatically")
+                    .font(.system(size: settings.scaled(9)))
+                    .foregroundStyle(.tertiary)
             }
 
             if library.templates.isEmpty {
@@ -174,17 +143,6 @@ struct ProjectSyncView: View {
                     .font(.system(size: settings.scaled(9)))
                     .foregroundStyle(.secondary)
             }
-            Button {
-                Task {
-                    library.saveCurrent(from: wizard)
-                    _ = try? await sync.push(template)
-                }
-            } label: {
-                Image(systemName: "arrow.up.circle")
-            }
-            .buttonStyle(.borderless)
-            .help("Push this project")
-            .disabled(sync.isSyncing)
         }
         .padding(8)
         .background(
@@ -240,15 +198,11 @@ struct ProjectSyncView: View {
                 }
             }
             Spacer()
-            Button {
-                Task { await sync.pull(remoteID: remote.id) }
-            } label: {
-                Label("Pull", systemImage: "arrow.down.circle")
-                    .font(.system(size: settings.scaled(10)))
+            if sync.localID(forRemote: remote.id) != nil {
+                Label("Linked", systemImage: "link")
+                    .font(.system(size: settings.scaled(9)))
+                    .foregroundStyle(.green)
             }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
-            .disabled(sync.isSyncing)
         }
         .padding(8)
         .background(
