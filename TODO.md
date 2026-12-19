@@ -190,6 +190,13 @@
       already shows "Scene N") — no duplicate numbering. The beat-scene
       title appears only in the scene EDIT window.
 
+### R17. Night mode toggle — DONE b90
+- [x] `app.nightMode` @AppStorage in AppSettings; Settings → Appearance
+      toggle (sun/moon switch).
+- [x] CreateITApp applies `.preferredColorScheme(nightMode ? .dark : .light)`
+      app-wide — the scene edit window follows the whole-app theme.
+- [x] Persists across relaunches; default light.
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).
