@@ -79,6 +79,13 @@
       is missing or stale.
 - [ ] VERIFY live: both users on b63, edit on B → badge appears on A.
 
+### T6. Change History shows the actual changes — DONE b64
+- [x] Each ChangeRecord row now expands via `ChangeDetailList`: diffs the
+      record's snapshot against the previous snapshot (older record for the
+      same project) and lists every changed field/beat/scene with old
+      (red strikethrough) vs new (green).
+- [x] "1 pending" is no longer a bare count — the items are visible.
+
 ## Remaining tasks (archive)
 
 ### 1. API: finish pending-first registration deploy + test live — DONE 2026-12-17
