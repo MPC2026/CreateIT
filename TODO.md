@@ -86,6 +86,12 @@
       (red strikethrough) vs new (green).
 - [x] "1 pending" is no longer a bare count — the items are visible.
 
+### T7. Refresh buttons — DONE b65
+- [x] `CollabRefreshButton` (full + compact styles) calls
+      `sync.refreshNow()` → immediate `checkForRemoteChanges()`.
+- [x] Placed on: Plot page, Beats page, Scenes page, Characters/Locations
+      list, every beat card, every scene card.
+
 ## Remaining tasks (archive)
 
 ### 1. API: finish pending-first registration deploy + test live — DONE 2026-12-17
