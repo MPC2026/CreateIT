@@ -115,13 +115,16 @@ struct EditSceneView: View {
                     CollabItemReviewStrip(change: change)
                 }
 
-                // Title field
+                // Title field — the placeholder shows the SAME display
+                // number as the header ("SCENE # 7"), so an empty title
+                // no longer reads as a different scene ("Scene 5" while
+                // the header says 7).
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Title")
                         .font(.system(size: settings.scaled(11), weight: .semibold))
                         .foregroundStyle(.primary)
 
-                    TextField("Scene title", text: $title)
+                    TextField("Scene \(wizard.displaySceneNumber(for: scene.id))", text: $title)
                         .textFieldStyle(.roundedBorder)
                         .padding(.vertical, 8)
                 }
