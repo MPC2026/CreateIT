@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b95**
+> **CreateIT v4.0b96**
 >
 > *Published December 19, 2026*
 >
-> > The sync loop is closed: when the poll detects remote content differs, it now AUTO-PULLS it into the local library and reloads the open wizard immediately. Previously the poll only flagged the change — the local copy never caught up, so (1) the banner bounced back and forth (own edits echoed back as 'collaborator changes') and (2) user B never actually SAW user A's changes in the content. Now both users see each other's edits within one 10s poll cycle.
+> > Build bump fix: the build number was bumped AFTER the push body was encoded, so the server payload always carried the PREVIOUS build — 'no build bump'. Now the bump happens BEFORE encoding, the new body is pushed, and the hashes are re-recorded so the poll doesn't re-flag it. Every save now visibly bumps the build (v1 b1 → b2 → b3…).
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b95)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b96)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
