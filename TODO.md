@@ -206,6 +206,11 @@
 - [x] b93: Settings footer — Cancel (left) + Done ✓ (right) replaces the
       top-right X. Settings still save live.
 
+### R18. Update terminal close — DONE b94
+- [x] The installer script now closes the Terminal window by NAME via
+      AppleScript, retries once, then QUITS Terminal entirely as a last
+      resort — no more stuck window after the update completes.
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).
