@@ -327,6 +327,11 @@ struct ChangeHistoryView: View {
             if let current = library.template(withID: id) {
                 tracker.reanchorBaseline(id, to: current)
             }
+            // 5. Push the reset content UP so the OTHER user's next poll
+            //    sees it. Without this, user B kept seeing all the
+            //    previous changes in the bell/diff view because the server
+            //    still held user A's pre-reset payload.
+            Task { await sync.pushResetState(localID: id) }
         }
         dismiss()
     }

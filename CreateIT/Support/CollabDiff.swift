@@ -797,6 +797,17 @@ extension ProjectSyncStore {
         pendingRemoteContent[remoteID] = nil
     }
 
+    /// Pushes the CURRENT local content up as the new authoritative copy
+    /// and re-anchors the last-seen hash, so the OTHER user's next poll
+    /// sees the reset content instead of the stale pre-reset payload.
+    /// Used by the Change History "Reset" button — without this, user B
+    /// kept seeing all the previous changes in the bell/diff view because
+    /// the server still held user A's pre-reset content.
+    func pushResetState(localID: UUID) async {
+        guard let library, let template = library.template(withID: localID) else { return }
+        _ = try? await push(template)
+    }
+
     /// Whether an item has ANY history (drives the NOTES icon).
     func hasItemHistory(forItem key: String, remoteID: Int) -> Bool {
         !itemHistory(forItem: key, remoteID: remoteID).isEmpty
