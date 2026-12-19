@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b66**
+> **CreateIT v4.0b67**
 >
 > *Published December 19, 2026*
 >
-> > Simplified collaboration UI: (1) Declining a change now removes it from the pending set IMMEDIATELY — the card's badge and Accept/Decline strip vanish at once instead of lingering. (2) Apple-style orange notification dot on the header step indicator for whichever page has a collaborator change (Plot/Beats/Scenes). (3) Removed the duplicate top-of-page banners and per-card refresh icons — the change review now appears ONLY on the affected card.
+> > Apple-style notifications: changed cards show ONLY a small orange corner dot (no inline diff on the card). Click the card — the scene/beat edit window opens and reveals the collaborator's change there with Agree / Disagree buttons. The originator of a disagreed edit sees a PENDING badge with Force / Remove.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b66)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b67)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
