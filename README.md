@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b88**
+> **CreateIT v4.0b89**
 >
 > *Published December 19, 2026*
 >
-> > Scene titles now read 'BEAT TITLE — Scene N' (e.g. 'Catalyst — Scene 7') with CONTINUOUS global numbering across all beats (1, 2, 3 … 50+), instead of the per-beat number that restarted at 1. Titles auto-update on every board interaction; user-written titles are untouched.
+> > Simplified scene cards: the board no longer shows the 'BEAT — Scene N' title under the card header (which already shows 'Scene N') — no more duplicate numbering. The beat — scene title now appears only in the scene EDIT window. User-written titles still show on the card.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b88)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b89)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
