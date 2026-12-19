@@ -887,18 +887,20 @@ struct OutlineStepView: View {
                     }
                 }
 
-                // Scene title — only shown when it differs from the generic "Scene N"
-                // placeholder, so cards don't repeat the scene number twice.
-                // Also hides titles that merely restate the beat title + scene
-                // number (e.g. "Opening Image, Scene 1"), which duplicated the
-                // header info on AI-seeded scenes.
+                // Scene title — only shown when it differs from the generic
+                // "Scene N" / "BEAT — Scene N" placeholder, so cards don't
+                // repeat the scene number twice (the card header already
+                // shows "Scene N"). The beat — scene title lives in the
+                // EDIT window only.
                 let trimmedTitle = scene.title.trimmingCharacters(in: .whitespacesAndNewlines)
                 let beatTitle = scene.beatKey.flatMap { key in
                     wizard.beats.first(where: { $0.key == key })?.title
                 } ?? ""
+                let displayNumber = wizard.displaySceneNumber(for: scene.id)
                 let isGenericTitle = trimmedTitle.isEmpty
-                    || trimmedTitle.caseInsensitiveCompare("Scene \(scene.beatSceneNumber)") == .orderedSame
                     || trimmedTitle == "New Scene"
+                    || trimmedTitle.range(of: "^Scene \\d+$", options: .regularExpression) != nil
+                    || trimmedTitle.range(of: "^.+ — Scene \\d+$", options: .regularExpression) != nil
                     || (!beatTitle.isEmpty
                         && trimmedTitle.caseInsensitiveCompare("\(beatTitle), Scene \(scene.beatSceneNumber)") == .orderedSame)
                 if !isGenericTitle {
