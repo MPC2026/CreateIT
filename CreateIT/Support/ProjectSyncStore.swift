@@ -44,7 +44,7 @@ final class ProjectSyncStore: ObservableObject {
     private var pollTimer: Timer?
 
     let defaults = UserDefaults.standard
-    private let client = APIClient.shared
+    let client = APIClient.shared
 
     // MARK: - Mapping keys
 

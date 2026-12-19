@@ -203,11 +203,41 @@ struct ProjectSyncView: View {
                     .font(.system(size: settings.scaled(9)))
                     .foregroundStyle(.green)
             }
+            // Download — the creator can save a local copy of any
+            // collaborated project (the online copy stays authoritative).
+            Button {
+                downloadProject(remote)
+            } label: {
+                Image(systemName: "arrow.down.circle")
+                    .font(.system(size: settings.scaled(11)))
+            }
+            .buttonStyle(.borderless)
+            .help("Download a local copy of this project")
+            .disabled(sync.isSyncing)
         }
         .padding(8)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(Color(nsColor: .controlBackgroundColor)))
+    }
+
+    /// Downloads a collaborated project: fetches the full remote content
+    /// and writes it to a user-chosen file (JSON) via a save panel.
+    private func downloadProject(_ remote: APIProject) {
+        Task {
+            guard let token = account.token,
+                  let full = try? await sync.client.project(token: token, id: remote.id) else { return }
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = "\(remote.title).createit.json"
+            panel.allowedContentTypes = [.json]
+            panel.canCreateDirectories = true
+            guard panel.runModal() == .OK, let url = panel.url else { return }
+            if let payload = full.payload,
+               let data = try? JSONSerialization.data(
+                   withJSONObject: payload, options: [.prettyPrinted]) {
+                try? data.write(to: url)
+            }
+        }
     }
 
     // MARK: - Footer
