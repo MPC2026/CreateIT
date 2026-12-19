@@ -76,6 +76,14 @@
 - [x] Own pushes record the last-seen hash so they don't re-flag.
 - [ ] VERIFY live: A edits → within 30s B gets the banner + card dot.
 
+### R8. Online-first + Download — DONE b72
+- [x] Collaborated projects live ONLINE: every save auto-pushes; the
+      local copy is the working cache only (no separate local store).
+- [x] Download button on each collaborated project in the Project Sync
+      sheet — fetches the full remote payload and writes a JSON copy via
+      a save panel (creator can keep a local archive).
+- [ ] VERIFY live: download a project → JSON file matches the online copy.
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).
