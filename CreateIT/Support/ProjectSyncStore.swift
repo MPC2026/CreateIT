@@ -618,6 +618,15 @@ final class ProjectSyncStore: ObservableObject {
                 // collaborator changed something.
                 guard let full = try? await client.project(token: token, id: remote.id) else { continue }
 
+                // Sync declines + item history EVERY cycle, not just when
+                // the content hash changes. The hash only covers title/
+                // logline/plot/entries/scenes — a Clear/Reset that only
+                // changed the declines/itemHistory arrays never altered
+                // the hash, so the stale history was never re-synced
+                // ("5th time, nothing changed").
+                mergeServerDeclines(remoteID: remote.id, payload: full.payload)
+                mergeServerItemHistory(remoteID: remote.id, payload: full.payload)
+
                 let remoteHash = remotePayloadHash(full)
                 let lastSeenHash = defaults.string(forKey: lastSeenHashKey(remote.id))
                 if remoteHash != lastSeenHash {
@@ -625,12 +634,6 @@ final class ProjectSyncStore: ObservableObject {
                     changed.insert(remote.id)
                     contents[remote.id] = full
                     defaults.set(remoteHash, forKey: lastSeenHashKey(remote.id))
-                    // Merge any declines the OTHER user sent back
-                    // (their "keep mine" on my edit) so the originator
-                    // sees Force / Remove options.
-                    mergeServerDeclines(remoteID: remote.id, payload: full.payload)
-                    // Merge the shared item decision history (NOTES).
-                    mergeServerItemHistory(remoteID: remote.id, payload: full.payload)
                 }
             }
             projectsNeedingPull = changed
