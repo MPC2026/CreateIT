@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b82**
+> **CreateIT v4.0b83**
 >
 > *Published December 19, 2026*
 >
-> > The legacy 'Collaborator Changes' bell sheet (opened from the bell icon) now uses Agree / Disagree instead of Confirm / Keep Mine, matching the per-card review flow everywhere else.
+> > Notes replace Agree/Disagree: user B no longer edits a collaborated project — they attach a NOTE to any item (plot, beat, scene, character, location) via the note button on each card. User A gets an orange badge on the project, opens the Notes page (NEW notes on top, CLOSED at the bottom), reads the note, makes the change themselves, and closes it. Notes are saved ONLINE in the project payload and sync every 10s.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b82)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b83)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
