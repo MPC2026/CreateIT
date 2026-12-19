@@ -9,39 +9,40 @@ import SwiftUI
 /// - Archived builds list — restore any previous build.
 struct CollabVersionBar: View {
     @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var library: TemplateLibraryStore
     @EnvironmentObject private var sync: ProjectSyncStore
     @State private var showArchived = false
 
     var body: some View {
-        guard let remoteID = sync.openProjectRemoteID else {
-            return AnyView(EmptyView())
-        }
-        let info = sync.loadVersionInfo(remoteID: remoteID)
-        let lockedByOther = sync.editLockedByOther(remoteID: remoteID)
-        let heldByMe = sync.editLockHeldByMe(remoteID: remoteID)
+        let remoteID = sync.openProjectRemoteID
+        let info = remoteID.map { sync.loadVersionInfo(remoteID: $0) }
+        let lockedByOther = remoteID.map { sync.editLockedByOther(remoteID: $0) } ?? false
+        let heldByMe = remoteID.map { sync.editLockHeldByMe(remoteID: $0) } ?? false
         let isOwner = sync.isOwnerOfOpenProject()
         let editing = settings.collabEditMode
 
         return AnyView(
             HStack(spacing: 8) {
-                // Version label.
-                Image(systemName: "number")
-                    .font(.system(size: settings.scaled(10)))
-                    .foregroundStyle(.tint)
-                Text("v\(info.version) b\(info.build)")
-                    .font(.system(size: settings.scaled(11), weight: .bold, design: .rounded))
-                    .foregroundStyle(.primary)
+                // Version label (collaborated projects only).
+                if let remoteID, let info {
+                    Image(systemName: "number")
+                        .font(.system(size: settings.scaled(10)))
+                        .foregroundStyle(.tint)
+                    Text("v\(info.version) b\(info.build)")
+                        .font(.system(size: settings.scaled(11), weight: .bold, design: .rounded))
+                        .foregroundStyle(.primary)
+                }
 
                 // Mode state.
                 if editing {
-                    Label("EDITING — changes save live", systemImage: "pencil")
+                    Label("EDITING — Save when done", systemImage: "pencil")
                         .font(.system(size: settings.scaled(9), weight: .medium))
                         .foregroundStyle(.green)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
                         .background(Capsule().fill(Color.green.opacity(0.14)))
-                } else if lockedByOther {
+                } else if let remoteID, lockedByOther, let info {
                     Label("Read-only — \(info.editLockByName ?? "collaborator") is editing",
                           systemImage: "lock.fill")
                         .font(.system(size: settings.scaled(9), weight: .medium))
@@ -60,38 +61,47 @@ struct CollabVersionBar: View {
 
                 Spacer(minLength: 4)
 
-                // Edit toggle — the ONLY way into edit mode. Clicking Edit
-                // claims the lock; Save (or Close for Edit) returns to
-                // read-only and releases it.
+                // Edit toggle — the ONLY way into edit mode, for ALL
+                // projects. Clicking Edit unlocks everything; Save (or
+                // Done Editing) returns to read-only. Collaborated
+                // projects also claim/release the edit lock.
                 if editing {
                     Button {
                         settings.collabEditMode = false
-                        sync.releaseEditLock(remoteID: remoteID)
+                        if let remoteID {
+                            sync.releaseEditLock(remoteID: remoteID)
+                        }
+                        if let template = library.selectedTemplate {
+                            library.saveCurrent(from: wizard)
+                        }
                     } label: {
-                        Label("Done Editing", systemImage: "checkmark.circle")
+                        Label("Save & Done", systemImage: "checkmark.circle.fill")
                             .font(.system(size: settings.scaled(9)))
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
-                } else if lockedByOther {
-                    Text("Wait for \(info.editLockByName ?? "them") to finish")
+                    .help("Save your changes and return to read-only — the build bumps")
+                } else if let remoteID, lockedByOther {
+                    Text("Wait for \(info?.editLockByName ?? "them") to finish")
                         .font(.system(size: settings.scaled(9)))
                         .foregroundStyle(.secondary)
                 } else {
                     Button {
                         settings.collabEditMode = true
-                        sync.claimEditLock(remoteID: remoteID)
+                        if let remoteID {
+                            sync.claimEditLock(remoteID: remoteID)
+                        }
                     } label: {
                         Label("Edit", systemImage: "pencil.circle")
                             .font(.system(size: settings.scaled(9)))
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
-                    .help("Make changes — Save returns to read-only")
+                    .help("Make changes — Save & Done returns to read-only")
                 }
 
-                // Owner-only version bump.
-                if isOwner {
+                // Owner-only version bump (collaborated projects only).
+                if let remoteID, isOwner, let info {
                     Button {
                         if let template = library.selectedTemplate {
                             sync.bumpVersion(remoteID: remoteID, template: template)
@@ -105,8 +115,8 @@ struct CollabVersionBar: View {
                     .help("Archive all builds and start v\(info.version + 1) b1")
                 }
 
-                // Archived builds.
-                if !info.archivedBuilds.isEmpty {
+                // Archived builds (collaborated projects only).
+                if let remoteID, let info, !info.archivedBuilds.isEmpty {
                     Button {
                         showArchived = true
                     } label: {
@@ -127,7 +137,9 @@ struct CollabVersionBar: View {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .strokeBorder(Color.primary.opacity(0.08)))
             .sheet(isPresented: $showArchived) {
-                ArchivedBuildsSheet(remoteID: remoteID)
+                if let remoteID {
+                    ArchivedBuildsSheet(remoteID: remoteID)
+                }
             }
         )
     }

@@ -646,15 +646,14 @@ struct ContentView: View {
     @ViewBuilder
     private var stepContent: some View {
         VStack(spacing: 10) {
-            // Version/edit-lock bar for collaborated projects.
-            if sync.openProjectRemoteID != nil {
-                CollabVersionBar()
-            }
-            // Collaborated projects are READ-ONLY unless the user clicked
-            // Edit. Local-only projects are always editable.
+            // Edit bar — shown for ALL projects (version label + lock for
+            // collaborated ones, Edit/Save & Done for everyone).
+            CollabVersionBar()
+            // EVERYTHING is read-only until the user clicks Edit. The bar
+            // sits above this so its Edit button stays clickable.
             stepBody
-                .allowsHitTesting(sync.openProjectRemoteID == nil || settings.collabEditMode)
-                .opacity(sync.openProjectRemoteID != nil && !settings.collabEditMode ? 0.85 : 1)
+                .allowsHitTesting(settings.collabEditMode)
+                .opacity(settings.collabEditMode ? 1 : 0.85)
         }
     }
 

@@ -207,9 +207,19 @@ final class ProjectSyncStore: ObservableObject {
 
     /// Pushes a local project to the API. Creates it when unlinked,
     /// updates when linked. Returns the API project.
+    ///
+    /// SINGLE request per push: the build number is bumped BEFORE the
+    /// body is encoded, so the payload carries the new build in one shot.
+    /// (The old two-request path doubled the network traffic and made the
+    /// app feel like it was "constantly loading".)
     @discardableResult
     func push(_ template: SavedTemplate) async throws -> APIProject {
         guard let token = account?.token else { throw APIError.badURL }
+
+        // Bump the build number FIRST so the encoded body carries it.
+        if let existingID = remoteID(for: template.id) {
+            bumpBuildNumber(remoteID: existingID)
+        }
 
         let body = pushBody(for: template)
 
@@ -219,6 +229,7 @@ final class ProjectSyncStore: ObservableObject {
         } else {
             result = try await client.createProject(token: token, body: body)
             defaults.set(result.id, forKey: remoteIDKey(template.id))
+            bumpBuildNumber(remoteID: result.id)
         }
         defaults.set(Date().timeIntervalSince1970, forKey: lastPulledKey(template.id))
         // Record what we pushed so the poll can detect the OTHER user's
@@ -227,22 +238,6 @@ final class ProjectSyncStore: ObservableObject {
         // Also record the pushed content as the last-seen remote hash so
         // the next poll doesn't re-flag OUR OWN push as a collaborator
         // change.
-        recordLastSeenHash(localContentHash(template), remoteID: result.id)
-        // Bump the build number on every save of a collaborated project —
-        // v1 b1, v1 b2, … Only the owner bumps the VERSION (which
-        // archives builds); the build counter always advances.
-        //
-        // NOTE: bump BEFORE encoding the body so the pushed payload
-        // carries the NEW build number — bumping after meant the server
-        // copy always showed the PREVIOUS build ("no build bump").
-        bumpBuildNumber(remoteID: result.id)
-        let bumpedBody = pushBody(for: template)
-        if let remoteID = remoteID(for: template.id) {
-            _ = try? await client.updateProject(token: token, id: remoteID, body: bumpedBody)
-        }
-        // Re-record the hashes against the bumped body so the next poll
-        // doesn't see the second push as a remote change.
-        recordContentHash(localContentHash(template), remoteID: result.id)
         recordLastSeenHash(localContentHash(template), remoteID: result.id)
         return result
     }
@@ -702,9 +697,9 @@ final class ProjectSyncStore: ObservableObject {
     /// Starts a repeating background poll (every `interval` seconds) that
     /// checks for collaborator changes and new invitations. Call once from
     /// the app; stops automatically when the store is deinited or signed out.
-    /// 10s interval — collaborated projects are fully online, so changes
-    /// should appear quickly (dynamic notifications).
-    func startPolling(interval: TimeInterval = 10) {
+    /// 20s interval — fast enough for teamwork, light enough that the app
+    /// doesn't feel like it's "constantly loading".
+    func startPolling(interval: TimeInterval = 20) {
         stopPolling()
         pollTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
             Task { @MainActor in
