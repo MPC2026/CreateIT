@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b93**
+> **CreateIT v4.0b94**
 >
 > *Published December 19, 2026*
 >
-> > Settings page: the top-right X is gone. A footer now has Cancel on the bottom-left and a prominent Done (✓) button on the bottom-right — settings still save live, but Done gives the sense of completion.
+> > Update terminal fix: the installer window no longer gets stuck open after the update. The script now closes the Terminal window by name via AppleScript, retries once, and as a last resort QUITS Terminal entirely — the update is done, so nothing is left running in it.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b93)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b94)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
