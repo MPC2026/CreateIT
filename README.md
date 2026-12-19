@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b77**
+> **CreateIT v4.0b78**
 >
 > *Published December 19, 2026*
 >
-> > History fix: when a project is pulled from the server, the local change records for that project are now CLEARED first and the baseline re-anchored to the pulled content. Previously the collaborator's change records lived only in each user's local storage — so after user A reset, user B's history kept showing all the old changes forever. Now B's history reflects only the incoming change.
+> > Dynamic notifications: the sync poll now runs every 10 seconds instead of 30 — when a collaborator makes a change, the notification banner and card badges appear within ~10 seconds. All history, declines, and changes live in the server payload (online), not local storage.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b77)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b78)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
