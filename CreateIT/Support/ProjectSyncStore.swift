@@ -231,7 +231,19 @@ final class ProjectSyncStore: ObservableObject {
         // Bump the build number on every save of a collaborated project —
         // v1 b1, v1 b2, … Only the owner bumps the VERSION (which
         // archives builds); the build counter always advances.
+        //
+        // NOTE: bump BEFORE encoding the body so the pushed payload
+        // carries the NEW build number — bumping after meant the server
+        // copy always showed the PREVIOUS build ("no build bump").
         bumpBuildNumber(remoteID: result.id)
+        let bumpedBody = pushBody(for: template)
+        if let remoteID = remoteID(for: template.id) {
+            _ = try? await client.updateProject(token: token, id: remoteID, body: bumpedBody)
+        }
+        // Re-record the hashes against the bumped body so the next poll
+        // doesn't see the second push as a remote change.
+        recordContentHash(localContentHash(template), remoteID: result.id)
+        recordLastSeenHash(localContentHash(template), remoteID: result.id)
         return result
     }
 
