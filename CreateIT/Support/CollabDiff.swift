@@ -797,6 +797,15 @@ extension ProjectSyncStore {
         pendingRemoteContent[remoteID] = nil
     }
 
+    /// Re-anchors the last-seen hash to the CURRENT local content after a
+    /// Reset/Clear, so the next poll doesn't re-flag the just-pushed
+    /// content as a collaborator change (which lit the bell back up).
+    func reanchorLastSeenHash(localID: UUID) {
+        guard let library, let template = library.template(withID: localID),
+              let remoteID = remoteID(for: localID) else { return }
+        recordLastSeenHash(localContentHash(template), remoteID: remoteID)
+    }
+
     /// Pushes the CURRENT local content up as the new authoritative copy
     /// and re-anchors the last-seen hash, so the OTHER user's next poll
     /// sees the reset content instead of the stale pre-reset payload.

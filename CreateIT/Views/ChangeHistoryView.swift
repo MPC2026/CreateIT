@@ -331,7 +331,14 @@ struct ChangeHistoryView: View {
             //    sees it. Without this, user B kept seeing all the
             //    previous changes in the bell/diff view because the server
             //    still held user A's pre-reset payload.
-            Task { await sync.pushResetState(localID: id) }
+            Task {
+                await sync.pushResetState(localID: id)
+                // 6. Re-anchor the last-seen hash to the pushed content so
+                //    the NEXT poll doesn't re-flag it as a collaborator
+                //    change — that re-flag was what lit the bell back up
+                //    after Reset/Clear.
+                sync.reanchorLastSeenHash(localID: id)
+            }
         }
         dismiss()
     }
