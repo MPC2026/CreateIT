@@ -174,13 +174,16 @@
 - [ ] VERIFY live: A edits a scene → B sees the banner ONCE (not
       bouncing); B's own edits don't light A's banner.
 
-### R16. Scene title/number match — DONE b86
+### R16. Scene title/number match — DONE b86 + b87
 - [x] Seeded generic "Scene N" titles used the PER-BEAT number (restarts
       at 1 each beat) — a card numbered 7 could be titled "Scene 5".
 - [x] `retitleGenericScenes()` renumbers generic titles to the global
-      display number on every seed; user-written titles untouched.
+      display number; user-written titles untouched.
 - [x] Edit window title placeholder now shows the same number as the
       SCENE # header.
+- [x] b87: b86 only renumbered at SEED time — existing projects kept
+      stale titles. Now `normalizeSceneOutline()` (runs on every board
+      interaction) also renumbers, so titles stay in sync everywhere.
 
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
