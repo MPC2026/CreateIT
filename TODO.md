@@ -231,6 +231,14 @@
       so the poll doesn't re-flag it. Every save now visibly bumps the
       build (v1 b1 → b2 → b3…).
 
+### R21. Edit mode (read-only by default) — DONE b97
+- [x] `collab.editMode` @AppStorage. Collaborated projects open
+      READ-ONLY (dimmed, hit-testing off). Click EDIT in the version bar
+      to make changes (saves live); Done Editing / Save returns to
+      read-only and releases the lock.
+- [x] Local-only projects stay fully editable.
+- [x] Kills the constant sync churn while just reading.
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).
