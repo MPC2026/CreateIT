@@ -190,12 +190,16 @@
       already shows "Scene N") — no duplicate numbering. The beat-scene
       title appears only in the scene EDIT window.
 
-### R17. Night mode toggle — DONE b90
+### R17. Night mode toggle — DONE b90 + b91
 - [x] `app.nightMode` @AppStorage in AppSettings; Settings → Appearance
       toggle (sun/moon switch).
 - [x] CreateITApp applies `.preferredColorScheme(nightMode ? .dark : .light)`
       app-wide — the scene edit window follows the whole-app theme.
 - [x] Persists across relaunches; default light.
+- [x] b91: BrandPalette dark variants (dark backgrounds, white-tint
+      surfaces/borders) applied across header, sidebar, scene lanes, and
+      cards — text readable in night mode; scene edit window matches the
+      app scheme.
 
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
