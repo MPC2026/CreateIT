@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b72**
+> **CreateIT v4.0b73**
 >
 > *Published December 19, 2026*
 >
-> > Collaborated projects live online (the local copy is just the working cache). New: a Download button on each collaborated project in the Project Sync sheet — the creator can save a local JSON copy of any online project via a save panel.
+> > New RESET button in Change History: a true start-over. Restores the project to its ORIGINAL baseline state and wipes everything accumulated on top — change records, collaborator declines, and the item history archive. Unlike 'Clear Changes' (which only empties the list and lets the next differing save re-record), Reset makes the baseline the single source of truth again so the changes stay gone.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b72)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b73)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
