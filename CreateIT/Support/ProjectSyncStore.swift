@@ -643,7 +643,9 @@ final class ProjectSyncStore: ObservableObject {
     /// Starts a repeating background poll (every `interval` seconds) that
     /// checks for collaborator changes and new invitations. Call once from
     /// the app; stops automatically when the store is deinited or signed out.
-    func startPolling(interval: TimeInterval = 30) {
+    /// 10s interval — collaborated projects are fully online, so changes
+    /// should appear quickly (dynamic notifications).
+    func startPolling(interval: TimeInterval = 10) {
         stopPolling()
         pollTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
             Task { @MainActor in
