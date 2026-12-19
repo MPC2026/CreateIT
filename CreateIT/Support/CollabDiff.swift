@@ -637,9 +637,10 @@ extension ProjectSyncStore {
     /// declined MY edit) into the local store, keyed by remote id. Called
     /// from `checkForRemoteChanges` after fetching full remote content.
     ///
-    /// Only UNRESOLVED incoming declines are merged — once the originator
-    /// forces or removes one locally, the resolution must not be undone by
-    /// a stale server copy.
+    /// The SERVER is authoritative: the payload's declines REPLACE the
+    /// local copy. Append-only merging meant a cleared/reset decline list
+    /// never went away on the other computer. An empty server array
+    /// clears the local declines.
     func mergeServerDeclines(remoteID: Int, payload: [String: AnyJSON]?) {
         guard let declinesJSON = payload?["declines"]?.arrayValue else { return }
         let encoder = JSONEncoder()
@@ -653,18 +654,8 @@ extension ProjectSyncStore {
                 }
             }
         }
-        guard !incoming.isEmpty else { return }
-        var local = loadDeclines(remoteID: remoteID)
-        for entry in incoming where !entry.resolved {
-            if let index = local.firstIndex(where: { $0.id == entry.id }) {
-                // Keep the local resolution if we already resolved it.
-                if local[index].resolved { continue }
-                local[index] = entry
-            } else {
-                local.append(entry)
-            }
-        }
-        saveDeclines(local, remoteID: remoteID)
+        // Server replaces local — empty array clears.
+        saveDeclines(incoming, remoteID: remoteID)
     }
 
     /// The originator FORCES a declined change: re-applies the collaborator's
@@ -823,22 +814,25 @@ extension ProjectSyncStore {
     }
 
     /// Merges history entries that arrived from the SERVER payload so both
-    /// users keep the same archive. Only appends entries not already local.
+    /// users keep the same archive. The SERVER is authoritative: the
+    /// payload's itemHistory REPLACES the local copy (append-only merging
+    /// meant cleared history never went away — "it never leaves user B's
+    /// computer"). An empty server array clears the local archive.
     func mergeServerItemHistory(remoteID: Int, payload: [String: AnyJSON]?) {
         guard let historyJSON = payload?["itemHistory"]?.arrayValue else { return }
         guard let data = try? declineEncoder.encode(historyJSON),
               let arr = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return }
-        var local = loadItemHistory(remoteID: remoteID)
-        let existingIDs = Set(local.map(\.id))
+        var merged: [ItemHistoryEntry] = []
+        let existingIDs = Set<String>()
         for dict in arr {
             if let entry = try? JSONDecoder().decode(ItemHistoryEntry.self,
                                                       from: JSONSerialization.data(withJSONObject: dict)),
                !existingIDs.contains(entry.id) {
-                local.append(entry)
+                merged.append(entry)
             }
         }
-        local.sort { $0.decidedAt > $1.decidedAt }
-        if let data = try? declineEncoder.encode(local) {
+        merged.sort { $0.decidedAt > $1.decidedAt }
+        if let data = try? declineEncoder.encode(merged) {
             defaults.set(data, forKey: historyKey(remoteID))
         }
     }

@@ -388,17 +388,18 @@ final class ProjectSyncStore: ObservableObject {
             return nil
         }
         if let remoteID = remoteID(for: template.id) {
+            // ALWAYS ship the keys — even when EMPTY. Omitting them meant
+            // a cleared/reset state never reached the server, so the other
+            // user's merge kept the old entries forever ("history never
+            // leaves user B's computer"). Empty arrays now OVERWRITE the
+            // server copy, making the push authoritative.
             let declines = pendingDeclines(remoteID: remoteID)
-            if !declines.isEmpty,
-               let declineData = try? declineEncoder.encode(declines),
+            if let declineData = try? declineEncoder.encode(declines),
                let declineArray = try? JSONSerialization.jsonObject(with: declineData) as? [[String: Any]] {
                 dict["declines"] = declineArray
             }
-            // Ship the item decision history too so BOTH users keep the
-            // same NOTES archive.
             let history = loadItemHistory(remoteID: remoteID)
-            if !history.isEmpty,
-               let historyData = try? declineEncoder.encode(history),
+            if let historyData = try? declineEncoder.encode(history),
                let historyArray = try? JSONSerialization.jsonObject(with: historyData) as? [[String: Any]] {
                 dict["itemHistory"] = historyArray
             }
