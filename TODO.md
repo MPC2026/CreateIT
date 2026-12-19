@@ -67,9 +67,14 @@
       history (scene/beat/entity); no history → no icon.
 - [x] History ships in the payload (`itemHistory` key) and merges on
       poll (`mergeServerItemHistory`) so both users share the archive.
-- [ ] VERIFY live: A edits → B gets banner → B clicks card → Agree/
-      Disagree → A sees NOTES icon on the card with the decision in
-      history.
+
+### R7. Reliable change detection — DONE b71
+- [x] Poll rewritten: fetches each linked project's FULL remote content
+      EVERY cycle and compares a content hash (`remotePayloadHash`)
+      against `sync.lastSeenHash.<remoteID>`. The old updated_at vs
+      lastPulled check was the silent failure point.
+- [x] Own pushes record the last-seen hash so they don't re-flag.
+- [ ] VERIFY live: A edits → within 30s B gets the banner + card dot.
 
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
