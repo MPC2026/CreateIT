@@ -14,10 +14,12 @@ struct ChangeHistoryView: View {
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var library: TemplateLibraryStore
     @EnvironmentObject private var tracker: ChangeTracker
+    @EnvironmentObject private var sync: ProjectSyncStore
     @Environment(\.dismiss) private var dismiss
 
     @State private var showClearConfirm = false
     @State private var showLockConfirm = false
+    @State private var showResetConfirm = false
     @State private var revertCandidate: ChangeRecord?
 
     /// The changes shown — filtered to one project when projectID is set.
@@ -119,6 +121,21 @@ struct ChangeHistoryView: View {
                  "\(record.date.formatted(date: .abbreviated, time: .shortened)). " +
                  "The current content is saved as a new change first, so you " +
                  "can revert back if needed.")
+        }
+        .confirmationDialog(
+            "Reset to the original?",
+            isPresented: $showResetConfirm,
+            titleVisibility: .visible
+        ) {
+            Button("Reset (start over)", role: .destructive) {
+                resetToOriginal()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The project goes back to its ORIGINAL state: the baseline " +
+                 "snapshot, all change records, collaborator declines, and " +
+                 "the item history archive are cleared. This is a true " +
+                 "start-over — the pending change list will not come back.")
         }
     }
 
@@ -265,12 +282,47 @@ struct ChangeHistoryView: View {
             .disabled(visibleChanges.isEmpty)
             .help("Lock the current state in — clears the saved change list (SAFE)")
 
+            Button(role: .destructive) {
+                showResetConfirm = true
+            } label: {
+                Label("Reset", systemImage: "arrow.counterclockwise.circle")
+            }
+            .buttonStyle(.bordered)
+            .help("Reset to the ORIGINAL state — clears all changes, declines, and history. True start-over.")
+
             Button("Done") { dismiss() }
                 .buttonStyle(.bordered)
         }
     }
 
     // MARK: - Actions
+
+    /// TRUE start-over: restores the project to its ORIGINAL baseline
+    /// state and wipes everything accumulated on top of it — change
+    /// records, collaborator declines, and the item history archive.
+    /// Unlike "Clear Changes" (which only empties the list and lets the
+    /// next differing save re-record), the baseline itself becomes the
+    /// single source of truth again.
+    private func resetToOriginal() {
+        let ids = projectID.map { [$0] } ?? visibleChanges.map(\.projectID)
+        for id in ids {
+            // 1. Restore the baseline snapshot into the library.
+            if let baseline = tracker.baselines[id] {
+                library.replaceTemplate(baseline)
+                if library.selectedTemplateID == id {
+                    library.open(baseline, into: wizard)
+                }
+            }
+            // 2. Wipe the change records for this project.
+            tracker.clearChanges(projectID: id)
+            // 3. Wipe collaborator declines + item history for the linked
+            //    remote project.
+            if let remoteID = sync.remoteID(for: id) {
+                sync.wipeCollabState(remoteID: remoteID)
+            }
+        }
+        dismiss()
+    }
 
     /// Reverts a project to a recorded snapshot. The CURRENT content is
     /// saved as a new change first so the revert itself can be undone.

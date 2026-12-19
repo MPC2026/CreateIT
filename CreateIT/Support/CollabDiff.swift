@@ -785,6 +785,18 @@ extension ProjectSyncStore {
         loadItemHistory(remoteID: remoteID).filter { $0.itemKey == key }
     }
 
+    /// Wipes ALL accumulated collaboration state for a project: pending
+    /// declines, the item history archive, and the last-seen hash (so the
+    /// next poll re-anchors). Used by the Change History "Reset" button
+    /// for a true start-over.
+    func wipeCollabState(remoteID: Int) {
+        defaults.removeObject(forKey: declinesKey(remoteID))
+        defaults.removeObject(forKey: "sync.history.\(remoteID)")
+        defaults.removeObject(forKey: lastSeenHashKey(remoteID))
+        projectsNeedingPull.remove(remoteID)
+        pendingRemoteContent[remoteID] = nil
+    }
+
     /// Whether an item has ANY history (drives the NOTES icon).
     func hasItemHistory(forItem key: String, remoteID: Int) -> Bool {
         !itemHistory(forItem: key, remoteID: remoteID).isEmpty

@@ -297,7 +297,7 @@ final class ProjectSyncStore: ObservableObject {
 
     /// Hash of the last-seen REMOTE payload per remote id — the poll
     /// compares the freshly fetched remote content against this.
-    private func lastSeenHashKey(_ remoteID: Int) -> String { "sync.lastSeenHash.\(remoteID)" }
+    func lastSeenHashKey(_ remoteID: Int) -> String { "sync.lastSeenHash.\(remoteID)" }
 
     /// Computes a stable hash of the local project's content.
     func localContentHash(_ template: SavedTemplate) -> String {
