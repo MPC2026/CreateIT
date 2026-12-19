@@ -843,6 +843,12 @@ struct OutlineStepView: View {
                                   ? "Collaborator added this scene"
                                   : "Collaborator changed this scene — click to review")
                     }
+                    // NOTES icon — only when this item has decision history.
+                    if let selectedID = templateLibrary.selectedTemplateID,
+                       let remoteID = sync.remoteID(for: selectedID),
+                       sync.hasItemHistory(forItem: scene.id.uuidString, remoteID: remoteID) {
+                        CollabNotesButton(itemKey: scene.id.uuidString)
+                    }
                     // Delete button — only for scenes the user added (empty summary
                     // and generic title), so original seeded scenes can't be deleted here.
                     // Shows a confirmation alert before removing.
@@ -2211,6 +2217,11 @@ private struct StoryEntitiesList: View {
                                 .frame(width: 8, height: 8)
                                 .overlay(Circle().strokeBorder(Color.white, lineWidth: 1))
                                 .help("Collaborator changed this \(kind == .character ? "character" : "location")")
+                        }
+                        if let selectedID = library.selectedTemplateID,
+                           let remoteID = sync.remoteID(for: selectedID),
+                           sync.hasItemHistory(forItem: entity.name.lowercased(), remoteID: remoteID) {
+                            CollabNotesButton(itemKey: entity.name.lowercased())
                         }
                     }
                     if !entity.notes.isEmpty {

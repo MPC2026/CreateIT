@@ -1205,6 +1205,8 @@ struct BeatListView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var ai: AIAssistant
+    @EnvironmentObject private var sync: ProjectSyncStore
+    @EnvironmentObject private var templateLibrary: TemplateLibraryStore
     let beat: BeatTemplate
     let text: String
     let isSelected: Bool
@@ -1225,6 +1227,11 @@ struct BeatListView: View {
                         .frame(width: 8, height: 8)
                         .overlay(Circle().strokeBorder(Color.white, lineWidth: 1))
                         .help("Collaborator changed this beat — click to review")
+                }
+                if let selectedID = templateLibrary.selectedTemplateID,
+                   let remoteID = sync.remoteID(for: selectedID),
+                   sync.hasItemHistory(forItem: beat.key, remoteID: remoteID) {
+                    CollabNotesButton(itemKey: beat.key)
                 }
                 if isSelected {
                     Text("Editing")
