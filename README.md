@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b80**
+> **CreateIT v4.0b81**
 >
 > *Published December 19, 2026*
 >
-> > The real history-never-clears fix: the poll's content hash only covers title/logline/plot/entries/scenes — a Clear/Reset that only changed the declines/itemHistory arrays never altered the hash, so the stale history was never re-synced to the other computer. Now declines + item history are synced EVERY poll cycle (10s), unconditionally. Clear/Reset on either computer clears BOTH within 10 seconds.
+> > Scene numbering fix: the scene edit window's SCENE # and window title now match the number on the board card. Previously the window showed the per-beat beatSceneNumber (which restarts at 1 for each beat), so card 'Scene 3' opened a window saying 'Scene 1'. Both now use the same ordered display number as the card.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b80)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b81)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
