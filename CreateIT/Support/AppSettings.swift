@@ -28,6 +28,10 @@ final class AppSettings: ObservableObject {
     /// When online storage is on, also keep a local copy as backup.
     @AppStorage("storage.backupLocally") var backupLocally: Bool = true
 
+    /// Night mode — dark appearance for the ENTIRE app. Persisted so the
+    /// choice survives relaunches. Default: light.
+    @AppStorage("app.nightMode") var nightMode: Bool = false
+
     static let minScale = 0.85
     static let maxScale = 1.6
 
@@ -121,6 +125,24 @@ struct AppSettingsView: View {
                 .background(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .fill(Color(nsColor: .controlBackgroundColor)))
+            }
+
+            // Appearance section — night mode toggle for the whole app.
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Appearance").font(.headline)
+                Text("Night mode switches the entire app to a dark theme.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+
+                Toggle(isOn: $settings.nightMode) {
+                    HStack(spacing: 6) {
+                        Image(systemName: settings.nightMode ? "moon.fill" : "sun.max.fill")
+                            .foregroundStyle(settings.nightMode ? .indigo : .orange)
+                        Text(settings.nightMode ? "Night Mode — ON" : "Night Mode — OFF")
+                            .font(.callout)
+                    }
+                }
+                .toggleStyle(.switch)
             }
 
             // Storage section — only meaningful when signed in.
