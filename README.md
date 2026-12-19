@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b81**
+> **CreateIT v4.0b82**
 >
 > *Published December 19, 2026*
 >
-> > Scene numbering fix: the scene edit window's SCENE # and window title now match the number on the board card. Previously the window showed the per-beat beatSceneNumber (which restarts at 1 for each beat), so card 'Scene 3' opened a window saying 'Scene 1'. Both now use the same ordered display number as the card.
+> > The legacy 'Collaborator Changes' bell sheet (opened from the bell icon) now uses Agree / Disagree instead of Confirm / Keep Mine, matching the per-card review flow everywhere else.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b81)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b82)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
