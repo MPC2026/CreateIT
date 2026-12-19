@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b94**
+> **CreateIT v4.0b95**
 >
 > *Published December 19, 2026*
 >
-> > Update terminal fix: the installer window no longer gets stuck open after the update. The script now closes the Terminal window by name via AppleScript, retries once, and as a last resort QUITS Terminal entirely — the update is done, so nothing is left running in it.
+> > The sync loop is closed: when the poll detects remote content differs, it now AUTO-PULLS it into the local library and reloads the open wizard immediately. Previously the poll only flagged the change — the local copy never caught up, so (1) the banner bounced back and forth (own edits echoed back as 'collaborator changes') and (2) user B never actually SAW user A's changes in the content. Now both users see each other's edits within one 10s poll cycle.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b94)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b95)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
