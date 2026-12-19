@@ -29,6 +29,7 @@ struct OutlineStepView: View {
     @State private var scenePendingDelete: SceneOutlineScene?
     @State private var showDeleteConfirmation = false
     @State private var showStoryClock = false
+    @State private var showNotes = false
     @State private var showStoryEntities = false
 
     /// Scene board layout option. Option 1 = card board (current),
@@ -203,6 +204,9 @@ struct OutlineStepView: View {
             guard let newID,
                   let scene = wizard.scenes.first(where: { $0.id == newID }) else { return }
             presentSceneWindow(for: scene)
+        }
+        .sheet(isPresented: $showNotes) {
+            CollabNotesView()
         }
         .sheet(isPresented: $showStoryClock) {
             StoryClockView()
@@ -843,12 +847,24 @@ struct OutlineStepView: View {
                                   ? "Collaborator added this scene"
                                   : "Collaborator changed this scene — click to review")
                     }
-                    // NOTES icon — only when this item has decision history.
-                    if let selectedID = templateLibrary.selectedTemplateID,
-                       let remoteID = sync.remoteID(for: selectedID),
-                       sync.hasItemHistory(forItem: scene.id.uuidString, remoteID: remoteID) {
-                        CollabNotesButton(itemKey: scene.id.uuidString)
+                    // NOTES icon — open notes on this scene, or add one.
+                    if sync.hasOpenNotes(forItem: scene.id.uuidString) {
+                        Button {
+                            showNotes = true
+                        } label: {
+                            Image(systemName: "note.text")
+                                .font(.system(size: settings.scaled(9)))
+                                .foregroundStyle(.orange)
+                                .padding(3)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .help("\(sync.openNotes(forItem: scene.id.uuidString).count) open note(s) on this scene")
                     }
+                    AddNoteButton(section: "scenes",
+                                  itemKey: scene.id.uuidString,
+                                  itemLabel: wizard.sceneNumberLabel(for: scene.id),
+                                  compact: true)
                     // Delete button — only for scenes the user added (empty summary
                     // and generic title), so original seeded scenes can't be deleted here.
                     // Shows a confirmation alert before removing.
@@ -2220,11 +2236,16 @@ private struct StoryEntitiesList: View {
                                 .overlay(Circle().strokeBorder(Color.white, lineWidth: 1))
                                 .help("Collaborator changed this \(kind == .character ? "character" : "location")")
                         }
-                        if let selectedID = library.selectedTemplateID,
-                           let remoteID = sync.remoteID(for: selectedID),
-                           sync.hasItemHistory(forItem: entity.name.lowercased(), remoteID: remoteID) {
-                            CollabNotesButton(itemKey: entity.name.lowercased())
+                        if sync.hasOpenNotes(forItem: entity.name.lowercased()) {
+                            Image(systemName: "note.text")
+                                .font(.system(size: settings.scaled(9)))
+                                .foregroundStyle(.orange)
+                                .help("\(sync.openNotes(forItem: entity.name.lowercased()).count) open note(s)")
                         }
+                        AddNoteButton(section: kind == .character ? "characters" : "locations",
+                                      itemKey: entity.name.lowercased(),
+                                      itemLabel: entity.name,
+                                      compact: true)
                     }
                     if !entity.notes.isEmpty {
                         Text(entity.notes)

@@ -70,6 +70,13 @@ struct PlotStepView: View {
     private var primaryColumn: some View {
         VStack(alignment: .leading, spacing: 18) {
 
+            // Note for the plot — user B attaches suggestions here; user A
+            // reads them on the Notes page.
+            HStack {
+                Spacer()
+                AddNoteButton(section: "plot", itemKey: "plot", itemLabel: "Plot")
+            }
+
             // Collaborator changed the plot/logline/title — a small notice
             // that opens the review sheet (the plot has no card to click).
             if let remote = sync.pendingRemoteForOpenProject,

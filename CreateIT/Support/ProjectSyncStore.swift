@@ -403,6 +403,13 @@ final class ProjectSyncStore: ObservableObject {
                let historyArray = try? JSONSerialization.jsonObject(with: historyData) as? [[String: Any]] {
                 dict["itemHistory"] = historyArray
             }
+            // Notes ride online too — user B attaches notes to items
+            // instead of editing; user A reads them and decides.
+            let notes = loadNotes(remoteID: remoteID)
+            if let notesData = try? declineEncoder.encode(notes),
+               let notesArray = try? JSONSerialization.jsonObject(with: notesData) as? [[String: Any]] {
+                dict["notes"] = notesArray
+            }
         }
         return dict
     }
@@ -618,14 +625,14 @@ final class ProjectSyncStore: ObservableObject {
                 // collaborator changed something.
                 guard let full = try? await client.project(token: token, id: remote.id) else { continue }
 
-                // Sync declines + item history EVERY cycle, not just when
-                // the content hash changes. The hash only covers title/
-                // logline/plot/entries/scenes — a Clear/Reset that only
-                // changed the declines/itemHistory arrays never altered
-                // the hash, so the stale history was never re-synced
-                // ("5th time, nothing changed").
+                // Sync declines + item history + notes EVERY cycle, not
+                // just when the content hash changes. The hash only
+                // covers title/logline/plot/entries/scenes — a note or
+                // history-only change never altered the hash, so the
+                // stale state was never re-synced.
                 mergeServerDeclines(remoteID: remote.id, payload: full.payload)
                 mergeServerItemHistory(remoteID: remote.id, payload: full.payload)
+                mergeServerNotes(remoteID: remote.id, payload: full.payload)
 
                 let remoteHash = remotePayloadHash(full)
                 let lastSeenHash = defaults.string(forKey: lastSeenHashKey(remote.id))
