@@ -228,6 +228,10 @@ final class ProjectSyncStore: ObservableObject {
         // the next poll doesn't re-flag OUR OWN push as a collaborator
         // change.
         recordLastSeenHash(localContentHash(template), remoteID: result.id)
+        // Bump the build number on every save of a collaborated project —
+        // v1 b1, v1 b2, … Only the owner bumps the VERSION (which
+        // archives builds); the build counter always advances.
+        bumpBuildNumber(remoteID: result.id)
         return result
     }
 
@@ -410,6 +414,12 @@ final class ProjectSyncStore: ObservableObject {
                let notesArray = try? JSONSerialization.jsonObject(with: notesData) as? [[String: Any]] {
                 dict["notes"] = notesArray
             }
+            // Version/build info + edit lock ride online too.
+            let versionInfo = loadVersionInfo(remoteID: remoteID)
+            if let versionData = try? declineEncoder.encode(versionInfo),
+               let versionDict = try? JSONSerialization.jsonObject(with: versionData) as? [String: Any] {
+                dict["versionInfo"] = versionDict
+            }
         }
         return dict
     }
@@ -471,7 +481,7 @@ final class ProjectSyncStore: ObservableObject {
         try? decoder.decode(PullPayload.self, from: data)
     }
 
-    private func localIDForRemote(_ remoteID: Int) -> UUID? {
+    func localIDForRemote(_ remoteID: Int) -> UUID? {
         // Scan UserDefaults for the matching link.
         var found: UUID?
         for (key, value) in defaults.dictionaryRepresentation() where key.hasPrefix("sync.remoteID.") {
@@ -633,6 +643,7 @@ final class ProjectSyncStore: ObservableObject {
                 mergeServerDeclines(remoteID: remote.id, payload: full.payload)
                 mergeServerItemHistory(remoteID: remote.id, payload: full.payload)
                 mergeServerNotes(remoteID: remote.id, payload: full.payload)
+                mergeServerVersionInfo(remoteID: remote.id, payload: full.payload)
 
                 let remoteHash = remotePayloadHash(full)
                 let lastSeenHash = defaults.string(forKey: lastSeenHashKey(remote.id))

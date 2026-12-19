@@ -622,6 +622,17 @@ struct ContentView: View {
 
     @ViewBuilder
     private var stepContent: some View {
+        VStack(spacing: 10) {
+            // Version/edit-lock bar for collaborated projects.
+            if sync.openProjectRemoteID != nil {
+                CollabVersionBar()
+            }
+            stepBody
+        }
+    }
+
+    @ViewBuilder
+    private var stepBody: some View {
         switch wizard.step {
         case .structure: StructureStepView()
         case .format:    FormatStepView()

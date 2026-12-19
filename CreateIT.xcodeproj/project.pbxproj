@@ -41,6 +41,7 @@
 		5D1E6F37F602D7C3BDFB9CBD /* CollabNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6B4DFE56AB046591F8AFC8E /* CollabNote.swift */; };
 		6001DC272B24546092DA1A8C /* GenreModeStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F25FBA9C4381634506D3990 /* GenreModeStepView.swift */; };
 		6272FF0686B3BA4FE8334D4B /* GitHubUpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE95C45E901ADD64A7C197CA /* GitHubUpdateService.swift */; };
+		63CD7ADA6C62478F221B2AD4 /* CollabVersionBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 041347CE82C796BFEAB81559 /* CollabVersionBar.swift */; };
 		644508D81726611FC80451D8 /* Save_The_Cat.fdxt in Resources */ = {isa = PBXBuildFile; fileRef = 657EA9FBC2C7F284BBF30A57 /* Save_The_Cat.fdxt */; };
 		671B6B1856A2EA3E6D2B2D3D /* LMStudioClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2577FA77CCFFA99F066527B7 /* LMStudioClient.swift */; };
 		71BF9BE7319AB400233516C8 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05ABD7B2FDFDC98B6CB2C6DF /* Components.swift */; };
@@ -64,6 +65,7 @@
 		A96E2E760370C5D31559A47C /* AppInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC164401EB304C3DC069F8C5 /* AppInfo.swift */; };
 		AB7F50B643F5875246AEDA4A /* GitHubUpdateService.swift.backup2 in Resources */ = {isa = PBXBuildFile; fileRef = B267B4607BC379F684C2A507 /* GitHubUpdateService.swift.backup2 */; };
 		B216CFA9784B7F3C794C878A /* UpdateCenterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54BEB7C5FF01545507A29CEA /* UpdateCenterView.swift */; };
+		BD47D5F755B6D31ECB7B6CCE /* CollabVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD23EE9801636BF07EAF669 /* CollabVersion.swift */; };
 		BD67BE172BC4287F0E4BF590 /* ReleaseNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD19359C1A68BE48555377B /* ReleaseNotes.swift */; };
 		BDFA705FC9D9F566D92E0ABE /* FinalDraftStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F647E79C09775169A3B3D1A4 /* FinalDraftStepView.swift */; };
 		C2605EFF0EB9862BC540364A /* OutlineStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F895E6B7E44A18CD2DDF28B /* OutlineStepView.swift */; };
@@ -86,6 +88,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		041347CE82C796BFEAB81559 /* CollabVersionBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollabVersionBar.swift; sourceTree = "<group>"; };
 		05ABD7B2FDFDC98B6CB2C6DF /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		0D5BB50CE5322510C3FEC41B /* SaveTheCatNative.fdxt */ = {isa = PBXFileReference; path = SaveTheCatNative.fdxt; sourceTree = "<group>"; };
 		1579C806A33796C2E2BFF872 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
@@ -149,6 +152,7 @@
 		D2F76A65186C9CC92CF62B97 /* BackupRestoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupRestoreView.swift; sourceTree = "<group>"; };
 		D9B5C6EB77851A0710E6DF05 /* CollaborateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollaborateView.swift; sourceTree = "<group>"; };
 		DA535918C75941BECCA1E337 /* SceneOutline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneOutline.swift; sourceTree = "<group>"; };
+		DDD23EE9801636BF07EAF669 /* CollabVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollabVersion.swift; sourceTree = "<group>"; };
 		DE95C45E901ADD64A7C197CA /* GitHubUpdateService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubUpdateService.swift; sourceTree = "<group>"; };
 		E220F06764E68E66B48CF10F /* EditSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditSceneView.swift; sourceTree = "<group>"; };
 		E2DEA9817626DD49F2858CAF /* TemplatesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemplatesView.swift; sourceTree = "<group>"; };
@@ -253,6 +257,7 @@
 				1EAAA482CB734B48234C22D7 /* ChangeTracker.swift */,
 				67BFE3797A82D5D96B1CE679 /* CollabDiff.swift */,
 				A6B4DFE56AB046591F8AFC8E /* CollabNote.swift */,
+				DDD23EE9801636BF07EAF669 /* CollabVersion.swift */,
 				DE95C45E901ADD64A7C197CA /* GitHubUpdateService.swift */,
 				B267B4607BC379F684C2A507 /* GitHubUpdateService.swift.backup2 */,
 				D049EDA4643D8D70A461B8B3 /* GitHubUpdateService.swift.bak */,
@@ -279,6 +284,7 @@
 				FEB5A2DBB46B051B4E5ED260 /* CollaboratorsView.swift */,
 				67DE1E8377A678948DA62D41 /* CollabRefreshButton.swift */,
 				F701E1A92600B561B9CEBA0F /* CollabReviewBanner.swift */,
+				041347CE82C796BFEAB81559 /* CollabVersionBar.swift */,
 				05ABD7B2FDFDC98B6CB2C6DF /* Components.swift */,
 				EF36BF2EE7E3FB08ECFA72CB /* ContentView.swift */,
 				EFBAC91AF589902B7590E584 /* ContentView.swift.bak3 */,
@@ -438,6 +444,8 @@
 				96AA814C1FDD9034626333B4 /* CollabNotesView.swift in Sources */,
 				393A6D8468B78DD98B824BCD /* CollabRefreshButton.swift in Sources */,
 				DA8DDA640C7EA3C1179ECA5B /* CollabReviewBanner.swift in Sources */,
+				BD47D5F755B6D31ECB7B6CCE /* CollabVersion.swift in Sources */,
+				63CD7ADA6C62478F221B2AD4 /* CollabVersionBar.swift in Sources */,
 				1366C4E5962AC8111DA60849 /* CollaborateView.swift in Sources */,
 				A7E944593219A4ED23E5F30E /* CollaboratorsView.swift in Sources */,
 				71BF9BE7319AB400233516C8 /* Components.swift in Sources */,
@@ -516,7 +524,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 83;
+				CURRENT_PROJECT_VERSION = 84;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -575,7 +583,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 83;
+				CURRENT_PROJECT_VERSION = 84;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
