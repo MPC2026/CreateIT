@@ -223,6 +223,14 @@
 - [ ] VERIFY live: A edits → B sees the change in the content within
       10s; banner appears once and clears.
 
+### R20. Build bump fix — DONE b96
+- [x] ROOT CAUSE: `bumpBuildNumber` ran AFTER the push body was encoded,
+      so the server payload always carried the PREVIOUS build — "no
+      build bump" on every save.
+- [x] FIX: bump BEFORE encoding, push the new body, re-record the hashes
+      so the poll doesn't re-flag it. Every save now visibly bumps the
+      build (v1 b1 → b2 → b3…).
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).
