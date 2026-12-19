@@ -105,6 +105,15 @@
       no longer keeps showing user A's pre-reset changes (the records
       lived only in each user's local UserDefaults).
 
+### R10. Online-first spec confirmation — b78
+- [x] All fields/notes go online on every save (payload blob = template +
+      entities + declines + itemHistory). Local copy = working cache only.
+- [x] Changes show red until Agree/Disagree; disagreeing creates history
+      notes for that element and notifies the originator (PENDING +
+      Force/Remove).
+- [x] All history/changes saved ONLINE in the project payload (server DB).
+- [x] Dynamic: poll interval cut 30s → 10s so notifications appear fast.
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).
