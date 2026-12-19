@@ -161,6 +161,19 @@
       with b1 archived; B tries to edit while A holds the lock →
       read-only.
 
+### R15. Banner echo fix — DONE b85
+- [x] ROOT CAUSE of the bouncing banner: each user's OWN auto-pushed
+      edits echoed back from the server and were flagged as a
+      "collaborator change" (the local copy hadn't caught up yet).
+- [x] FIX: `itemChangesForOpenProject` now excludes any change whose
+      remote text matches what the local user ALREADY has pending in the
+      wizard — only genuine collaborator edits light the banner, cards,
+      and page dots.
+- [x] Version bar shows "Open for edit to make changes" when nobody
+      holds the lock.
+- [ ] VERIFY live: A edits a scene → B sees the banner ONCE (not
+      bouncing); B's own edits don't light A's banner.
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).
