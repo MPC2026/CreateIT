@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b97**
+> **CreateIT v4.0b99**
 >
 > *Published December 19, 2026*
 >
-> > Simplified collaboration: collaborated projects now open READ-ONLY (slightly dimmed, no accidental edits). Click EDIT in the version bar to make changes — they save live. Click Done Editing (or Save) to return to read-only and release the lock. Local-only projects stay fully editable as before.
+> > Read-only everywhere: EVERY project (local and collaborated) now opens read-only — everything is dimmed and non-interactive. Click EDIT in the bar to make changes; click SAVE & DONE to finish — the build bumps and you're back in read-only. Also: pushes are now a single request (was two) and the poll runs every 20s instead of 10s, killing the 'constantly loading' feel.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b97)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b99)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
