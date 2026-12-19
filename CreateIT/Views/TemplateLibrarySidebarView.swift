@@ -421,10 +421,10 @@ struct TemplateLibrarySidebarView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(BrandPalette.surface))
+                .fill(BrandPalette.surface(settings.nightMode)))
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(BrandPalette.softBorder))
+                .strokeBorder(BrandPalette.softBorder(settings.nightMode)))
     }
 
     private func templateRow(_ template: SavedTemplate) -> some View {
@@ -481,14 +481,14 @@ struct TemplateLibrarySidebarView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(library.selectedTemplateID == template.id ? BrandPalette.sidebarAccent.opacity(0.12) : BrandPalette.surface)
+                    .fill(library.selectedTemplateID == template.id ? BrandPalette.sidebarAccent.opacity(0.12) : BrandPalette.surface(settings.nightMode))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(
                         library.selectedTemplateID == template.id
                         ? BrandPalette.sidebarAccent.opacity(recentlyLoadedTemplateID == template.id ? 0.38 : 0.18)
-                        : BrandPalette.softBorder
+                        : BrandPalette.softBorder(settings.nightMode)
                     )
             )
             .scaleEffect(recentlyLoadedTemplateID == template.id ? 1.01 : 1.0)

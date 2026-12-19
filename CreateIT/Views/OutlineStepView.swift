@@ -515,8 +515,8 @@ struct OutlineStepView: View {
                 .fill(
                     LinearGradient(
                         colors: [
-                            BrandPalette.sidebarBackgroundTop,
-                            BrandPalette.sidebarBackgroundBottom
+                            BrandPalette.sidebarTop(settings.nightMode),
+                            BrandPalette.sidebarBottom(settings.nightMode)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing))
@@ -702,8 +702,8 @@ struct OutlineStepView: View {
                 .fill(
                     LinearGradient(
                         colors: [
-                            BrandPalette.sidebarBackgroundTop,
-                            BrandPalette.sidebarBackgroundBottom
+                            BrandPalette.sidebarTop(settings.nightMode),
+                            BrandPalette.sidebarBottom(settings.nightMode)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing))
@@ -926,7 +926,7 @@ struct OutlineStepView: View {
             .fixedSize(horizontal: false, vertical: true)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(isActive ? tint.opacity(0.16) : Color.white.opacity(0.05)))
+                    .fill(isActive ? tint.opacity(0.16) : (settings.nightMode ? Color.white.opacity(0.06) : Color.black.opacity(0.03))))
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(

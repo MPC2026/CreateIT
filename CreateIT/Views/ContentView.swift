@@ -14,6 +14,29 @@ enum BrandPalette {
     static let surface = Color.black.opacity(0.04)
     static let surfaceBorder = Color.black.opacity(0.10)
     static let softBorder = Color.black.opacity(0.07)
+
+    // MARK: Night mode variants
+    // When night mode is ON these replace the light values above so the
+    // whole app reads correctly in the dark — backgrounds go dark and
+    // surfaces/borders flip to white tints.
+
+    static let sidebarBackgroundTopDark = Color(red: 0.16, green: 0.16, blue: 0.18)
+    static let sidebarBackgroundBottomDark = Color(red: 0.12, green: 0.12, blue: 0.14)
+    static let headerBackgroundTopDark = Color(red: 0.18, green: 0.18, blue: 0.20)
+    static let headerBackgroundBottomDark = Color(red: 0.14, green: 0.14, blue: 0.16)
+
+    static let surfaceDark = Color.white.opacity(0.06)
+    static let surfaceBorderDark = Color.white.opacity(0.14)
+    static let softBorderDark = Color.white.opacity(0.10)
+
+    /// The active palette — pass the app's nightMode flag.
+    static func surface(_ night: Bool) -> Color { night ? surfaceDark : surface }
+    static func surfaceBorder(_ night: Bool) -> Color { night ? surfaceBorderDark : surfaceBorder }
+    static func softBorder(_ night: Bool) -> Color { night ? softBorderDark : softBorder }
+    static func sidebarTop(_ night: Bool) -> Color { night ? sidebarBackgroundTopDark : sidebarBackgroundTop }
+    static func sidebarBottom(_ night: Bool) -> Color { night ? sidebarBackgroundBottomDark : sidebarBackgroundBottom }
+    static func headerTop(_ night: Bool) -> Color { night ? headerBackgroundTopDark : headerBackgroundTop }
+    static func headerBottom(_ night: Bool) -> Color { night ? headerBackgroundBottomDark : headerBackgroundBottom }
 }
 
 struct ContentView: View {
@@ -210,8 +233,8 @@ struct ContentView: View {
         .background(
             LinearGradient(
                 colors: [
-                    BrandPalette.headerBackgroundTop,
-                    BrandPalette.headerBackgroundBottom
+                    BrandPalette.headerTop(settings.nightMode),
+                    BrandPalette.headerBottom(settings.nightMode)
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing)
@@ -222,7 +245,7 @@ struct ContentView: View {
         )
         .overlay(
             Rectangle()
-                .fill(BrandPalette.softBorder)
+                .fill(BrandPalette.softBorder(settings.nightMode))
                 .frame(height: 1),
             alignment: .bottom
         )
@@ -239,15 +262,15 @@ struct ContentView: View {
                         .fill(
                             LinearGradient(
                                 colors: [
-                                    BrandPalette.sidebarBackgroundTop,
-                                    BrandPalette.sidebarBackgroundBottom
+                                    BrandPalette.sidebarTop(settings.nightMode),
+                                    BrandPalette.sidebarBottom(settings.nightMode)
                                 ],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .strokeBorder(BrandPalette.surfaceBorder)
+                        .strokeBorder(BrandPalette.surfaceBorder(settings.nightMode))
                 )
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .shadow(color: .black.opacity(0.10), radius: 12, x: 0, y: 6)
@@ -345,15 +368,15 @@ struct ContentView: View {
         .background(
             LinearGradient(
                 colors: [
-                    BrandPalette.sidebarBackgroundTop,
-                    BrandPalette.sidebarBackgroundBottom
+                    BrandPalette.sidebarTop(settings.nightMode),
+                    BrandPalette.sidebarBottom(settings.nightMode)
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing)
         )
         .overlay(
             Rectangle()
-                .fill(BrandPalette.surfaceBorder)
+                .fill(BrandPalette.surfaceBorder(settings.nightMode))
                 .frame(width: 1),
             alignment: .trailing
         )
@@ -494,10 +517,10 @@ struct ContentView: View {
         VStack(spacing: compact ? 5 : 8) {
             ZStack {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(isSelected ? BrandPalette.sidebarAccent.opacity(0.22) : BrandPalette.surface)
+                    .fill(isSelected ? BrandPalette.sidebarAccent.opacity(0.22) : BrandPalette.surface(settings.nightMode))
                     .overlay(
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(isSelected ? BrandPalette.sidebarAccent.opacity(0.55) : BrandPalette.surfaceBorder)
+                            .strokeBorder(isSelected ? BrandPalette.sidebarAccent.opacity(0.55) : BrandPalette.surfaceBorder(settings.nightMode))
                     )
 
                 Image(systemName: systemImage)
@@ -544,10 +567,10 @@ struct ContentView: View {
                 HStack(spacing: 12) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(updates.isUpdateAvailable ? BrandPalette.sidebarAccent.opacity(0.20) : BrandPalette.surface)
+                            .fill(updates.isUpdateAvailable ? BrandPalette.sidebarAccent.opacity(0.20) : BrandPalette.surface(settings.nightMode))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .strokeBorder(updates.isUpdateAvailable ? BrandPalette.sidebarAccent.opacity(0.55) : BrandPalette.surfaceBorder)
+                                    .strokeBorder(updates.isUpdateAvailable ? BrandPalette.sidebarAccent.opacity(0.55) : BrandPalette.surfaceBorder(settings.nightMode))
                             )
 
                         Image(systemName: "clock.arrow.circlepath")
@@ -592,11 +615,11 @@ struct ContentView: View {
             .padding(.vertical, expanded ? 12 : 10)
             .background(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(BrandPalette.surface)
+                    .fill(BrandPalette.surface(settings.nightMode))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(BrandPalette.surfaceBorder)
+                    .strokeBorder(BrandPalette.surfaceBorder(settings.nightMode))
             )
         }
         .buttonStyle(.plain)
