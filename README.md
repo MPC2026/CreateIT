@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b92**
+> **CreateIT v4.0b93**
 >
 > *Published December 19, 2026*
 >
-> > Scene edit window fix: the standalone NSWindow inherited the SYSTEM dark mode, so it stayed dark even when Day was chosen in Settings. The window's appearance now follows the app's night-mode setting — Day in Settings → the edit window goes light; Night → dark.
+> > Settings page: the top-right X is gone. A footer now has Cancel on the bottom-left and a prominent Done (✓) button on the bottom-right — settings still save live, but Done gives the sense of completion.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b92)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b93)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
