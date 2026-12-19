@@ -78,7 +78,12 @@ struct TemplateStepView: View {
             BeatDetailView(
                 beat: beat,
                 beatText: Binding(get: { wizard.entries[beat.key] ?? "" }, set: { wizard.entries[beat.key] = $0 }),
-                onSave: {}
+                onSave: {
+                    // Persist + auto-push immediately on save — the beat
+                    // edit used to rely on the debounced auto-save, which
+                    // could miss it ("no change was saved").
+                    templateLibrary.saveCurrent(from: wizard)
+                }
             )
             .frame(minWidth: 900, idealWidth: 1000, minHeight: 680, idealHeight: 750)
         }

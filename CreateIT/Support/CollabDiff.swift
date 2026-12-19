@@ -135,8 +135,12 @@ extension ProjectSyncStore {
                 guard oldText != newText else { continue }
                 let kind: CollabItemChange.CollabChangeKind =
                     oldText.isEmpty ? .added : (newText.isEmpty ? .removed : .modified)
+                // Use the beat's real title (from the wizard's beat library)
+                // as the label — the raw key ("themeStated") was shown
+                // before and read as a wrong location.
+                let label = localBeatTitle(key, local: local) ?? key
                 result.append(CollabItemChange(
-                    section: .beats, itemKey: key, itemLabel: key,
+                    section: .beats, itemKey: key, itemLabel: label,
                     oldText: oldText, newText: newText, kind: kind))
             }
             return result
@@ -195,6 +199,14 @@ extension ProjectSyncStore {
             }
             return result
         }
+    }
+
+    /// Resolves a beat key to its display title via the wizard's beat
+    /// library. Returns nil when the structure/medium can't resolve beats.
+    private func localBeatTitle(_ key: String, local: SavedTemplate) -> String? {
+        guard let wizard, let structure = local.structure, let medium = local.medium else { return nil }
+        return BeatLibrary.beats(for: structure, medium: medium)
+            .first(where: { $0.key == key })?.title
     }
 
     private func sceneText(_ scene: SceneOutlineScene?) -> String {

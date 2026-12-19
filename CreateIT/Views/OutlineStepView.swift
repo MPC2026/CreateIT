@@ -1640,6 +1640,11 @@ struct OutlineStepView: View {
                 if let index = wizard.scenes.firstIndex(where: { $0.id == updatedScene.id }) {
                     wizard.scenes[index] = updatedScene
                 }
+                // Persist + auto-push immediately. Previously the save only
+                // updated the in-memory wizard; the debounced auto-save
+                // could miss it (or fire before the change landed), so the
+                // edit never reached the server — "no change was saved".
+                templateLibrary.saveCurrent(from: wizard)
             }
             .environmentObject(settings)
             .environmentObject(wizard)
