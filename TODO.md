@@ -43,9 +43,28 @@
 - [x] Bell notification still lights while ANY section is unaccepted.
 
 ### T3. Release + verify live with two users
-- [x] Bump build, build, DMG, tag, publish. (v4.0b61 published)
-- [ ] User A + User B live test: B edits → A sees green/red inline → A
-      accepts one section → B's other sections unaffected.
+- [x] Bump build, build, DMG, tag, publish. (v4.0b62 published)
+- [ ] User A + User B live test: B edits → A sees per-card EDITED/NEW
+      badges → A accepts/declines per item → B sees declined panel with
+      Force/Remove.
+
+### T4. Per-item review + decline round-trip — DONE b62
+- [x] `CollabItemChange` model + `itemChangesForOpenProject()` /
+      `change(forItem:)` in CollabDiff.swift (scenes by UUID, beats by key,
+      entities by lowercased name).
+- [x] `CollabChangeBadge` (EDITED/NEW pill) + orange border on scene cards,
+      beat cards, entity rows.
+- [x] `CollabItemReviewStrip`: inline old(red)/new(green) + Accept /
+      Decline per item; acceptItem/declineItem merge ONLY that item and
+      auto-push.
+- [x] Decline round-trip: `DeclinedChange` stored in UserDefaults
+      ("sync.declines.<remoteID>"), embedded in the pushed payload under
+      `declines`, merged back on poll (`mergeServerDeclines`).
+- [x] `DeclinedChangesPanel` on the Scenes page: originator sees each
+      declined item with Force (re-apply + push) or Remove (accept decline).
+- [ ] NOTE: if changes still don't appear between users, check that BOTH
+      users are signed in and the project is LINKED (Synced badge) — the
+      poll only fetches payload for linked projects newer than last pull.
 
 ## Remaining tasks (archive)
 
