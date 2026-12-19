@@ -127,6 +127,13 @@
 - [ ] VERIFY live: A clears → B's history empties within 10s; B clears →
       A's history empties within 10s.
 
+### R12. Scene numbering mismatch — DONE b81
+- [x] Edit window SCENE # + window title now use
+      `wizard.displaySceneNumber(for:)` (orderedScenes index + 1) — the
+      same number as the board card. Previously they showed the per-beat
+      `beatSceneNumber`, which restarts at 1 for each beat ("card 3,
+      window 1").
+
 ## Notes
 - Eventually online storage + collaboration become fee'd options; free for now.
 - Release flow: `xcodegen generate` → sed pbxproj versions → `xcodebuild clean build` → `bash scripts/create_dmg.sh` → commit/tag → `git pull --rebase` → push → `gh release create` (GH_TOKEN from `security find-internet-password -s github.com -w`).
