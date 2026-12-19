@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b89**
+> **CreateIT v4.0b90**
 >
 > *Published December 19, 2026*
 >
-> > Simplified scene cards: the board no longer shows the 'BEAT — Scene N' title under the card header (which already shows 'Scene N') — no more duplicate numbering. The beat — scene title now appears only in the scene EDIT window. User-written titles still show on the card.
+> > Night mode: a new toggle in Settings → Appearance switches the ENTIRE app between light and dark — including the scene edit window that was rendering dark. The choice persists across relaunches. Default stays light.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b89)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b90)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
