@@ -485,6 +485,13 @@ final class ProjectSyncStore: ObservableObject {
         // Replace entities for this project.
         library.replaceEntities(payload.entities, forProject: localID)
 
+        // Clear the project's STALE change records first. The collaborator's
+        // change records live in THIS user's local UserDefaults — when the
+        // other user resets and pushes, the old records lingered forever
+        // ("all the changes still show on user B's history"). Clearing here
+        // means the history reflects only the incoming change.
+        changeTracker?.clearChanges(projectID: localID)
+
         // Attribute the change to a collaborator — the tracker diffs
         // against the baseline and only records when content differs.
         changeTracker?.recordCollaboratorUpdate(for: payload.template)
@@ -497,6 +504,11 @@ final class ProjectSyncStore: ObservableObject {
         }
 
         defaults.set(Date().timeIntervalSince1970, forKey: lastPulledKey(localID))
+
+        // Re-anchor the baseline to the pulled content so the NEXT save
+        // diffs against the fresh state — otherwise the pre-pull baseline
+        // re-records everything on the next save.
+        changeTracker?.reanchorBaseline(localID, to: payload.template)
 
         // Clear the notification for this project.
         if let remoteID = remoteID(for: localID) {
