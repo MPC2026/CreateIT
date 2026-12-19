@@ -46,6 +46,17 @@ struct TemplateLibrarySidebarView: View {
                 .buttonStyle(.bordered)
             }
 
+            // Push failure indicator — auto-push used to fail silently
+            // (try?) so the user saw "Synced" while nothing reached the
+            // server. Surface it here.
+            if let pushError = sync.lastPushError {
+                Label(pushError, systemImage: "exclamationmark.triangle.fill")
+                    .font(.system(size: settings.scaled(9)))
+                    .foregroundStyle(.orange)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             if let selected = library.selectedTemplate {
                 Text("Current draft: \(selected.displayTitle)")
                     .font(.system(size: settings.scaled(10), weight: .medium))

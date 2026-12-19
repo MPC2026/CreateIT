@@ -221,6 +221,9 @@ final class ProjectSyncStore: ObservableObject {
             defaults.set(result.id, forKey: remoteIDKey(template.id))
         }
         defaults.set(Date().timeIntervalSince1970, forKey: lastPulledKey(template.id))
+        // Record what we pushed so the poll can detect the OTHER user's
+        // changes by content hash even when updated_at comparisons fail.
+        recordContentHash(localContentHash(template), remoteID: result.id)
         return result
     }
 
@@ -246,9 +249,59 @@ final class ProjectSyncStore: ObservableObject {
     func autoPushSelectedIfLinked() {
         guard let library, let template = library.selectedTemplate,
               remoteID(for: template.id) != nil else { return }
-        Task {
-            _ = try? await push(template)
+        autoPushTimer?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            Task { @MainActor in
+                guard let self,
+                      let current = self.library?.selectedTemplate,
+                      self.remoteID(for: current.id) != nil else { return }
+                do {
+                    _ = try await self.push(current)
+                    self.lastPushError = nil
+                } catch {
+                    // Surface push failures — silent `try?` meant the user
+                    // saw "Synced" while nothing ever reached the server.
+                    self.lastPushError = error.localizedDescription
+                }
+            }
         }
+        autoPushTimer = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: work)
+    }
+
+    /// Debounced auto-push timer + last push error (shown in the sidebar).
+    private var autoPushTimer: DispatchWorkItem?
+    @Published var lastPushError: String?
+
+    // MARK: - Content-hash fallback detection
+
+    /// A short hash of a project's content, stored per remote id so the
+    /// poll can detect changes even when `updated_at` is missing or the
+    /// clock comparison fails (timezone/clock skew between Macs).
+    private func contentHashKey(_ remoteID: Int) -> String { "sync.contentHash.\(remoteID)" }
+
+    /// Computes a stable hash of the local project's content.
+    func localContentHash(_ template: SavedTemplate) -> String {
+        var hasher = Hasher()
+        hasher.combine(template.projectTitle)
+        hasher.combine(template.logline)
+        hasher.combine(template.plot)
+        for (k, v) in template.entries.sorted(by: { $0.key < $1.key }) {
+            hasher.combine(k); hasher.combine(v)
+        }
+        for s in template.scenes {
+            hasher.combine(s.id); hasher.combine(s.title); hasher.combine(s.summary)
+        }
+        return String(hasher.finalize())
+    }
+
+    /// Records the current local content hash for a remote id.
+    func recordContentHash(_ hash: String, remoteID: Int) {
+        defaults.set(hash, forKey: contentHashKey(remoteID))
+    }
+
+    func storedContentHash(remoteID: Int) -> String? {
+        defaults.string(forKey: contentHashKey(remoteID))
     }
 
     /// Builds the API request body: flat columns + full payload blob.
@@ -384,6 +437,7 @@ final class ProjectSyncStore: ObservableObject {
         if let remoteID = remoteID(for: localID) {
             projectsNeedingPull.remove(remoteID)
             pendingRemoteContent[remoteID] = nil
+            recordContentHash(localContentHash(payload.template), remoteID: remoteID)
         }
     }
 
@@ -473,11 +527,19 @@ final class ProjectSyncStore: ObservableObject {
             var changed: Set<Int> = []
             var contents: [Int: APIProject] = [:]
             for remote in remotes {
-                guard let localID = localIDForRemote(remote.id) else { continue }
+                guard let localID = localIDForRemote(remote.id),
+                      let local = library?.template(withID: localID) else { continue }
                 // Only flag when the remote is newer than our last pull.
                 let lastPulled = defaults.double(forKey: lastPulledKey(localID))
-                if let remoteDate = isoDate(remote.updatedAt),
-                   remoteDate.timeIntervalSince1970 > lastPulled + 1 {
+                var remoteNewer: Bool
+                if let remoteDate = isoDate(remote.updatedAt) {
+                    remoteNewer = remoteDate.timeIntervalSince1970 > lastPulled + 1
+                } else {
+                    // No updated_at on the wire — fall back to the content
+                    // hash recorded at the last push/pull.
+                    remoteNewer = storedContentHash(remoteID: remote.id) != localContentHash(local)
+                }
+                if remoteNewer {
                     changed.insert(remote.id)
                     // Fetch the FULL content once so the review UI can show
                     // the collaborator's edits inline (red strikethrough).

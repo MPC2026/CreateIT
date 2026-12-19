@@ -155,13 +155,16 @@ struct ContentView: View {
                 suppressUnsavedAlert = false
             }
         }
-        // Watch all wizard fields for changes and trigger unsaved-changes detection.
-        // Only schedule if we're not in the suppression window (project just opened).
+        // Watch ALL wizard content fields for changes and trigger auto-save.
+        // Previously only scenes.count was watched — editing a scene's
+        // summary/title/scriptText (the most common edit!) never triggered a
+        // save, so collaborated projects never auto-pushed the change.
         .onChange(of: wizard.projectTitle) { _, _ in if !suppressUnsavedAlert { wizard.scheduleChangeDetection() } }
         .onChange(of: wizard.logline) { _, _ in if !suppressUnsavedAlert { wizard.scheduleChangeDetection() } }
         .onChange(of: wizard.plot) { _, _ in if !suppressUnsavedAlert { wizard.scheduleChangeDetection() } }
         .onChange(of: wizard.entries) { _, _ in if !suppressUnsavedAlert { wizard.scheduleChangeDetection() } }
-        .onChange(of: wizard.scenes.count) { _, _ in if !suppressUnsavedAlert { wizard.scheduleChangeDetection() } }
+        .onChange(of: wizard.scenes) { _, _ in if !suppressUnsavedAlert { wizard.scheduleChangeDetection() } }
+        .onChange(of: wizard.selectedGenres) { _, _ in if !suppressUnsavedAlert { wizard.scheduleChangeDetection() } }
         .task {
             guard !didBootstrapUpdates else { return }
             didBootstrapUpdates = true
