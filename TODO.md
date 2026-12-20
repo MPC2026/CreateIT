@@ -49,6 +49,14 @@ The whole change-review/notes system below is NOT working. Strip it back:
 - [ ] Verify: work on beats for 2+ minutes — no reloads, no page jumps.
       Press Refresh — collaborator content arrives.
 
+### R26. Owner skips the read-only gate — b104
+- [x] `readOnlyLocked` in ContentView: true only for COLLABORATED
+      projects where the signed-in user is NOT the owner.
+- [x] Originator (owner) + local-only projects: content always editable,
+      no Edit/Save & Done controls shown.
+- [x] Collaborators keep the full gate: Read-only → Edit → Save & Done.
+- [ ] Verify: owner edits freely; invitee still gated.
+
 ### R23. Live two-user verification (THE gate)
 - [ ] Install b100 on both Macs (Mike + Lacy).
 - [ ] A edits (Edit mode) → saves → B sees the updated content within 20s.

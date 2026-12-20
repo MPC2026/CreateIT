@@ -647,14 +647,24 @@ struct ContentView: View {
 
     // MARK: Step content
 
+    /// Whether the read-only lock applies to the open project.
+    /// The ORIGINATOR (owner) of a collaborated project is NEVER locked —
+    /// they can edit freely. Local-only projects are also unlocked.
+    /// Only collaborators (invitees) get the read-only + Edit gate.
+    private var readOnlyLocked: Bool {
+        guard sync.openProjectRemoteID != nil else { return false }
+        return !sync.isOwnerOfOpenProject()
+    }
+
     @ViewBuilder
     private var stepContent: some View {
-        // v3: everything is READ-ONLY until the user clicks Edit.
+        // v3: content is READ-ONLY until the user clicks Edit — EXCEPT
+        // for the project's originator, who edits freely.
         // The Edit/Save & Done controls live in the footer so they're
         // always reachable, even while the content is locked.
         stepBody
-            .allowsHitTesting(settings.collabEditMode)
-            .opacity(settings.collabEditMode ? 1 : 0.85)
+            .allowsHitTesting(!readOnlyLocked || settings.collabEditMode)
+            .opacity((!readOnlyLocked || settings.collabEditMode) ? 1 : 0.85)
     }
 
     @ViewBuilder
@@ -691,11 +701,12 @@ struct ContentView: View {
                 .minimumScaleFactor(0.85)
             Spacer()
 
-            // Edit / Save & Done — the ONLY way into edit mode.
-            // Read-only by default; clicking Edit unlocks all content,
-            // Save & Done persists and returns to read-only (the build
-            // bumps on save for collaborated projects).
-            editModeControls
+            // Edit / Save & Done — the ONLY way into edit mode for
+            // COLLABORATORS. The project's originator (owner) and
+            // local-only projects skip the gate entirely.
+            if readOnlyLocked {
+                editModeControls
+            }
 
             if wizard.step == .plot {
                 Button {
