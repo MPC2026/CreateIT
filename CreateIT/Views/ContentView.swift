@@ -645,16 +645,12 @@ struct ContentView: View {
 
     @ViewBuilder
     private var stepContent: some View {
-        VStack(spacing: 10) {
-            // Edit bar — shown for ALL projects (version label + lock for
-            // collaborated ones, Edit/Save & Done for everyone).
-            CollabVersionBar()
-            // EVERYTHING is read-only until the user clicks Edit. The bar
-            // sits above this so its Edit button stays clickable.
-            stepBody
-                .allowsHitTesting(settings.collabEditMode)
-                .opacity(settings.collabEditMode ? 1 : 0.85)
-        }
+        // v3: the top Edit/Bump Version bar is GONE. Everything is
+        // read-only until the user clicks Edit (per-element Edit lives
+        // inside each element's own window/page).
+        stepBody
+            .allowsHitTesting(settings.collabEditMode)
+            .opacity(settings.collabEditMode ? 1 : 0.85)
     }
 
     @ViewBuilder

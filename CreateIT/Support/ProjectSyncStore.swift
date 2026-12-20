@@ -521,11 +521,22 @@ final class ProjectSyncStore: ObservableObject {
         // against the baseline and only records when content differs.
         changeTracker?.recordCollaboratorUpdate(for: payload.template)
 
-        // If this project is currently OPEN in the wizard, reload it into
-        // the wizard too — otherwise the writer keeps looking at the old
-        // content and the collaborator's edit "doesn't come through".
+        // If this project is currently OPEN in the wizard, refresh its
+        // content IN PLACE — do NOT call library.open(), which resets the
+        // wizard step, bumps projectOpenToken, and fires the "Loaded"
+        // toast every single poll cycle (the "constantly reloading" bug).
         if library.selectedTemplateID == localID, let wizard {
-            library.open(payload.template, into: wizard)
+            let t = payload.template
+            wizard.projectTitle = t.projectTitle
+            wizard.logline = t.logline
+            wizard.plot = t.plot
+            wizard.entries = t.entries
+            wizard.scenes = t.scenes
+            wizard.structure = t.structure
+            wizard.medium = t.medium
+            wizard.runtime = t.runtime
+            wizard.selectedGenres = t.selectedGenres
+            wizard.markSaved()
         }
 
         defaults.set(Date().timeIntervalSince1970, forKey: lastPulledKey(localID))
