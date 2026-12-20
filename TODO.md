@@ -25,6 +25,30 @@ The whole change-review/notes system below is NOT working. Strip it back:
 - [ ] Verify: open a collaborated project on both Macs — content matches,
       no note buttons anywhere, everything read-only until Edit is clicked.
 
+### R24. Read-only everywhere + Edit/Save gate — b102
+- [x] ALL step content is read-only by default (allowsHitTesting off,
+      dimmed 0.85) — the ONLY way in is the Edit button.
+- [x] Edit / Save & Done controls moved into the FOOTER (always visible,
+      even while content is locked). Old CollabVersionBar was orphaned
+      (nothing rendered it) — its Edit/Save/lock logic now lives in
+      ContentView.editModeControls.
+- [x] Save & Done: releases edit lock, saves wizard → auto-push bumps the
+      build number (bumpBuildNumber runs inside push()).
+- [x] Collaborated projects still claim/release the edit lock; the other
+      user sees "Wait for X to finish" while locked.
+- [ ] Verify on both Macs: read-only everywhere, Edit unlocks, Save & Done
+      re-locks and bumps build.
+
+### R25. Kill auto-poll — MANUAL sync only — b103
+- [x] `sync.startPolling()` DISABLED in CreateITApp.swift — the 20s poll
+      auto-pulled remote content into the open wizard mid-edit, which
+      reloaded the page ("goes to scene page while I'm on beats").
+- [x] Refresh button (CollabRefreshButton, was orphaned) added to the
+      top header — the ONLY way collaborator changes arrive now.
+- [x] Push side unchanged: saves still auto-push (debounced 1.5s).
+- [ ] Verify: work on beats for 2+ minutes — no reloads, no page jumps.
+      Press Refresh — collaborator content arrives.
+
 ### R23. Live two-user verification (THE gate)
 - [ ] Install b100 on both Macs (Mike + Lacy).
 - [ ] A edits (Edit mode) → saves → B sees the updated content within 20s.
