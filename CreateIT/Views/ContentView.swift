@@ -651,9 +651,23 @@ struct ContentView: View {
     /// The ORIGINATOR (owner) of a collaborated project is NEVER locked —
     /// they can edit freely. Local-only projects are also unlocked.
     /// Only collaborators (invitees) get the read-only + Edit gate.
+    ///
+    /// IMPORTANT: the owner check is INLINE, not `isOwnerOfOpenProject()`.
+    /// That helper silently returned false whenever the remote list hadn't
+    /// loaded yet (owner is nil on a stale/empty list), which locked the
+    /// OWNER out of their own project — "can't make changes as the
+    /// creator". We only lock when we can positively identify the owner
+    /// as SOMEONE ELSE; unknown owner = unlocked (fail open).
     private var readOnlyLocked: Bool {
-        guard sync.openProjectRemoteID != nil else { return false }
-        return !sync.isOwnerOfOpenProject()
+        guard let remoteID = sync.openProjectRemoteID else { return false }
+        guard let me = sync.account?.user else { return false }
+        // Owner positively known and it's not me → collaborator → lock.
+        if let owner = sync.remoteProjects.first(where: { $0.id == remoteID })?.owner {
+            return owner.id != me.id
+        }
+        // Owner unknown (list not loaded / field missing) → fail OPEN so
+        // the creator is never locked out.
+        return false
     }
 
     @ViewBuilder
