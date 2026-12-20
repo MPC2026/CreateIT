@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b101**
+> **CreateIT v4.0b103**
 >
 > *Published December 20, 2026*
 >
-> > Stops the constant reloading: the 20s poll's auto-pull no longer re-opens the project (which reset the wizard step and fired the Loaded toast every cycle) — it now refreshes the content fields in place. The top Edit/Bump Version bar is removed; everything stays read-only until Edit, and each element's own window has its own Save/Cancel that pushes live.
+> > Read-only everywhere: all content is locked until you click Edit; Save & Done re-locks and bumps the build. Sync is now MANUAL: the 20s auto-poll is gone (no more mid-edit reloads/page jumps) — press the Refresh button in the header to pull collaborator changes. Saves still auto-push.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b101)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b103)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
