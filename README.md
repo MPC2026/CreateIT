@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b103**
+> **CreateIT v4.0b104**
 >
 > *Published December 20, 2026*
 >
-> > Read-only everywhere: all content is locked until you click Edit; Save & Done re-locks and bumps the build. Sync is now MANUAL: the 20s auto-poll is gone (no more mid-edit reloads/page jumps) — press the Refresh button in the header to pull collaborator changes. Saves still auto-push.
+> > The project's originator (owner) is no longer read-only — they edit freely with no Edit/Save gate. Only collaborators (invitees) get the Read-only → Edit → Save & Done flow. Local-only projects are unaffected.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b103)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b104)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
