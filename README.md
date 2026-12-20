@@ -3,14 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b100**
+> **CreateIT v4.0b101**
 >
 > *Published December 20, 2026*
 >
-> > Collaboration v3 clean slate: per-element note buttons/icons removed (scene/beat/character/location/plot). Push payload now ships EMPTY declines/itemHistory/notes so all stale change-review state from the old system is overwritten on both users. Goal: both users just SEE the project, everything read-only until Edit is clicked.
+> > Stops the constant reloading: the 20s poll's auto-pull no longer re-opens the project (which reset the wizard step and fired the Loaded toast every cycle) — it now refreshes the content fields in place. The top Edit/Bump Version bar is removed; everything stays read-only until Edit, and each element's own window has its own Save/Cancel that pushes live.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b100)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b101)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
