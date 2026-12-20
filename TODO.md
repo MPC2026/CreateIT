@@ -57,6 +57,17 @@ The whole change-review/notes system below is NOT working. Strip it back:
 - [x] Collaborators keep the full gate: Read-only → Edit → Save & Done.
 - [ ] Verify: owner edits freely; invitee still gated.
 
+### R27. Owner locked out — FAIL OPEN — b105
+- [x] BUG: `isOwnerOfOpenProject()` returned false whenever the remote
+      project list hadn't loaded (owner nil) → the OWNER was treated as a
+      collaborator and locked read-only. Save & Done was unreachable on
+      the beats page, and edits vanished (locked content never saved).
+- [x] FIX: `readOnlyLocked` in ContentView now checks the owner INLINE
+      and FAILS OPEN — lock only when the owner is positively known and
+      is someone else. Unknown owner = unlocked.
+- [ ] Verify: creator edits freely right after launch (before the remote
+      list loads); invitee still gated.
+
 ### R23. Live two-user verification (THE gate)
 - [ ] Install b100 on both Macs (Mike + Lacy).
 - [ ] A edits (Edit mode) → saves → B sees the updated content within 20s.
