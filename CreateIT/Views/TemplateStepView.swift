@@ -1228,16 +1228,6 @@ struct BeatListView: View {
                         .overlay(Circle().strokeBorder(Color.white, lineWidth: 1))
                         .help("Collaborator changed this beat — click to review")
                 }
-                if sync.hasOpenNotes(forItem: beat.key) {
-                    Image(systemName: "note.text")
-                        .font(.system(size: settings.scaled(9)))
-                        .foregroundStyle(.orange)
-                        .help("\(sync.openNotes(forItem: beat.key).count) open note(s) on this beat")
-                }
-                AddNoteButton(section: "beats",
-                              itemKey: beat.key,
-                              itemLabel: beat.title,
-                              compact: true)
                 if isSelected {
                     Text("Editing")
                         .font(.system(size: settings.scaled(10), weight: .semibold))

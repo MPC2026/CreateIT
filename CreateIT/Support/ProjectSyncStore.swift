@@ -399,28 +399,12 @@ final class ProjectSyncStore: ObservableObject {
             return nil
         }
         if let remoteID = remoteID(for: template.id) {
-            // ALWAYS ship the keys — even when EMPTY. Omitting them meant
-            // a cleared/reset state never reached the server, so the other
-            // user's merge kept the old entries forever ("history never
-            // leaves user B's computer"). Empty arrays now OVERWRITE the
-            // server copy, making the push authoritative.
-            let declines = pendingDeclines(remoteID: remoteID)
-            if let declineData = try? declineEncoder.encode(declines),
-               let declineArray = try? JSONSerialization.jsonObject(with: declineData) as? [[String: Any]] {
-                dict["declines"] = declineArray
-            }
-            let history = loadItemHistory(remoteID: remoteID)
-            if let historyData = try? declineEncoder.encode(history),
-               let historyArray = try? JSONSerialization.jsonObject(with: historyData) as? [[String: Any]] {
-                dict["itemHistory"] = historyArray
-            }
-            // Notes ride online too — user B attaches notes to items
-            // instead of editing; user A reads them and decides.
-            let notes = loadNotes(remoteID: remoteID)
-            if let notesData = try? declineEncoder.encode(notes),
-               let notesArray = try? JSONSerialization.jsonObject(with: notesData) as? [[String: Any]] {
-                dict["notes"] = notesArray
-            }
+            // v3 CLEAN SLATE: declines/itemHistory/notes are no longer
+            // shipped. Ship EMPTY arrays so any stale server copy from
+            // the old system is overwritten and never re-merges.
+            dict["declines"] = [[String: Any]]()
+            dict["itemHistory"] = [[String: Any]]()
+            dict["notes"] = [[String: Any]]()
             // Version/build info + edit lock ride online too.
             let versionInfo = loadVersionInfo(remoteID: remoteID)
             if let versionData = try? declineEncoder.encode(versionInfo),
