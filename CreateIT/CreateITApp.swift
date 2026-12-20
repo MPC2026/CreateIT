@@ -45,9 +45,12 @@ struct CreateITApp: App {
                     sync.changeTracker = changeTracker
                     sync.wizard = wizard
                     templateLibrary.syncStore = sync
-                    // Poll for collaborator changes + invitations in the
-                    // background (green/red light + invite notices).
-                    sync.startPolling()
+                    // NO background polling — the auto-pull kept reloading
+                    // the wizard mid-edit ("goes to scene page while I'm
+                    // working on beats"). Sync is now MANUAL: the user
+                    // presses the Refresh button to pull collaborator
+                    // changes. Pushes still auto-fire on save.
+                    // (sync.startPolling() — deliberately disabled.)
                     // Proactively check for updates in the background so the
                     // writer is told when a new release exists.
                     updates.startBackgroundChecks()

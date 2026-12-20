@@ -200,6 +200,10 @@ struct ContentView: View {
             Spacer(minLength: 8)
 
             HStack(spacing: 10) {
+                // Refresh — MANUAL sync. No background polling anymore;
+                // collaborator changes only arrive when this is pressed.
+                CollabRefreshButton()
+
                 // AI — icon button, green tint when connected.
                 Button {
                     showAISettings = true
@@ -645,9 +649,9 @@ struct ContentView: View {
 
     @ViewBuilder
     private var stepContent: some View {
-        // v3: the top Edit/Bump Version bar is GONE. Everything is
-        // read-only until the user clicks Edit (per-element Edit lives
-        // inside each element's own window/page).
+        // v3: everything is READ-ONLY until the user clicks Edit.
+        // The Edit/Save & Done controls live in the footer so they're
+        // always reachable, even while the content is locked.
         stepBody
             .allowsHitTesting(settings.collabEditMode)
             .opacity(settings.collabEditMode ? 1 : 0.85)
@@ -686,6 +690,13 @@ struct ContentView: View {
                 .truncationMode(.tail)
                 .minimumScaleFactor(0.85)
             Spacer()
+
+            // Edit / Save & Done — the ONLY way into edit mode.
+            // Read-only by default; clicking Edit unlocks all content,
+            // Save & Done persists and returns to read-only (the build
+            // bumps on save for collaborated projects).
+            editModeControls
+
             if wizard.step == .plot {
                 Button {
                     wizard.forceNext()
@@ -714,6 +725,75 @@ struct ContentView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
+    }
+
+    /// The Edit / Save & Done controls. Shown for ALL projects.
+    /// Collaborated projects also claim/release the edit lock so only
+    /// one collaborator edits at a time.
+    @ViewBuilder
+    private var editModeControls: some View {
+        let remoteID = sync.openProjectRemoteID
+        let lockedByOther = remoteID.map { sync.editLockedByOther(remoteID: $0) } ?? false
+        let info = remoteID.flatMap { sync.loadVersionInfo(remoteID: $0) }
+
+        if settings.collabEditMode {
+            HStack(spacing: 6) {
+                if let info {
+                    Text("v\(info.version) b\(info.build)")
+                        .font(.system(size: settings.scaled(9), weight: .bold, design: .rounded))
+                        .foregroundStyle(.secondary)
+                }
+                Label("EDITING", systemImage: "pencil")
+                    .font(.system(size: settings.scaled(9), weight: .medium))
+                    .foregroundStyle(.green)
+                Button {
+                    settings.collabEditMode = false
+                    if let remoteID {
+                        sync.releaseEditLock(remoteID: remoteID)
+                    }
+                    templateLibrary.saveCurrent(from: wizard)
+                } label: {
+                    Label("Save & Done", systemImage: "checkmark.circle.fill")
+                        .font(.system(size: settings.scaled(10)))
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+                .help("Save your changes and return to read-only — the build bumps")
+            }
+        } else if let remoteID, lockedByOther, let info {
+            HStack(spacing: 6) {
+                Label("Read-only — \(info.editLockByName ?? "collaborator") is editing",
+                      systemImage: "lock.fill")
+                    .font(.system(size: settings.scaled(9), weight: .medium))
+                    .foregroundStyle(.orange)
+                Text("Wait for \(info.editLockByName ?? "them") to finish")
+                    .font(.system(size: settings.scaled(9)))
+                    .foregroundStyle(.secondary)
+            }
+        } else {
+            HStack(spacing: 6) {
+                if let info {
+                    Text("v\(info.version) b\(info.build)")
+                        .font(.system(size: settings.scaled(9), weight: .bold, design: .rounded))
+                        .foregroundStyle(.secondary)
+                }
+                Label("Read-only", systemImage: "lock.open")
+                    .font(.system(size: settings.scaled(9)))
+                    .foregroundStyle(.secondary)
+                Button {
+                    settings.collabEditMode = true
+                    if let remoteID {
+                        sync.claimEditLock(remoteID: remoteID)
+                    }
+                } label: {
+                    Label("Edit", systemImage: "pencil.circle")
+                        .font(.system(size: settings.scaled(10)))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .help("Make changes — Save & Done returns to read-only")
+            }
+        }
     }
 
     @ViewBuilder
