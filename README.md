@@ -3,17 +3,15 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b107 — AI reasoning fix**
+> **CreateIT v4.0b108 — Updates card restored**
 >
 > *Published December 21, 2026*
 >
-> > Fixes the AI Coach returning the model's internal monologue instead of the formatted result:
-> - LMStudioClient no longer accepts reasoning_content as answer text
-> - Chat requests now ask reasoning models to disable chain-of-thought (reasoning_effort/thinking/enable_thinking)
-> - Coach system prompts explicitly require ONLY the PURPOSE/DIRECTION/AVOID block
+> > Restores the Updates card at the bottom of the left sidebar panel (removed in b106). It is now STATIC: no NEW badge, no auto-announcement banners — purely an on-demand entry point to release notes and the update center.
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b107)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b108)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
