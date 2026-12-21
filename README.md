@@ -3,19 +3,18 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b106 — Collaboration v3**
+> **CreateIT v4.0b107 — AI reasoning fix**
 >
 > *Published December 21, 2026*
 >
-> > Collaboration v3 clean slate:
-> - Notes now live ONLY in MySQL (server-truth) — no local mirrors, no merging, no stale state
-> - New Notes page: add/resolve/delete notes; orange badge shows unread notes from your collaborator
-> - Removed the failed change-review/declines/item-history machinery (~2,900 lines)
-> - Killed automatic update notices (release notes remain available on demand)
-> - Kept: auto-push on save, manual Refresh pull, edit lock, owner/collaborator read-only gate
+> > Fixes the AI Coach returning the model's internal monologue instead of the formatted result:
+> - LMStudioClient no longer accepts reasoning_content as answer text
+> - Chat requests now ask reasoning models to disable chain-of-thought (reasoning_effort/thinking/enable_thinking)
+> - Coach system prompts explicitly require ONLY the PURPOSE/DIRECTION/AVOID block
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b106)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b107)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
