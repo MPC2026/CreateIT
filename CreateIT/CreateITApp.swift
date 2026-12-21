@@ -9,8 +9,8 @@ struct CreateITApp: App {
     @StateObject private var templateLibrary = TemplateLibraryStore()
     @StateObject private var appSettings = AppSettings()
     @StateObject private var account = AccountStore()
-    @StateObject private var changeTracker = ChangeTracker()
     @StateObject private var sync = ProjectSyncStore()
+    @StateObject private var notes = ProjectNotesStore()
 
     var body: some Scene {
         WindowGroup {
@@ -21,8 +21,8 @@ struct CreateITApp: App {
                 .environmentObject(templateLibrary)
                 .environmentObject(appSettings)
                 .environmentObject(account)
-                .environmentObject(changeTracker)
                 .environmentObject(sync)
+                .environmentObject(notes)
                 // Light by default; the Settings → Appearance night-mode
                 // toggle switches the ENTIRE app to dark.
                 .preferredColorScheme(appSettings.nightMode ? .dark : .light)
@@ -34,26 +34,26 @@ struct CreateITApp: App {
                     wizard.onAutoSave = {
                         templateLibrary.saveCurrent(from: wizard)
                     }
-                    // Wire the change tracker into the library so every save
-                    // records a change (badges, revert, lock-in).
-                    templateLibrary.changeTracker = changeTracker
-                    // Wire the sync store into the library + tracker. The
-                    // library uses it to decide which projects are
-                    // collaborated (API-linked) — only those record history.
+                    // Wire the sync store into the library. The library
+                    // uses it to decide which projects are collaborated
+                    // (API-linked) — only those auto-push.
                     sync.library = templateLibrary
                     sync.account = account
-                    sync.changeTracker = changeTracker
                     sync.wizard = wizard
                     templateLibrary.syncStore = sync
+                    // Wire the server-truth notes store.
+                    notes.sync = sync
+                    notes.library = templateLibrary
+                    notes.account = account
                     // NO background polling — the auto-pull kept reloading
                     // the wizard mid-edit ("goes to scene page while I'm
                     // working on beats"). Sync is now MANUAL: the user
                     // presses the Refresh button to pull collaborator
                     // changes. Pushes still auto-fire on save.
                     // (sync.startPolling() — deliberately disabled.)
-                    // Proactively check for updates in the background so the
-                    // writer is told when a new release exists.
-                    updates.startBackgroundChecks()
+                    // NO background update checks — the update announcement
+                    // banners were causing major problems. Release notes
+                    // remain available on demand via the Updates icon.
                 }
         }
         .defaultSize(width: 860, height: 620)

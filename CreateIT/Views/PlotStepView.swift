@@ -13,7 +13,6 @@ struct PlotStepView: View {
     @State private var showPlotAnalysis = false
     @State private var showLoglineAssistant = false
     @State private var showPlotHelper = false
-    @State private var showPlotChangeReview = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -44,9 +43,6 @@ struct PlotStepView: View {
         .sheet(isPresented: $showPlotHelper) {
             PlotHelperView()
         }
-        .sheet(isPresented: $showPlotChangeReview) {
-            PlotChangeReviewSheet()
-        }
     }
 
     private var twoColumnLayout: some View {
@@ -69,36 +65,6 @@ struct PlotStepView: View {
 
     private var primaryColumn: some View {
         VStack(alignment: .leading, spacing: 18) {
-
-            // Collaborator changed the plot/logline/title — a small notice
-            // that opens the review sheet (the plot has no card to click).
-            if let remote = sync.pendingRemoteForOpenProject,
-               sync.diff(for: .plot, remote: remote) != nil {
-                Button {
-                    showPlotChangeReview = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Circle()
-                            .fill(.orange)
-                            .frame(width: 8, height: 8)
-                        Text("Collaborator changed the plot — review")
-                            .font(.system(size: settings.scaled(11), weight: .semibold))
-                            .foregroundStyle(.orange)
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: settings.scaled(9)))
-                            .foregroundStyle(.orange)
-                    }
-                    .padding(10)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(Color.orange.opacity(0.08)))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .strokeBorder(Color.orange.opacity(0.35), lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-            }
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Title")
@@ -358,100 +324,5 @@ extension PlotStepView {
                 insertIntoPlot(insertedText)
             }
         }
-    }
-}
-
-// MARK: - Plot Change Review Sheet
-
-/// Shows the collaborator's pending change to the plot/logline/title with
-/// old (red strikethrough) vs new (green) and Agree / Disagree buttons.
-/// The plot has no card to click, so this sheet is the review surface.
-struct PlotChangeReviewSheet: View {
-    @EnvironmentObject private var settings: AppSettings
-    @EnvironmentObject private var sync: ProjectSyncStore
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Image(systemName: "person.2.fill")
-                    .font(.title3)
-                    .foregroundStyle(.tint)
-                Text("Collaborator changed the plot")
-                    .font(.title3.weight(.bold))
-                Spacer()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
-                }
-                .buttonStyle(.plain)
-            }
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    if let remote = sync.pendingRemoteForOpenProject,
-                       let diff = sync.diff(for: .plot, remote: remote) {
-                        ForEach(diff.rows) { row in
-                            VStack(alignment: .leading, spacing: 4) {
-                                if !row.oldText.isEmpty {
-                                    Text(row.oldText)
-                                        .font(.system(size: settings.scaled(11)))
-                                        .strikethrough(color: .red)
-                                        .foregroundStyle(.red.opacity(0.8))
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                                Text(row.newText.isEmpty ? "(empty)" : row.newText)
-                                    .font(.system(size: settings.scaled(11)))
-                                    .foregroundStyle(.green)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .padding(10)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .fill(Color(nsColor: .controlBackgroundColor)))
-                        }
-                    }
-                }
-            }
-
-            HStack(spacing: 10) {
-                Button("Disagree") {
-                    if let remote = sync.pendingRemoteForOpenProject,
-                       let change = plotChange {
-                        sync.declineItem(change, remote: remote)
-                    }
-                    dismiss()
-                }
-                .buttonStyle(.bordered)
-
-                Spacer()
-
-                Button {
-                    if let remote = sync.pendingRemoteForOpenProject,
-                       let change = plotChange {
-                        sync.acceptItem(change, remote: remote)
-                    }
-                    dismiss()
-                } label: {
-                    Label("Agree", systemImage: "checkmark.circle.fill")
-                }
-                .buttonStyle(.borderedProminent)
-            }
-        }
-        .padding(20)
-        .frame(minWidth: 520, idealWidth: 620, minHeight: 380, idealHeight: 480)
-    }
-
-    /// The pending plot change as a single item (title/logline/plot are
-    /// merged together by acceptSection).
-    private var plotChange: CollabItemChange? {
-        guard let remote = sync.pendingRemoteForOpenProject,
-              let diff = sync.diff(for: .plot, remote: remote),
-              let row = diff.rows.first else { return nil }
-        return CollabItemChange(
-            section: .plot, itemKey: "plot", itemLabel: "Plot",
-            oldText: row.oldText, newText: row.newText, kind: .modified)
     }
 }

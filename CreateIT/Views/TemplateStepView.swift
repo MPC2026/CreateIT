@@ -54,8 +54,7 @@ struct TemplateStepView: View {
                             beat: beat,
                             text: wizard.entries[beat.key] ?? "",
                             isSelected: editingBeat?.id == beat.id,
-                            onSelect: { editingBeat = beat },
-                            collabChange: sync.change(forItem: beat.key)
+                            onSelect: { editingBeat = beat }
                         )
                     }
                 }
@@ -1211,23 +1210,12 @@ struct BeatListView: View {
     let text: String
     let isSelected: Bool
     let onSelect: () -> Void
-    /// Pending collaborator change for this beat, if any.
-    var collabChange: CollabItemChange? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(beat.title)
                     .font(.system(size: settings.scaled(13), weight: .bold))
-                if let collabChange {
-                    // Corner notification dot — review lives in the beat
-                    // detail window.
-                    Circle()
-                        .fill(.orange)
-                        .frame(width: 8, height: 8)
-                        .overlay(Circle().strokeBorder(Color.white, lineWidth: 1))
-                        .help("Collaborator changed this beat — click to review")
-                }
                 if isSelected {
                     Text("Editing")
                         .font(.system(size: settings.scaled(10), weight: .semibold))
@@ -1282,8 +1270,8 @@ struct BeatListView: View {
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(
-                    collabChange != nil ? Color.orange : (isSelected ? Color.accentColor.opacity(0.4) : Color.primary.opacity(0.08)),
-                    lineWidth: (collabChange != nil || isSelected) ? 2 : 1))
+                    isSelected ? Color.accentColor.opacity(0.4) : Color.primary.opacity(0.08),
+                    lineWidth: isSelected ? 2 : 1))
         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .onTapGesture {
             onSelect()

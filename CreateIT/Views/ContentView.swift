@@ -52,7 +52,6 @@ struct ContentView: View {
     @State private var showUpdates = false
     @State private var showBackupRestore = false
     @State private var showStoryEntities = false
-    @State private var didBootstrapUpdates = false
     @State private var showTemplatePanel = true
     @State private var showProjectLoadedToast = false
     @State private var loadedProjectTitle = ""
@@ -60,13 +59,6 @@ struct ContentView: View {
     @State private var outlineScrollTargetBeatKey: String?
     /// Temporarily suppresses change detection while a project is loading.
     @State private var suppressUnsavedAlert = false
-
-    /// Animation key for the collaborator notification banner — a simple
-    /// String so the compiler doesn't choke on the nested optional chain.
-    private var collabBannerKey: String {
-        guard let remote = sync.pendingRemoteForOpenProject else { return "none" }
-        return "\(remote.template.updatedAt.timeIntervalSince1970)"
-    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -115,13 +107,6 @@ struct ContentView: View {
         .overlay(alignment: .bottom) {
             bottomOverlayContent
         }
-        .animation(.easeInOut(duration: 0.24), value: updates.pendingUpdateAnnouncement?.tagName)
-        // Apple-style notification banner — slides in at the top-right
-        // when a collaborator changes something on the open project.
-        .overlay(alignment: .topTrailing) {
-            CollabNotificationBanner()
-        }
-        .animation(.easeInOut(duration: 0.25), value: collabBannerKey)
         .onChange(of: templateLibrary.projectOpenToken) { _, _ in
             guard let template = templateLibrary.selectedTemplate else { return }
             loadedProjectTitle = template.displayTitle
@@ -151,11 +136,6 @@ struct ContentView: View {
         .onChange(of: wizard.entries) { _, _ in if !suppressUnsavedAlert { wizard.scheduleChangeDetection() } }
         .onChange(of: wizard.scenes) { _, _ in if !suppressUnsavedAlert { wizard.scheduleChangeDetection() } }
         .onChange(of: wizard.selectedGenres) { _, _ in if !suppressUnsavedAlert { wizard.scheduleChangeDetection() } }
-        .task {
-            guard !didBootstrapUpdates else { return }
-            didBootstrapUpdates = true
-            await updates.refresh()
-        }
         // Auto-save covers persistence; flush any pending changes when the
         // window closes or the step changes instead of prompting.
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { _ in
@@ -279,8 +259,6 @@ struct ContentView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .shadow(color: .black.opacity(0.10), radius: 12, x: 0, y: 6)
 
-            sidebarUpdatesCard(expanded: true)
-
             Spacer(minLength: 0)
         }
         .padding(.top, 12)
@@ -351,9 +329,9 @@ struct ContentView: View {
                     sidebarIconTile(
                         systemImage: "clock.arrow.circlepath",
                         title: "Updates",
-                        subtitle: updates.isUpdateAvailable ? "New available" : "Release notes",
+                        subtitle: "Release notes",
                         compact: true,
-                        isSelected: updates.isUpdateAvailable)
+                        isSelected: false)
                 }
                 .buttonStyle(.plain)
 
@@ -416,46 +394,6 @@ struct ContentView: View {
     @ViewBuilder
     private var bottomOverlayContent: some View {
         VStack(spacing: 8) {
-            // Update announcement — shown automatically when a background
-            // check finds a newer release.
-            if let announcement = updates.pendingUpdateAnnouncement {
-                HStack(spacing: 10) {
-                    Image(systemName: "arrow.down.circle.fill")
-                        .font(.system(size: settings.scaled(14), weight: .semibold))
-                        .foregroundStyle(.orange)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Update available: \(announcement.tagName)")
-                            .font(.system(size: settings.scaled(12), weight: .semibold))
-                        Text("You're on \(AppInfo.displayVersion). Open Updates to install.")
-                            .font(.system(size: settings.scaled(10)))
-                            .foregroundStyle(.secondary)
-                    }
-                    Button("View") {
-                        updates.consumeUpdateAnnouncement()
-                        showUpdates = true
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
-                    Button {
-                        updates.consumeUpdateAnnouncement()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: settings.scaled(10), weight: .semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(.black.opacity(0.88)))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Color.orange.opacity(0.4)))
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-
             if showProjectLoadedToast {
                 Text("Loaded \(loadedProjectTitle)")
                     .font(.system(size: settings.scaled(12), weight: .medium))
@@ -561,72 +499,6 @@ struct ContentView: View {
             RoundedRectangle(cornerRadius: compact ? 16 : 18, style: .continuous)
                 .fill(isSelected ? BrandPalette.sidebarAccent.opacity(0.10) : Color.clear)
         )
-    }
-
-    private func sidebarUpdatesCard(expanded: Bool) -> some View {
-        Button {
-            showUpdates = true
-        } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 12) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(updates.isUpdateAvailable ? BrandPalette.sidebarAccent.opacity(0.20) : BrandPalette.surface(settings.nightMode))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .strokeBorder(updates.isUpdateAvailable ? BrandPalette.sidebarAccent.opacity(0.55) : BrandPalette.surfaceBorder(settings.nightMode))
-                            )
-
-                        Image(systemName: "clock.arrow.circlepath")
-                            .font(.system(size: settings.scaled(16), weight: .semibold))
-                            .foregroundStyle(updates.isUpdateAvailable ? Color.accentColor : Color.secondary)
-                    }
-                    .frame(width: 34, height: 34)
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack(spacing: 6) {
-                            Text("Updates")
-                                .font(.system(size: settings.scaled(11), weight: .semibold))
-                                .foregroundStyle(.primary)
-                            if updates.isUpdateAvailable {
-                                Text("NEW")
-                                    .font(.system(size: settings.scaled(10), weight: .bold))
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(Capsule().fill(Color.orange.opacity(0.18)))
-                                    .foregroundStyle(.orange)
-                            }
-                        }
-
-                        Text("See recent changes and release notes")
-                            .font(.system(size: settings.scaled(10)))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-
-                    Spacer(minLength: 0)
-
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: settings.scaled(10), weight: .bold))
-                        .foregroundStyle(.secondary)
-                }
-
-                Text("Version \(AppInfo.displayVersion)")
-                    .font(.system(size: settings.scaled(10), weight: .regular))
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, expanded ? 14 : 10)
-            .padding(.vertical, expanded ? 12 : 10)
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(BrandPalette.surface(settings.nightMode))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(BrandPalette.surfaceBorder(settings.nightMode))
-            )
-        }
-        .buttonStyle(.plain)
     }
 
     private var aiConnected: Bool { ai.isConfigured }
