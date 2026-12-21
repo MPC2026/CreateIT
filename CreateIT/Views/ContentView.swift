@@ -259,12 +259,70 @@ struct ContentView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .shadow(color: .black.opacity(0.10), radius: 12, x: 0, y: 6)
 
+            sidebarUpdatesCard(expanded: true)
+
             Spacer(minLength: 0)
         }
         .padding(.top, 12)
         .padding(.horizontal, 10)
         .padding(.bottom, 12)
         .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    /// Updates card at the bottom of the left panel. STATIC — it never
+    /// lights up or announces anything on its own (the auto-update
+    /// notices were removed in b106); it is purely an on-demand entry
+    /// point to the release-notes / update center.
+    private func sidebarUpdatesCard(expanded: Bool) -> some View {
+        Button {
+            showUpdates = true
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 12) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(BrandPalette.surface(settings.nightMode))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .strokeBorder(BrandPalette.surfaceBorder(settings.nightMode)))
+
+                        Image(systemName: "clock.arrow.circlepath")
+                            .font(.system(size: settings.scaled(16), weight: .semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(width: 34, height: 34)
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Updates")
+                            .font(.system(size: settings.scaled(11), weight: .semibold))
+                            .foregroundStyle(.primary)
+                        Text("See recent changes and release notes")
+                            .font(.system(size: settings.scaled(10)))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+
+                    Spacer(minLength: 0)
+
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: settings.scaled(10), weight: .bold))
+                        .foregroundStyle(.secondary)
+                }
+
+                Text("Version \(AppInfo.displayVersion)")
+                    .font(.system(size: settings.scaled(10), weight: .regular))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, expanded ? 14 : 10)
+            .padding(.vertical, expanded ? 12 : 10)
+            .background(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(BrandPalette.surface(settings.nightMode)))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(BrandPalette.surfaceBorder(settings.nightMode)))
+        }
+        .buttonStyle(.plain)
     }
 
     private var collapsedSidebarRail: some View {
