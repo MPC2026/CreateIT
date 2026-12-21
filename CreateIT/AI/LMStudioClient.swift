@@ -166,7 +166,7 @@ struct LMStudioClient {
         request.timeoutInterval = 120
         applyAuth(&request)
 
-        let payload: [String: Any] = [
+        var payload: [String: Any] = [
             "model": model,
             "temperature": temperature,
             "max_tokens": maxTokens,
@@ -176,6 +176,13 @@ struct LMStudioClient {
                 ["role": "user", "content": user],
             ],
         ]
+        // Reasoning models (DeepSeek-R1, QwQ, etc.) otherwise emit their
+        // chain-of-thought as the visible answer. Ask servers that support
+        // these switches to keep thinking out of the response; servers that
+        // ignore unknown fields are unaffected.
+        payload["reasoning_effort"] = "none"
+        payload["thinking"] = ["type": "disabled"]
+        payload["enable_thinking"] = false
         request.httpBody = try JSONSerialization.data(withJSONObject: payload)
 
         let (data, response) = try await URLSession.shared.data(for: request)
@@ -285,11 +292,14 @@ struct LMStudioClient {
     }
 
     private static func preferredText(in dict: [String: Any]) -> String? {
+        // NOTE: reasoning_content is deliberately NOT used — reasoning
+        // models put their chain-of-thought there, and surfacing it made
+        // the app return the model's internal monologue instead of the
+        // answer. Only real answer fields are accepted.
         let prioritizedKeys = [
             "content",
             "text",
             "output_text",
-            "reasoning_content",
         ]
 
         for key in prioritizedKeys {
@@ -301,7 +311,6 @@ struct LMStudioClient {
         for (key, value) in dict {
             let normalized = normalizeKey(key)
             if normalized == "content" || normalized == "text" || normalized == "outputtext"
-                || normalized == "reasoningcontent"
             {
                 if let text = extractText(from: value) {
                     return text

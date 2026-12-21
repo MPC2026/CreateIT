@@ -64,6 +64,10 @@ enum AIAssistMode: String, CaseIterable, Identifiable {
                 DIRECTION: 2–3 short bullets, each a question or concrete image prompt \
                 the writer can act on. Never write finished scene prose.
                 AVOID: one line naming a common trap for this beat.
+
+                Output ONLY the final PURPOSE/DIRECTION/AVOID block. Do not show your \
+                reasoning, planning, deliberation, or self-talk. No preamble, no \
+                commentary, no restating these instructions.
                 """
         }
     }
@@ -96,6 +100,10 @@ enum AIAssistMode: String, CaseIterable, Identifiable {
                 DIRECTION: 2–3 short bullets expanding their outline with questions or \
                 concrete suggestions. Never write finished prose for them.
                 AVOID: one line on a trap specific to their current approach.
+
+                Output ONLY the final PURPOSE/DIRECTION/AVOID block. Do not show your \
+                reasoning, planning, deliberation, or self-talk. No preamble, no \
+                commentary, no restating these instructions.
                 """
         }
     }
@@ -142,6 +150,10 @@ enum AIAssistMode: String, CaseIterable, Identifiable {
                 DIRECTION: 2 short bullets — a concrete idea and how it differs from \
                 neighboring scenes. Never write the scene itself.
                 AVOID: one line on a repetition or pacing trap here.
+
+                Output ONLY the final PURPOSE/DIRECTION/AVOID block. Do not show your \
+                reasoning, planning, deliberation, or self-talk. No preamble, no \
+                commentary, no restating these instructions.
                 """
         }
     }
