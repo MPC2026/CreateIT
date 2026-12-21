@@ -65,7 +65,6 @@ struct StepHeader: View {
 struct StepIndicator: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var wizard: WizardState
-    @EnvironmentObject private var sync: ProjectSyncStore
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -73,7 +72,6 @@ struct StepIndicator: View {
                 ForEach(WizardStep.visibleCases, id: \.rawValue) { item in
                     let isActive = item == wizard.step
                     let isDone = item.rawValue < wizard.step.rawValue
-                    let hasChange = sync.changedPagesForOpenProject.contains(item)
                     Button {
                         wizard.go(to: item)
                     } label: {
@@ -91,20 +89,11 @@ struct StepIndicator: View {
                                         .font(.system(size: settings.scaled(8), weight: .bold))
                                         .foregroundStyle(isActive ? .white : .secondary)
                                 }
-                                // Apple-style notification dot when a
-                                // collaborator changed something on this page.
-                                if hasChange {
-                                    Circle()
-                                        .fill(.orange)
-                                        .frame(width: 7, height: 7)
-                                        .overlay(Circle().strokeBorder(Color.white, lineWidth: 1))
-                                        .offset(x: 7, y: -7)
-                                }
                             }
 
                             Text(item.title)
                                 .font(.system(size: settings.scaled(9), weight: isActive ? .semibold : .regular))
-                                .foregroundStyle(hasChange ? .orange : (isActive ? .primary : .secondary))
+                                .foregroundStyle(isActive ? .primary : .secondary)
                                 .multilineTextAlignment(.center)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
@@ -115,7 +104,6 @@ struct StepIndicator: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(item.rawValue > wizard.step.rawValue + 1 || (item.rawValue == wizard.step.rawValue + 1 && !wizard.canAdvance))
-                    .help(hasChange ? "Collaborator changed something on this page" : "")
 
                     if item != WizardStep.visibleCases.last {
                         Rectangle()

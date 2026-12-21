@@ -348,17 +348,12 @@ final class TemplateLibraryStore: ObservableObject {
         return templates.first(where: { $0.id == selectedTemplateID })
     }
 
-    /// Change tracker installed by the app. When set, every save records a
-    /// change against the project's baseline so the writer can see what
-    /// changed, revert, or lock it in.
-    weak var changeTracker: ChangeTracker?
-
     /// Sync store installed by the app. Used to decide whether a project is
-    /// part of a collaboration (linked to the API) — only those record
-    /// change history. Pure-local projects stay local and record nothing.
+    /// part of a collaboration (linked to the API) — only those auto-push.
+    /// Pure-local projects stay local.
     weak var syncStore: ProjectSyncStore?
 
-    func saveCurrent(from wizard: WizardState, source: ChangeSource = .local) {
+    func saveCurrent(from wizard: WizardState) {
         var isNew = false
         if let selectedTemplateID, let index = templates.firstIndex(where: { $0.id == selectedTemplateID }) {
             templates[index].update(from: wizard)
@@ -375,12 +370,9 @@ final class TemplateLibraryStore: ObservableObject {
         persist()
         wizard.markSaved()  // Mark state as saved after successful persistence.
 
-        // Record the change ONLY for collaborated (API-linked) projects.
-        // Local-only projects stay local — no history, no badges.
-        if let tracker = changeTracker, let selectedTemplate,
-           syncStore?.remoteID(for: selectedTemplate.id) != nil {
-            tracker.recordChange(for: selectedTemplate, isNew: isNew, source: source)
-            // Collaborated projects push automatically — no manual Push.
+        // Collaborated (API-linked) projects push automatically on save.
+        // Local-only projects stay local.
+        if let selectedTemplate, syncStore?.remoteID(for: selectedTemplate.id) != nil {
             syncStore?.autoPushSelectedIfLinked()
         }
     }

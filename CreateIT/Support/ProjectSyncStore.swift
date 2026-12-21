@@ -37,7 +37,6 @@ final class ProjectSyncStore: ObservableObject {
 
     weak var library: TemplateLibraryStore?
     weak var account: AccountStore?
-    weak var changeTracker: ChangeTracker?
     /// The live wizard, so a pull can reload the currently-open project.
     weak var wizard: WizardState?
 
@@ -52,6 +51,12 @@ final class ProjectSyncStore: ObservableObject {
     private func lastPulledKey(_ localID: UUID) -> String { "sync.lastPulledAt.\(localID.uuidString)" }
 
     /// The API id linked to a local project, if any.
+    /// The remote id for the currently open project, if it's collaborated.
+    var openProjectRemoteID: Int? {
+        guard let library, let localID = library.selectedTemplateID else { return nil }
+        return remoteID(for: localID)
+    }
+
     func remoteID(for localID: UUID) -> Int? {
         defaults.object(forKey: remoteIDKey(localID)) as? Int
     }
@@ -401,13 +406,14 @@ final class ProjectSyncStore: ObservableObject {
         if let remoteID = remoteID(for: template.id) {
             // v3 CLEAN SLATE: declines/itemHistory/notes are no longer
             // shipped. Ship EMPTY arrays so any stale server copy from
-            // the old system is overwritten and never re-merges.
+            // the old system is overwritten and never re-merges. Notes
+            // now live ONLY in MySQL (ProjectNotesStore).
             dict["declines"] = [[String: Any]]()
             dict["itemHistory"] = [[String: Any]]()
             dict["notes"] = [[String: Any]]()
             // Version/build info + edit lock ride online too.
             let versionInfo = loadVersionInfo(remoteID: remoteID)
-            if let versionData = try? declineEncoder.encode(versionInfo),
+            if let versionData = try? encoder.encode(versionInfo),
                let versionDict = try? JSONSerialization.jsonObject(with: versionData) as? [String: Any] {
                 dict["versionInfo"] = versionDict
             }
@@ -510,17 +516,6 @@ final class ProjectSyncStore: ObservableObject {
         // Replace entities for this project.
         library.replaceEntities(payload.entities, forProject: localID)
 
-        // Clear the project's STALE change records first. The collaborator's
-        // change records live in THIS user's local UserDefaults — when the
-        // other user resets and pushes, the old records lingered forever
-        // ("all the changes still show on user B's history"). Clearing here
-        // means the history reflects only the incoming change.
-        changeTracker?.clearChanges(projectID: localID)
-
-        // Attribute the change to a collaborator — the tracker diffs
-        // against the baseline and only records when content differs.
-        changeTracker?.recordCollaboratorUpdate(for: payload.template)
-
         // If this project is currently OPEN in the wizard, refresh its
         // content IN PLACE — do NOT call library.open(), which resets the
         // wizard step, bumps projectOpenToken, and fires the "Loaded"
@@ -540,11 +535,6 @@ final class ProjectSyncStore: ObservableObject {
         }
 
         defaults.set(Date().timeIntervalSince1970, forKey: lastPulledKey(localID))
-
-        // Re-anchor the baseline to the pulled content so the NEXT save
-        // diffs against the fresh state — otherwise the pre-pull baseline
-        // re-records everything on the next save.
-        changeTracker?.reanchorBaseline(localID, to: payload.template)
 
         // Clear the notification for this project.
         if let remoteID = remoteID(for: localID) {
@@ -653,14 +643,9 @@ final class ProjectSyncStore: ObservableObject {
                 // collaborator changed something.
                 guard let full = try? await client.project(token: token, id: remote.id) else { continue }
 
-                // Sync declines + item history + notes EVERY cycle, not
-                // just when the content hash changes. The hash only
-                // covers title/logline/plot/entries/scenes — a note or
-                // history-only change never altered the hash, so the
-                // stale state was never re-synced.
-                mergeServerDeclines(remoteID: remote.id, payload: full.payload)
-                mergeServerItemHistory(remoteID: remote.id, payload: full.payload)
-                mergeServerNotes(remoteID: remote.id, payload: full.payload)
+                // v3 CLEAN SLATE: declines/itemHistory/notes are gone —
+                // notes live ONLY in MySQL (ProjectNotesStore refetches
+                // them). Only version/edit-lock info still rides the payload.
                 mergeServerVersionInfo(remoteID: remote.id, payload: full.payload)
 
                 let remoteHash = remotePayloadHash(full)

@@ -463,4 +463,60 @@ struct APIClient {
             token: token
         )
     }
+
+    // MARK: - Notes (server-truth, Collaboration v3)
+
+    /// One note as stored on the server. MySQL is the single source of
+    /// truth — the app refetches on open/Refresh, never merges locally.
+    struct APINote: Codable, Identifiable, Equatable {
+        let id: Int
+        let projectID: Int
+        let elementKey: String?
+        let body: String
+        let authorID: Int
+        let authorName: String?
+        let resolved: Bool
+        let resolvedAt: String?
+        let isUnreadForMe: Bool
+        let createdAt: String?
+    }
+
+    struct APINoteList: Codable {
+        let notes: [APINote]
+        let unreadCount: Int
+    }
+
+    struct APINoteResponse: Codable {
+        let note: APINote
+    }
+
+    func notes(token: String, projectID: Int) async throws -> APINoteList {
+        try await send("projects/\(projectID)/notes", token: token)
+    }
+
+    func addNote(token: String, projectID: Int, elementKey: String?, body: String) async throws -> APINote {
+        var payload: [String: Any] = ["body": body]
+        if let elementKey { payload["element_key"] = elementKey }
+        let response: APINoteResponse = try await send(
+            "projects/\(projectID)/notes",
+            method: "POST",
+            body: payload,
+            token: token
+        )
+        return response.note
+    }
+
+    func resolveNote(token: String, noteID: Int) async throws -> APINote {
+        let response: APINoteResponse = try await send(
+            "notes/\(noteID)/resolve",
+            method: "POST",
+            token: token
+        )
+        return response.note
+    }
+
+    func deleteNote(token: String, noteID: Int) async throws {
+        struct Message: Codable { let message: String }
+        let _: Message = try await send("notes/\(noteID)", method: "DELETE", token: token)
+    }
 }

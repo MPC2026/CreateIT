@@ -46,17 +46,31 @@ struct CollabVersionInfo: Codable, Equatable {
 extension ProjectSyncStore {
     private func versionKey(_ remoteID: Int) -> String { "sync.version.\(remoteID)" }
 
+    /// JSON encoder/decoder for the version-info mirror (the old
+    /// declineEncoder/declineDecoder lived in the deleted CollabDiff).
+    private var versionEncoder: JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        return encoder
+    }
+
+    private var versionDecoder: JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return decoder
+    }
+
     /// The version info for a project (local mirror of the server copy).
     func loadVersionInfo(remoteID: Int) -> CollabVersionInfo {
         guard let data = defaults.data(forKey: versionKey(remoteID)),
-              let decoded = try? declineDecoder.decode(CollabVersionInfo.self, from: data) else {
+              let decoded = try? versionDecoder.decode(CollabVersionInfo.self, from: data) else {
             return CollabVersionInfo()
         }
         return decoded
     }
 
     func saveVersionInfo(_ info: CollabVersionInfo, remoteID: Int) {
-        if let data = try? declineEncoder.encode(info) {
+        if let data = try? versionEncoder.encode(info) {
             defaults.set(data, forKey: versionKey(remoteID))
         }
     }
@@ -212,7 +226,7 @@ extension ProjectSyncStore {
         guard let versionJSON = payload?["versionInfo"]?.objectValue else { return }
         let dict = decodedDict(versionJSON)
         guard let data = try? JSONSerialization.data(withJSONObject: dict),
-              let info = try? declineDecoder.decode(CollabVersionInfo.self, from: data) else { return }
+              let info = try? versionDecoder.decode(CollabVersionInfo.self, from: data) else { return }
         saveVersionInfo(info, remoteID: remoteID)
     }
 

@@ -106,15 +106,6 @@ struct EditSceneView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
 
-                // Collaborator change review for THIS scene — shown only
-                // when the collaborator changed this scene, with the old
-                // (red strikethrough) vs new (green) content and
-                // Agree / Disagree buttons.
-                if let change = sync.change(forItem: scene.id.uuidString),
-                   let remote = sync.pendingRemoteForOpenProject {
-                    CollabItemReviewStrip(change: change)
-                }
-
                 // Title field — the placeholder shows the SAME display
                 // number as the header ("SCENE # 7"), so an empty title
                 // no longer reads as a different scene ("Scene 5" while

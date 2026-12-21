@@ -22,7 +22,6 @@
 		2520E9AEF3907431D7290A81 /* UpdateCenterView.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = ECB8421FCC4D121E40235A6C /* UpdateCenterView.swift.bak */; };
 		2847DEF717A0C40DD3F8657F /* ReleasePreviewTemplate.md in Resources */ = {isa = PBXBuildFile; fileRef = 6E9E93BC8FE34D5146FBCE8E /* ReleasePreviewTemplate.md */; };
 		285CE540BDD67ED3399ADD31 /* StoryClockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45E4CCFEEE02FCEEA3F9F3A0 /* StoryClockView.swift */; };
-		3222B410211DD8878C47833D /* ChangeHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 958FD9ACE550B251566B905D /* ChangeHistoryView.swift */; };
 		35A91EEBC289D8EE46D2A5C4 /* PlotStepView.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = 49F99CA29E57B856B6A1AD20 /* PlotStepView.swift.bak */; };
 		3636C8C0A2D282833B385FCF /* UpdateCenterView.swift.bak6 in Resources */ = {isa = PBXBuildFile; fileRef = F5293F19460A261E786989FA /* UpdateCenterView.swift.bak6 */; };
 		393A6D8468B78DD98B824BCD /* CollabRefreshButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67DE1E8377A678948DA62D41 /* CollabRefreshButton.swift */; };
@@ -41,7 +40,6 @@
 		5D1E6F37F602D7C3BDFB9CBD /* CollabNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6B4DFE56AB046591F8AFC8E /* CollabNote.swift */; };
 		6001DC272B24546092DA1A8C /* GenreModeStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F25FBA9C4381634506D3990 /* GenreModeStepView.swift */; };
 		6272FF0686B3BA4FE8334D4B /* GitHubUpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE95C45E901ADD64A7C197CA /* GitHubUpdateService.swift */; };
-		63CD7ADA6C62478F221B2AD4 /* CollabVersionBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 041347CE82C796BFEAB81559 /* CollabVersionBar.swift */; };
 		644508D81726611FC80451D8 /* Save_The_Cat.fdxt in Resources */ = {isa = PBXBuildFile; fileRef = 657EA9FBC2C7F284BBF30A57 /* Save_The_Cat.fdxt */; };
 		671B6B1856A2EA3E6D2B2D3D /* LMStudioClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2577FA77CCFFA99F066527B7 /* LMStudioClient.swift */; };
 		71BF9BE7319AB400233516C8 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05ABD7B2FDFDC98B6CB2C6DF /* Components.swift */; };
@@ -50,10 +48,10 @@
 		81DF55C65EE613E5047CE6F0 /* Beat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D219D4F4FB2E73704778285 /* Beat.swift */; };
 		884A34853DF2D6DB54936F7C /* ScriptModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A07E694AF87CEC835C6FDC62 /* ScriptModels.swift */; };
 		8B17B4F8CEF0D4F0F9880A32 /* SecondaryGenreStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C79D0FF80AADAF002F8DC0 /* SecondaryGenreStepView.swift */; };
+		8B27B76B0000784AC08F3356 /* ProjectNotesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 696BF18D8F867078F816635A /* ProjectNotesView.swift */; };
 		8BDEF132E980EFD5FDC7F0CE /* SampleListData.swift.bak in Resources */ = {isa = PBXBuildFile; fileRef = C8B4E1C1143AC95CCB1EEF16 /* SampleListData.swift.bak */; };
 		9291D4A9048FBF47D4F2F697 /* AISettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE3DBFD4DCE72214721F76B8 /* AISettingsView.swift */; };
 		93672D9BDBC2CDB46B51EEC7 /* ReleasePreviewFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF2DC18D29E39A9C020C4EFA /* ReleasePreviewFormatter.swift */; };
-		96AA814C1FDD9034626333B4 /* CollabNotesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80BC1F2E1F2C6D69D248EB0F /* CollabNotesView.swift */; };
 		9A2C87BD2688DC46D2F3EC1F /* StoryEntitiesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF79D79A769BC02E904CA2EE /* StoryEntitiesView.swift */; };
 		9D39957417C07C08FAE2A865 /* ContentView.swift.bak3 in Resources */ = {isa = PBXBuildFile; fileRef = EFBAC91AF589902B7590E584 /* ContentView.swift.bak3 */; };
 		9EAF820A6168B8CAAD512339 /* WizardState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C9268371922760085848CB4 /* WizardState.swift */; };
@@ -73,10 +71,7 @@
 		C62F9FB0F8CFA405051C028E /* BackupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 592C4C13879AEC2ECCF689FB /* BackupManager.swift */; };
 		C989FD5647194BAF9B68EC54 /* PlotAnalysisView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB8F98C746C42E82FA4B1B90 /* PlotAnalysisView.swift */; };
 		CADC41A8CE1136AAA588042B /* AccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0E61A6DD5D892C041C65BCB /* AccountStore.swift */; };
-		D318F6D7C5E174E931DE41C9 /* CollabDiff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67BFE3797A82D5D96B1CE679 /* CollabDiff.swift */; };
-		D4267CE6FF6EE4A71579DF02 /* ChangeDiffView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CD142A14BC0FF8E445F0DEF /* ChangeDiffView.swift */; };
 		D7E2D21BB93ECEDA30DEA0DA /* BeatSheetPDFExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1B163B4281735EE3E9EB03 /* BeatSheetPDFExporter.swift */; };
-		DA8DDA640C7EA3C1179ECA5B /* CollabReviewBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = F701E1A92600B561B9CEBA0F /* CollabReviewBanner.swift */; };
 		DDF7FB0B91F0C0389B8D4764 /* LoglineAssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1DF57EA8C64E5A6AA461F26 /* LoglineAssistantView.swift */; };
 		E1D790BF729EFAE74B57E7E0 /* VersionHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 385F0A9A13E9658804CDC588 /* VersionHistoryView.swift */; };
 		E2210F60E010517EC87CAEE5 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1579C806A33796C2E2BFF872 /* APIClient.swift */; };
@@ -84,17 +79,14 @@
 		EB6295681F3F1B6D58ACBA74 /* GenreStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C87BE152A1F1AABB238DBE0D /* GenreStepView.swift */; };
 		EE6E24478743D859FD193046 /* TemplatesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2DEA9817626DD49F2858CAF /* TemplatesView.swift */; };
 		EF80FC8A5CA4636AB4618185 /* TemplateLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543A19A6BA53967EE3FE6948 /* TemplateLibraryStore.swift */; };
-		F41EA90DF2C953501E42874E /* ChangeTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EAAA482CB734B48234C22D7 /* ChangeTracker.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		041347CE82C796BFEAB81559 /* CollabVersionBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollabVersionBar.swift; sourceTree = "<group>"; };
 		05ABD7B2FDFDC98B6CB2C6DF /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		0D5BB50CE5322510C3FEC41B /* SaveTheCatNative.fdxt */ = {isa = PBXFileReference; path = SaveTheCatNative.fdxt; sourceTree = "<group>"; };
 		1579C806A33796C2E2BFF872 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		1A1B163B4281735EE3E9EB03 /* BeatSheetPDFExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatSheetPDFExporter.swift; sourceTree = "<group>"; };
 		1C7535FD11B0991BE68C99BF /* BeatDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatDetailView.swift; sourceTree = "<group>"; };
-		1EAAA482CB734B48234C22D7 /* ChangeTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeTracker.swift; sourceTree = "<group>"; };
 		20EAB205881F2C62D98C2F58 /* CreateITApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateITApp.swift; sourceTree = "<group>"; };
 		2577FA77CCFFA99F066527B7 /* LMStudioClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LMStudioClient.swift; sourceTree = "<group>"; };
 		28F09152CA0B6A03411B318F /* UnsavedChangesAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnsavedChangesAlert.swift; sourceTree = "<group>"; };
@@ -115,23 +107,20 @@
 		5B6F001DDFE207BE9063983F /* SampleLibrary.swift.backup */ = {isa = PBXFileReference; path = SampleLibrary.swift.backup; sourceTree = "<group>"; };
 		5D81E2D703AC09B6A6688DFE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		657EA9FBC2C7F284BBF30A57 /* Save_The_Cat.fdxt */ = {isa = PBXFileReference; path = Save_The_Cat.fdxt; sourceTree = "<group>"; };
-		67BFE3797A82D5D96B1CE679 /* CollabDiff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollabDiff.swift; sourceTree = "<group>"; };
 		67DE1E8377A678948DA62D41 /* CollabRefreshButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollabRefreshButton.swift; sourceTree = "<group>"; };
 		6818992677CCE804A6E70568 /* PlotStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlotStepView.swift; sourceTree = "<group>"; };
 		68F3FFD0E48453427FCDA992 /* FormatStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormatStepView.swift; sourceTree = "<group>"; };
+		696BF18D8F867078F816635A /* ProjectNotesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectNotesView.swift; sourceTree = "<group>"; };
 		6B01F34AD2390189324059BB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		6E9E93BC8FE34D5146FBCE8E /* ReleasePreviewTemplate.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = ReleasePreviewTemplate.md; sourceTree = "<group>"; };
 		6F25FBA9C4381634506D3990 /* GenreModeStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenreModeStepView.swift; sourceTree = "<group>"; };
 		710341C0B48C2B3B61F01E33 /* PlotHelperView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlotHelperView.swift; sourceTree = "<group>"; };
 		74F250393D31E48F800B57B8 /* UpdateCenterView.swift.bak4 */ = {isa = PBXFileReference; path = UpdateCenterView.swift.bak4; sourceTree = "<group>"; };
 		78D154A183D0D1C96A991DD8 /* GitHubUpdateService.swift.bak2 */ = {isa = PBXFileReference; path = GitHubUpdateService.swift.bak2; sourceTree = "<group>"; };
-		7CD142A14BC0FF8E445F0DEF /* ChangeDiffView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeDiffView.swift; sourceTree = "<group>"; };
-		80BC1F2E1F2C6D69D248EB0F /* CollabNotesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollabNotesView.swift; sourceTree = "<group>"; };
 		8CA203A53080411B18D32C1A /* ProjectSyncStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectSyncStore.swift; sourceTree = "<group>"; };
 		8D219D4F4FB2E73704778285 /* Beat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Beat.swift; sourceTree = "<group>"; };
 		8EBF12D1CCFD44D80B96C06C /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
 		8F895E6B7E44A18CD2DDF28B /* OutlineStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlineStepView.swift; sourceTree = "<group>"; };
-		958FD9ACE550B251566B905D /* ChangeHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeHistoryView.swift; sourceTree = "<group>"; };
 		95D49AD4470402A3B62488DA /* UpdateCenterView.swift.bak5 */ = {isa = PBXFileReference; path = UpdateCenterView.swift.bak5; sourceTree = "<group>"; };
 		9BF1A5F5E946DA6483686113 /* sample_List.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = sample_List.json; sourceTree = "<group>"; };
 		9C13878F35B232177F742DC1 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
@@ -166,7 +155,6 @@
 		F3C4DF6B964D3434DA952F2F /* AIAssistant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIAssistant.swift; sourceTree = "<group>"; };
 		F5293F19460A261E786989FA /* UpdateCenterView.swift.bak6 */ = {isa = PBXFileReference; path = UpdateCenterView.swift.bak6; sourceTree = "<group>"; };
 		F647E79C09775169A3B3D1A4 /* FinalDraftStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinalDraftStepView.swift; sourceTree = "<group>"; };
-		F701E1A92600B561B9CEBA0F /* CollabReviewBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollabReviewBanner.swift; sourceTree = "<group>"; };
 		FEB5A2DBB46B051B4E5ED260 /* CollaboratorsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollaboratorsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -254,8 +242,6 @@
 				CC164401EB304C3DC069F8C5 /* AppInfo.swift */,
 				9C13878F35B232177F742DC1 /* AppSettings.swift */,
 				592C4C13879AEC2ECCF689FB /* BackupManager.swift */,
-				1EAAA482CB734B48234C22D7 /* ChangeTracker.swift */,
-				67BFE3797A82D5D96B1CE679 /* CollabDiff.swift */,
 				A6B4DFE56AB046591F8AFC8E /* CollabNote.swift */,
 				DDD23EE9801636BF07EAF669 /* CollabVersion.swift */,
 				DE95C45E901ADD64A7C197CA /* GitHubUpdateService.swift */,
@@ -277,14 +263,9 @@
 				4469044A118C4729536036F6 /* ArchiveView.swift */,
 				D2F76A65186C9CC92CF62B97 /* BackupRestoreView.swift */,
 				1C7535FD11B0991BE68C99BF /* BeatDetailView.swift */,
-				7CD142A14BC0FF8E445F0DEF /* ChangeDiffView.swift */,
-				958FD9ACE550B251566B905D /* ChangeHistoryView.swift */,
-				80BC1F2E1F2C6D69D248EB0F /* CollabNotesView.swift */,
 				D9B5C6EB77851A0710E6DF05 /* CollaborateView.swift */,
 				FEB5A2DBB46B051B4E5ED260 /* CollaboratorsView.swift */,
 				67DE1E8377A678948DA62D41 /* CollabRefreshButton.swift */,
-				F701E1A92600B561B9CEBA0F /* CollabReviewBanner.swift */,
-				041347CE82C796BFEAB81559 /* CollabVersionBar.swift */,
 				05ABD7B2FDFDC98B6CB2C6DF /* Components.swift */,
 				EF36BF2EE7E3FB08ECFA72CB /* ContentView.swift */,
 				EFBAC91AF589902B7590E584 /* ContentView.swift.bak3 */,
@@ -299,6 +280,7 @@
 				710341C0B48C2B3B61F01E33 /* PlotHelperView.swift */,
 				6818992677CCE804A6E70568 /* PlotStepView.swift */,
 				49F99CA29E57B856B6A1AD20 /* PlotStepView.swift.bak */,
+				696BF18D8F867078F816635A /* ProjectNotesView.swift */,
 				55A8D85653B9B60DE6B69A8D /* ProjectSyncView.swift */,
 				49C79D0FF80AADAF002F8DC0 /* SecondaryGenreStepView.swift */,
 				45E4CCFEEE02FCEEA3F9F3A0 /* StoryClockView.swift */,
@@ -436,16 +418,9 @@
 				81DF55C65EE613E5047CE6F0 /* Beat.swift in Sources */,
 				102DC075DD7D19FDCD60950D /* BeatDetailView.swift in Sources */,
 				D7E2D21BB93ECEDA30DEA0DA /* BeatSheetPDFExporter.swift in Sources */,
-				D4267CE6FF6EE4A71579DF02 /* ChangeDiffView.swift in Sources */,
-				3222B410211DD8878C47833D /* ChangeHistoryView.swift in Sources */,
-				F41EA90DF2C953501E42874E /* ChangeTracker.swift in Sources */,
-				D318F6D7C5E174E931DE41C9 /* CollabDiff.swift in Sources */,
 				5D1E6F37F602D7C3BDFB9CBD /* CollabNote.swift in Sources */,
-				96AA814C1FDD9034626333B4 /* CollabNotesView.swift in Sources */,
 				393A6D8468B78DD98B824BCD /* CollabRefreshButton.swift in Sources */,
-				DA8DDA640C7EA3C1179ECA5B /* CollabReviewBanner.swift in Sources */,
 				BD47D5F755B6D31ECB7B6CCE /* CollabVersion.swift in Sources */,
-				63CD7ADA6C62478F221B2AD4 /* CollabVersionBar.swift in Sources */,
 				1366C4E5962AC8111DA60849 /* CollaborateView.swift in Sources */,
 				A7E944593219A4ED23E5F30E /* CollaboratorsView.swift in Sources */,
 				71BF9BE7319AB400233516C8 /* Components.swift in Sources */,
@@ -465,6 +440,7 @@
 				C989FD5647194BAF9B68EC54 /* PlotAnalysisView.swift in Sources */,
 				5B516216551DAFCE89B1DC3C /* PlotHelperView.swift in Sources */,
 				7FC7916684AEEF14FD2DF72B /* PlotStepView.swift in Sources */,
+				8B27B76B0000784AC08F3356 /* ProjectNotesView.swift in Sources */,
 				0B2FBA32386A9DA53FEFC86D /* ProjectSyncStore.swift in Sources */,
 				530D111EAE0AF9E889D189CF /* ProjectSyncView.swift in Sources */,
 				BD67BE172BC4287F0E4BF590 /* ReleaseNotes.swift in Sources */,
@@ -524,7 +500,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 105;
+				CURRENT_PROJECT_VERSION = 106;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -583,7 +559,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 105;
+				CURRENT_PROJECT_VERSION = 106;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;

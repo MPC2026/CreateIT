@@ -5,8 +5,8 @@ struct TemplateLibrarySidebarView: View {
     @EnvironmentObject private var wizard: WizardState
     @EnvironmentObject private var library: TemplateLibraryStore
     @EnvironmentObject private var account: AccountStore
-    @EnvironmentObject private var changeTracker: ChangeTracker
     @EnvironmentObject private var sync: ProjectSyncStore
+    @EnvironmentObject private var notes: ProjectNotesStore
     @State private var deleteCandidate: SavedTemplate?
     @State private var recentlyLoadedTemplateID: UUID?
     @State private var showLoadedToast = false
@@ -16,12 +16,8 @@ struct TemplateLibrarySidebarView: View {
     @State private var showProjectArchive = false
     @State private var showCollaborators = false
     @State private var collaborateTemplate: SavedTemplate?
-    @State private var showChangeHistory = false
     @State private var showNotes = false
-    @State private var changeHistoryProjectID: UUID?
     @State private var showSync = false
-    @State private var syncProject: SavedTemplate?
-    @State private var showDiff: APIProject?
     @State private var archivedDeleteCandidate: ArchivedProject?
 
     var body: some View {
@@ -125,23 +121,16 @@ struct TemplateLibrarySidebarView: View {
         .sheet(isPresented: $showProjectArchive) {
             ProjectArchiveSheet()
         }
-        .sheet(isPresented: $showChangeHistory) {
-            ChangeHistoryView(projectID: changeHistoryProjectID)
-        }
         .sheet(isPresented: $showNotes) {
-            CollabNotesView()
+            ProjectNotesView()
+                .environmentObject(notes)
+                .environmentObject(account)
         }
         .sheet(isPresented: $showSync) {
             ProjectSyncView()
         }
         .sheet(item: $collaborateTemplate) { template in
             CollaborateView(template: template)
-        }
-        .sheet(item: $showDiff) { remote in
-            ChangeDiffView(remote: remote)
-                .environmentObject(settings)
-                .environmentObject(library)
-                .environmentObject(sync)
         }
         .sheet(isPresented: $showCollaborators) {
             if let template = library.selectedTemplate {
@@ -333,66 +322,6 @@ struct TemplateLibrarySidebarView: View {
                 .strokeBorder(Color.accentColor.opacity(0.35), lineWidth: 1))
     }
 
-    /// Collaboration notification bell. Red badge when a collaborator
-    /// changed something; tapping opens the review of the first changed
-    /// project. No push/pull UI — collaborated projects sync automatically.
-    private var syncStatusLight: some View {
-        let needsPull = sync.projectsNeedingPull
-        let firstChanged = sync.remoteProjects.first(where: { needsPull.contains($0.id) })
-
-        return Button {
-            if let firstChanged {
-                let remote = sync.pendingRemoteContent[firstChanged.id] ?? firstChanged
-                showDiff = remote
-            }
-        } label: {
-            ZStack(alignment: .topTrailing) {
-                Image(systemName: needsPull.isEmpty ? "bell" : "bell.fill")
-                    .font(.system(size: settings.scaled(12)))
-                    .foregroundStyle(needsPull.isEmpty ? Color.secondary : Color.red)
-                if !needsPull.isEmpty {
-                    Text("\(needsPull.count)")
-                        .font(.system(size: 7, weight: .bold))
-                        .padding(2.5)
-                        .background(Circle().fill(.red))
-                        .foregroundStyle(.white)
-                        .offset(x: 5, y: -4)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .help(needsPull.isEmpty
-              ? "No collaborator changes"
-              : "\(needsPull.count) project(s) have collaborator changes — click to review")
-    }
-
-    /// NOTES badge — opens the project's Notes page. Badges with the
-    /// count of OPEN notes from the collaborator.
-    private var notesBadgeButton: some View {
-        let openCount = sync.openNotesForOpenProject.count
-        return Button {
-            showNotes = true
-        } label: {
-            ZStack(alignment: .topTrailing) {
-                Image(systemName: "note.text")
-                    .font(.system(size: settings.scaled(12)))
-                    .foregroundStyle(openCount > 0 ? .orange : .secondary)
-                if openCount > 0 {
-                    Text("\(openCount)")
-                        .font(.system(size: 8, weight: .bold))
-                        .padding(3)
-                        .background(Circle().fill(.orange))
-                        .foregroundStyle(.white)
-                        .offset(x: 6, y: -5)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .help(openCount > 0
-              ? "\(openCount) open note(s) from your collaborator"
-              : "Notes")
-    }
-
     private func performBackup() async {
         isProcessingBackup = true
         defer { isProcessingBackup = false }
@@ -514,13 +443,16 @@ struct TemplateLibrarySidebarView: View {
     }
 
     /// Per-project NOTES icon — opens the project's Notes page. Badges
-    /// with the count of open notes from the collaborator.
+    /// with the count of UNREAD notes (from the collaborator) on the
+    /// server snapshot for the open project.
     private func rowNotesButton(_ template: SavedTemplate) -> some View {
-        let remoteID = sync.remoteID(for: template.id)
-        let openCount = remoteID.map { sync.loadNotes(remoteID: $0).filter { !$0.isClosed }.count } ?? 0
+        // The server snapshot covers the OPEN project; the badge is only
+        // meaningful for it. Other rows show a plain (unbadged) icon.
+        let isOpen = library.selectedTemplateID == template.id
+        let unreadCount = isOpen ? notes.unreadNotes.count : 0
         return Button {
             // Open the project first so the Notes page scopes to it.
-            if library.selectedTemplateID != template.id {
+            if !isOpen {
                 library.open(template, into: wizard)
             }
             showNotes = true
@@ -528,9 +460,9 @@ struct TemplateLibrarySidebarView: View {
             ZStack(alignment: .topTrailing) {
                 Image(systemName: "note.text")
                     .font(.system(size: settings.scaled(10)))
-                    .foregroundStyle(openCount > 0 ? .orange : .secondary)
-                if openCount > 0 {
-                    Text("\(openCount)")
+                    .foregroundStyle(unreadCount > 0 ? .orange : .secondary)
+                if unreadCount > 0 {
+                    Text("\(unreadCount)")
                         .font(.system(size: 7, weight: .bold))
                         .padding(2.5)
                         .background(Circle().fill(.orange))
@@ -541,47 +473,9 @@ struct TemplateLibrarySidebarView: View {
             .frame(width: 16, height: 16)
         }
         .buttonStyle(.plain)
-        .help(openCount > 0
-              ? "\(openCount) open note(s) on this project"
+        .help(unreadCount > 0
+              ? "\(unreadCount) unread note(s) on this project"
               : "Notes for this project")
-    }
-
-    /// Per-project NOTIFICATION icon — a bell that lights up red when a
-    /// collaborator changed something. Tapping opens the review sheet
-    /// showing the edits in red with a Confirm button. No push/pull UI:
-    /// collaborated projects sync automatically.
-    private func rowSyncButton(_ template: SavedTemplate) -> some View {
-        let remoteID = sync.remoteID(for: template.id)
-        let needsPull = remoteID.map { sync.projectsNeedingPull.contains($0) } ?? false
-
-        return Button {
-            if let remoteID,
-               let remote = sync.pendingRemoteContent[remoteID]
-                    ?? sync.remoteProjects.first(where: { $0.id == remoteID }) {
-                showDiff = remote
-            } else if let remoteID {
-                // Content not fetched yet — fetch on demand.
-                syncProject = template
-                showSync = true
-            }
-        } label: {
-            ZStack(alignment: .topTrailing) {
-                Image(systemName: needsPull ? "bell.fill" : "bell")
-                    .font(.system(size: settings.scaled(10)))
-                    .foregroundStyle(needsPull ? .red : .secondary)
-                if needsPull {
-                    Circle()
-                        .fill(.red)
-                        .frame(width: 6, height: 6)
-                        .offset(x: 3, y: -3)
-                }
-            }
-            .frame(width: 16, height: 16)
-        }
-        .buttonStyle(.plain)
-        .help(needsPull
-              ? "Collaborator made changes — click to review"
-              : "Collaboration notifications")
     }
 }
 

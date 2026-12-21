@@ -29,7 +29,6 @@ struct OutlineStepView: View {
     @State private var scenePendingDelete: SceneOutlineScene?
     @State private var showDeleteConfirmation = false
     @State private var showStoryClock = false
-    @State private var showNotes = false
     @State private var showStoryEntities = false
 
     /// Scene board layout option. Option 1 = card board (current),
@@ -71,10 +70,6 @@ struct OutlineStepView: View {
             }
 
             sceneProgressBar
-
-            // Declined changes sent back by a collaborator — the originator
-            // can Force (re-apply their edit) or Remove (keep the decline).
-            DeclinedChangesPanel()
 
             summaryChips
 
@@ -204,9 +199,6 @@ struct OutlineStepView: View {
             guard let newID,
                   let scene = wizard.scenes.first(where: { $0.id == newID }) else { return }
             presentSceneWindow(for: scene)
-        }
-        .sheet(isPresented: $showNotes) {
-            CollabNotesView()
         }
         .sheet(isPresented: $showStoryClock) {
             StoryClockView()
@@ -823,7 +815,6 @@ struct OutlineStepView: View {
     private func sceneIndexCard(_ scene: SceneOutlineScene, tint: Color, index: Int) -> some View {
         let isActive = activeSceneID == scene.id
         let summaryPreview = scene.summary.trimmingCharacters(in: .whitespacesAndNewlines)
-        let collabChange = sync.change(forItem: scene.id.uuidString)
 
         return VStack(alignment: .leading, spacing: 6) {
         Button {
@@ -835,18 +826,6 @@ struct OutlineStepView: View {
                         .font(.system(size: settings.scaled(9), weight: .bold))
                         .foregroundStyle(tint)
                     Spacer(minLength: 0)
-                    // Corner notification dot — like an Apple badge. The
-                    // actual change review lives INSIDE the scene edit
-                    // window, not on the card.
-                    if let collabChange {
-                        Circle()
-                            .fill(.orange)
-                            .frame(width: 8, height: 8)
-                            .overlay(Circle().strokeBorder(Color.white, lineWidth: 1))
-                            .help(collabChange.kind == .added
-                                  ? "Collaborator added this scene"
-                                  : "Collaborator changed this scene — click to review")
-                    }
                     // Delete button — only for scenes the user added (empty summary
                     // and generic title), so original seeded scenes can't be deleted here.
                     // Shows a confirmation alert before removing.
@@ -912,8 +891,8 @@ struct OutlineStepView: View {
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(
-                        collabChange != nil ? Color.orange : (isActive ? tint : tint.opacity(0.22)),
-                        lineWidth: collabChange != nil ? 1.5 : (isActive ? 1.5 : 1)))
+                        isActive ? tint : tint.opacity(0.22),
+                        lineWidth: isActive ? 1.5 : 1))
         }
         .buttonStyle(.plain)
         .onDrag {
@@ -2210,20 +2189,12 @@ private struct StoryEntitiesList: View {
     // MARK: - Rows
 
     private func entityRow(_ entity: StoryEntity) -> some View {
-        let collabChange = sync.change(forItem: entity.name.lowercased())
         return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(entity.name)
                             .font(.system(size: settings.scaled(13), weight: .semibold))
-                        if let collabChange {
-                            Circle()
-                                .fill(.orange)
-                                .frame(width: 8, height: 8)
-                                .overlay(Circle().strokeBorder(Color.white, lineWidth: 1))
-                                .help("Collaborator changed this \(kind == .character ? "character" : "location")")
-                        }
                     }
                     if !entity.notes.isEmpty {
                         Text(entity.notes)
@@ -2265,8 +2236,7 @@ private struct StoryEntitiesList: View {
                     .fill(Color(nsColor: .controlBackgroundColor)))
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(collabChange != nil ? Color.orange : Color.primary.opacity(0.08),
-                                  lineWidth: collabChange != nil ? 1.5 : 1))
+                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
         }
     }
 
