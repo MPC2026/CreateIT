@@ -358,10 +358,15 @@ struct EditSceneView: View {
             minHeight: min(760, screenVisibleSize.height - 40),
             idealHeight: 860,
             maxHeight: .infinity)
-        // Warn on window close (red button / Cmd+W) if there are unsaved edits.
+        // Warn on window close (red button / Cmd+W) if there are unsaved
+        // edits. In READ-ONLY mode there is nothing to save, so the alert
+        // must NOT fire — otherwise the "Save Changes" button calls save()
+        // on a read-only card and the window can never be exited ("can't
+        // save or exit out of element").
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { notification in
             guard let window = notification.object as? NSWindow,
                   window.isKeyWindow,
+                  !isReadOnly,
                   hasChanges else { return }
             showUnsavedAlert = true
         }
@@ -492,9 +497,12 @@ struct EditSceneView: View {
             || !optionalEqual(scene.scriptText, scriptText)
     }
 
-    /// Cancel/close path: save alert if changed, otherwise close immediately.
+    /// Cancel/close path: save alert if changed, otherwise close
+    /// immediately. Read-only cards ALWAYS close immediately — there is
+    /// nothing to save, and showing the alert here trapped the user in
+    /// the window ("can't exit out of element").
     private func attemptClose() {
-        if hasChanges {
+        if !isReadOnly, hasChanges {
             showUnsavedAlert = true
         } else {
             dismiss()
