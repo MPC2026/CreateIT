@@ -398,7 +398,14 @@ final class ProjectSyncStore: ObservableObject {
                 guard let stamp = remote.updatedAt else { continue }
                 if seenStamp(remote.id) != stamp {
                     waiting = true
-                    break
+                    // Fetch the payload for THIS project only, so the
+                    // edit-lock / handoff-request state propagates fast
+                    // (the quiet check must never apply CONTENT, but
+                    // versionInfo rides the payload and drives the
+                    // Accept/Decline handoff UI).
+                    if let full = try? await client.project(token: token, id: remote.id) {
+                        mergeServerVersionInfo(remoteID: remote.id, payload: full.payload)
+                    }
                 }
             }
             updateAvailable = waiting

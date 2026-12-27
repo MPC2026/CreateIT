@@ -22,6 +22,13 @@ struct CollabVersionInfo: Codable, Equatable {
     var editLockBy: Int?
     var editLockByName: String?
     var editLockAt: Date?
+    /// A pending request from another user asking to TAKE the edit lock.
+    /// The current holder sees Accept/Decline; Decline can carry a note
+    /// ("still working on this").
+    var editRequestBy: Int?
+    var editRequestByName: String?
+    var editRequestAt: Date?
+    var editRequestNote: String?
 
     struct ArchivedBuild: Codable, Equatable, Identifiable {
         var id: String { label }
@@ -33,13 +40,19 @@ struct CollabVersionInfo: Codable, Equatable {
     init(version: Int = 1, build: Int = 1,
          archivedBuilds: [ArchivedBuild] = [],
          editLockBy: Int? = nil, editLockByName: String? = nil,
-         editLockAt: Date? = nil) {
+         editLockAt: Date? = nil,
+         editRequestBy: Int? = nil, editRequestByName: String? = nil,
+         editRequestAt: Date? = nil, editRequestNote: String? = nil) {
         self.version = version
         self.build = build
         self.archivedBuilds = archivedBuilds
         self.editLockBy = editLockBy
         self.editLockByName = editLockByName
         self.editLockAt = editLockAt
+        self.editRequestBy = editRequestBy
+        self.editRequestByName = editRequestByName
+        self.editRequestAt = editRequestAt
+        self.editRequestNote = editRequestNote
     }
 }
 
@@ -218,6 +231,109 @@ extension ProjectSyncStore {
         guard let me = account?.user, info.editLockBy == me.id else { return }
         info.editLockAt = .now
         saveVersionInfo(info, remoteID: remoteID)
+    }
+
+    // MARK: - Edit handoff (request / accept / decline)
+
+    /// Whether a request from SOMEONE ELSE is pending for the open
+    /// project (the signed-in user is the one being asked to give up or
+    /// hand over the lock).
+    func editRequestPendingForMe(remoteID: Int) -> Bool {
+        let info = loadVersionInfo(remoteID: remoteID)
+        guard let requester = info.editRequestBy, !lockIsStale(info),
+              let me = account?.user else { return false }
+        return requester != me.id
+    }
+
+    /// The name of the user who requested the edit lock, if any.
+    func editRequesterName(remoteID: Int) -> String? {
+        loadVersionInfo(remoteID: remoteID).editRequestByName
+    }
+
+    /// Request the edit lock while someone else holds it. Instead of
+    /// stealing the lock, this files a request; the holder sees
+    /// Accept/Decline. Returns false when the lock is free or already
+    /// mine (caller should just claim it directly).
+    @discardableResult
+    func requestEditLock(remoteID: Int) -> Bool {
+        var info = loadVersionInfo(remoteID: remoteID)
+        guard let me = account?.user else { return false }
+        // Lock free or mine → no request needed.
+        if info.editLockBy == nil || lockIsStale(info) || info.editLockBy == me.id {
+            return false
+        }
+        info.editRequestBy = me.id
+        info.editRequestByName = me.name
+        info.editRequestAt = .now
+        info.editRequestNote = nil
+        saveVersionInfo(info, remoteID: remoteID)
+        pushVersionInfo(remoteID: remoteID)
+        return true
+    }
+
+    /// Holder ACCEPTS the handoff: the requester takes the lock, the
+    /// current holder releases and drops into read-only.
+    func acceptEditRequest(remoteID: Int) {
+        var info = loadVersionInfo(remoteID: remoteID)
+        guard let requester = info.editRequestBy else { return }
+        info.editLockBy = requester
+        info.editLockByName = info.editRequestByName
+        info.editLockAt = .now
+        info.editRequestBy = nil
+        info.editRequestByName = nil
+        info.editRequestAt = nil
+        info.editRequestNote = nil
+        saveVersionInfo(info, remoteID: remoteID)
+        pushVersionInfo(remoteID: remoteID)
+        // The accepting holder is no longer editing — leave edit mode.
+        if editModeActive {
+            editModeActive = false
+        }
+    }
+
+    /// Holder DECLINES the handoff, optionally with a note ("still
+    /// working on this"). The requester sees the note on their next
+    /// quiet check.
+    func declineEditRequest(remoteID: Int, note: String?) {
+        var info = loadVersionInfo(remoteID: remoteID)
+        guard let requester = info.editRequestBy else { return }
+        // Keep the request fields but mark it declined by clearing the
+        // requester and stashing the note for the requester to see.
+        info.editRequestBy = nil
+        info.editRequestByName = nil
+        info.editRequestAt = nil
+        info.editRequestNote = note
+        saveVersionInfo(info, remoteID: remoteID)
+        pushVersionInfo(remoteID: remoteID)
+        _ = requester
+    }
+
+    /// Whether the signed-in user has an UNREAD decline note (someone
+    /// declined their request and left a message).
+    func hasDeclineNote(remoteID: Int) -> Bool {
+        guard let me = account?.user else { return false }
+        let info = loadVersionInfo(remoteID: remoteID)
+        // A note with no pending request = a decline addressed to me.
+        return info.editRequestBy == nil && !(info.editRequestNote ?? "").isEmpty
+    }
+
+    /// Clears the decline note after the requester has seen it.
+    func clearDeclineNote(remoteID: Int) {
+        var info = loadVersionInfo(remoteID: remoteID)
+        guard info.editRequestBy == nil else { return }
+        info.editRequestNote = nil
+        saveVersionInfo(info, remoteID: remoteID)
+        pushVersionInfo(remoteID: remoteID)
+    }
+
+    /// Pushes just the version info (lock/request state) without the full
+    /// template — cheap, and the lock state must propagate fast.
+    private func pushVersionInfo(remoteID: Int) {
+        Task {
+            guard let library, let localID = localIDForRemote(remoteID),
+                  let template = library.template(withID: localID) else { return }
+            _ = try? await push(template)
+        }
     }
 
     /// Replace the local version info with the SERVER's (server is
