@@ -10,7 +10,13 @@ struct EditSceneView: View {
     
     let scene: SceneOutlineScene
     let onSave: (SceneOutlineScene) -> Void
-    
+
+    /// When false the scene card is VIEW-ONLY (collaborator read-only
+    /// mode): every field is disabled, the AI draft button and Save are
+    /// hidden, and the footer shows a "Read-only" hint instead. The user
+    /// can still open, read, scroll, and close the card.
+    var isReadOnly: Bool = false
+
     @State private var title: String
     @State private var summary: String
     @State private var storyBeat: String
@@ -40,8 +46,9 @@ struct EditSceneView: View {
     /// clipped the pinned header and footer with no way to move or resize.
     @State private var sheetWindow: NSWindow?
     
-    init(scene: SceneOutlineScene, onSave: @escaping (SceneOutlineScene) -> Void) {
+    init(scene: SceneOutlineScene, isReadOnly: Bool = false, onSave: @escaping (SceneOutlineScene) -> Void) {
         self.scene = scene
+        self.isReadOnly = isReadOnly
         self.onSave = onSave
         _title = State(initialValue: scene.title)
         _summary = State(initialValue: scene.summary)
@@ -117,6 +124,7 @@ struct EditSceneView: View {
 
                     TextField("Scene \(wizard.displaySceneNumber(for: scene.id))", text: $title)
                         .textFieldStyle(.roundedBorder)
+                        .disabled(isReadOnly)
                         .padding(.vertical, 8)
                 }
 
@@ -129,6 +137,7 @@ struct EditSceneView: View {
                                 .foregroundStyle(.secondary)
                             TextField("e.g. Act 2 — Catalyst", text: $storyBeat)
                                 .textFieldStyle(.roundedBorder)
+                                .disabled(isReadOnly)
                         }
                         VStack(alignment: .leading, spacing: 4) {
                             Text("CHARACTERS IN THIS SCENE")
@@ -136,6 +145,7 @@ struct EditSceneView: View {
                                 .foregroundStyle(.secondary)
                             TextField("e.g. Michael, Lacy, Ryan", text: $charactersInScene)
                                 .textFieldStyle(.roundedBorder)
+                                .disabled(isReadOnly)
                         }
                     }
 
@@ -145,6 +155,7 @@ struct EditSceneView: View {
                             .foregroundStyle(.secondary)
                         TextField("e.g. Kitchen — night", text: $locationTime)
                             .textFieldStyle(.roundedBorder)
+                            .disabled(isReadOnly)
                     }
 
                     Text("Characters and locations entered here feed the Characters and Locations cards automatically — no scanning needed.")
@@ -169,6 +180,7 @@ struct EditSceneView: View {
                                     .foregroundStyle(.tertiary)
                                 TextField("Starting state", text: $emotionalChangeStart)
                                     .textFieldStyle(.roundedBorder)
+                                    .disabled(isReadOnly)
                             }
                             Image(systemName: "arrow.right")
                                 .foregroundStyle(.secondary)
@@ -179,6 +191,7 @@ struct EditSceneView: View {
                                     .foregroundStyle(.tertiary)
                                 TextField("Ending state", text: $emotionalChangeEnd)
                                     .textFieldStyle(.roundedBorder)
+                                    .disabled(isReadOnly)
                             }
                         }
                     }
@@ -218,7 +231,7 @@ struct EditSceneView: View {
                 // Summary editor with a visible scroll affordance:
                 // gradient fade at the bottom + "scrollable" hint when content overflows.
                 VStack(spacing: 0) {
-                    LeftAlignedTextEditor(text: $summary, minHeight: 320)
+                    LeftAlignedTextEditor(text: $summary, minHeight: 320, isEditable: !isReadOnly)
                         .frame(minHeight: 320)
                         // AI-written content is visually distinct when marking is on.
                         .font(ai.isAIWritten("scene:\(scene.id.uuidString)")
@@ -274,7 +287,7 @@ struct EditSceneView: View {
                                 }
                             }
                             .buttonStyle(.borderedProminent)
-                            .disabled(isDraftingWithAI || !ai.isConfigured || !wizard.hasPlot)
+                            .disabled(isDraftingWithAI || !ai.isConfigured || !wizard.hasPlot || isReadOnly)
 
                             Spacer()
                         }
@@ -307,7 +320,7 @@ struct EditSceneView: View {
             Divider()
 
             HStack {
-                Button("Cancel") {
+                Button(isReadOnly ? "Close" : "Cancel") {
                     attemptClose()
                 }
                 .buttonStyle(.bordered)
@@ -315,11 +328,18 @@ struct EditSceneView: View {
 
                 Spacer()
 
-                Button("Save Scene") {
-                    save()
+                if isReadOnly {
+                    Label("Read-only — the owner presses Edit to make changes",
+                          systemImage: "lock.open")
+                        .font(.system(size: settings.scaled(10)))
+                        .foregroundStyle(.secondary)
+                } else {
+                    Button("Save Scene") {
+                        save()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
                 }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 14)
@@ -497,6 +517,7 @@ struct EditSceneView: View {
             }
             TextEditor(text: text)
                 .font(.system(size: settings.scaled(12)))
+                .disabled(isReadOnly)
                 .frame(minHeight: 48, maxHeight: 72)
                 .scrollContentBackground(.hidden)
                 .padding(6)
@@ -664,10 +685,13 @@ struct EditSceneView: View {
 struct LeftAlignedTextEditor: NSViewRepresentable {
     @Binding var text: String
     var minHeight: CGFloat = 120
+    /// When false the editor is VIEW-ONLY (selectable, not editable).
+    var isEditable: Bool = true
 
-    init(text: Binding<String>, minHeight: CGFloat = 120) {
+    init(text: Binding<String>, minHeight: CGFloat = 120, isEditable: Bool = true) {
         _text = text
         self.minHeight = minHeight
+        self.isEditable = isEditable
     }
 
     func makeCoordinator() -> Coordinator {
@@ -680,7 +704,7 @@ struct LeftAlignedTextEditor: NSViewRepresentable {
             return scrollView
         }
         
-        textView.isEditable = true
+        textView.isEditable = isEditable
         textView.isSelectable = true
         textView.isVerticallyResizable = true
         textView.isHorizontallyResizable = false
@@ -706,6 +730,7 @@ struct LeftAlignedTextEditor: NSViewRepresentable {
     func updateNSView(_ nsView: NSScrollView, context: Context) {
         context.coordinator.parent = self
         guard let textView = nsView.documentView as? NSTextView else { return }
+        textView.isEditable = isEditable
         // Only update if the external value differs from what's displayed,
         // and avoid clobbering while the user is actively typing.
         if textView.string != text, !context.coordinator.isEditing {

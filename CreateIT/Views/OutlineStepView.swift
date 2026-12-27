@@ -647,6 +647,7 @@ struct OutlineStepView: View {
                 }
                 .buttonStyle(.plain)
                 .help("Add a scene to \(section.label) — drag it into any beat column")
+                .allowsHitTesting(sync.canEditOpenProject)
             }
             .padding(.horizontal, 14)
             .padding(.top, 12)
@@ -776,6 +777,7 @@ struct OutlineStepView: View {
                             .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4])))
                 }
                 .buttonStyle(.plain)
+                .allowsHitTesting(sync.canEditOpenProject)
             } else {
                 HStack(alignment: .top, spacing: 8) {
                     ForEach(Array(chunks.enumerated()), id: \.offset) { _, chunk in
@@ -996,6 +998,7 @@ struct OutlineStepView: View {
                     Label("Add", systemImage: "plus")
                 }
                 .buttonStyle(.bordered)
+                .allowsHitTesting(sync.canEditOpenProject)
             }
 
             if sceneIDs.isEmpty {
@@ -1035,6 +1038,7 @@ struct OutlineStepView: View {
                 Label("Add Scene", systemImage: "plus")
             }
             .buttonStyle(.bordered)
+            .allowsHitTesting(sync.canEditOpenProject)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
@@ -1081,7 +1085,7 @@ struct OutlineStepView: View {
                     .frame(width: 190, alignment: .leading)
 
                     VStack(alignment: .leading, spacing: 10) {
-                        SceneSummaryTextEditor(text: sceneSummaryBinding(for: sceneID)) {
+                        SceneSummaryTextEditor(text: sceneSummaryBinding(for: sceneID), isEditable: sync.canEditOpenProject) {
                             selectScene(scene.id)
                         }
                         .frame(maxWidth: .infinity, minHeight: 108, alignment: .leading)
@@ -1108,7 +1112,7 @@ struct OutlineStepView: View {
                                     Label("Draft with AI", systemImage: "sparkles")
                                 }
                             }
-                            .disabled(isDraftingScenes || activeSceneAIDraftID != nil || !ai.isConfigured || !wizard.hasPlot)
+                            .disabled(isDraftingScenes || activeSceneAIDraftID != nil || !ai.isConfigured || !wizard.hasPlot || !sync.canEditOpenProject)
                             .controlSize(.small)
 
                             if !ai.isConfigured {
@@ -1119,6 +1123,7 @@ struct OutlineStepView: View {
 
                             Spacer(minLength: 0)
                         }
+                        .allowsHitTesting(sync.canEditOpenProject)
                     }
 
                     VStack(alignment: .trailing, spacing: 8) {
@@ -1161,6 +1166,7 @@ struct OutlineStepView: View {
                         }
                     }
                     .padding(.top, 2)
+                    .allowsHitTesting(sync.canEditOpenProject)
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 12)
@@ -1297,6 +1303,7 @@ struct OutlineStepView: View {
                         Label("Add Scene in \(group.beat.title)", systemImage: "plus")
                     }
                     .buttonStyle(.bordered)
+                    .allowsHitTesting(sync.canEditOpenProject)
                 }
                 .padding(.leading, 10)
                 .padding(.top, 2)
@@ -1401,7 +1408,7 @@ struct OutlineStepView: View {
                             .foregroundStyle(.primary)
                             .lineLimit(1)
 
-                        SceneTitleTextField(text: sceneTitleBinding(for: sceneID)) {
+                        SceneTitleTextField(text: sceneTitleBinding(for: sceneID), isEditable: sync.canEditOpenProject) {
                             selectScene(scene.id)
                         }
                         .font(.system(size: settings.scaled(13)))
@@ -1451,12 +1458,13 @@ struct OutlineStepView: View {
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.regular)
-                    .disabled(isDraftingScenes || activeSceneAIDraftID != nil || !ai.isConfigured || !wizard.hasPlot)
+                    .disabled(isDraftingScenes || activeSceneAIDraftID != nil || !ai.isConfigured || !wizard.hasPlot || !sync.canEditOpenProject)
 
                     Spacer()
                 }
+                .allowsHitTesting(sync.canEditOpenProject)
 
-                    SceneSummaryTextEditor(text: sceneSummaryBinding(for: sceneID)) {
+                    SceneSummaryTextEditor(text: sceneSummaryBinding(for: sceneID), isEditable: sync.canEditOpenProject) {
                         selectScene(scene.id)
                     }
                     .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
@@ -1513,6 +1521,7 @@ struct OutlineStepView: View {
                     .help("Move to next beat")
                     .disabled(!canMoveScene(index, toward: .next))
                 }
+                .allowsHitTesting(sync.canEditOpenProject)
             }
             .padding(16)
             .scaleEffect(isHovered && draggedSceneID != nil ? 1.008 : 1.0)
@@ -1627,7 +1636,7 @@ struct OutlineStepView: View {
         window.appearance = NSAppearance(named: settings.nightMode ? .darkAqua : .aqua)
 
         let hosting = NSHostingController(rootView:
-            EditSceneView(scene: scene) { updatedScene in
+            EditSceneView(scene: scene, isReadOnly: !sync.canEditOpenProject, onSave: { updatedScene in
                 if let index = wizard.scenes.firstIndex(where: { $0.id == updatedScene.id }) {
                     wizard.scenes[index] = updatedScene
                 }
@@ -1636,7 +1645,7 @@ struct OutlineStepView: View {
                 // could miss it (or fire before the change landed), so the
                 // edit never reached the server — "no change was saved".
                 templateLibrary.saveCurrent(from: wizard)
-            }
+            })
             .environmentObject(settings)
             .environmentObject(wizard)
             .environmentObject(ai)
@@ -2090,7 +2099,7 @@ private struct StoryEntitiesList: View {
                     Label("Scan Scenes", systemImage: "text.magnifyingglass")
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(wizard.scenes.isEmpty)
+                .disabled(wizard.scenes.isEmpty || !sync.canEditOpenProject)
                 .help("Find \(title.lowercased()) in your scenes — no AI required")
 
                 Button {
@@ -2106,7 +2115,7 @@ private struct StoryEntitiesList: View {
                     }
                 }
                 .buttonStyle(.bordered)
-                .disabled(isExtracting || !ai.isConfigured)
+                .disabled(isExtracting || !ai.isConfigured || !sync.canEditOpenProject)
 
                 Button(role: .destructive) {
                     showClearConfirmation = true
@@ -2116,7 +2125,7 @@ private struct StoryEntitiesList: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
-                .disabled(items.isEmpty)
+                .disabled(items.isEmpty || !sync.canEditOpenProject)
 
                 if let statusMessage {
                     Text(statusMessage)
@@ -2137,15 +2146,17 @@ private struct StoryEntitiesList: View {
                 TextField("New \(kind == .character ? "character" : "location") name", text: $newName)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 200)
+                    .disabled(!sync.canEditOpenProject)
                 TextField("Notes (role, traits, what it is…)", text: $newNotes)
                     .textFieldStyle(.roundedBorder)
+                    .disabled(!sync.canEditOpenProject)
                 Button {
                     addNew()
                 } label: {
                     Label("Add", systemImage: "plus")
                 }
                 .buttonStyle(.bordered)
-                .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !sync.canEditOpenProject)
             }
 
             Divider()
@@ -2218,6 +2229,7 @@ private struct StoryEntitiesList: View {
                 .buttonStyle(.bordered)
                 .controlSize(.small)
                 .help("Edit")
+                .allowsHitTesting(sync.canEditOpenProject)
 
                 Button(role: .destructive) {
                     library.deleteEntity(entity)
@@ -2228,6 +2240,7 @@ private struct StoryEntitiesList: View {
                 .buttonStyle(.bordered)
                 .controlSize(.small)
                 .help("Delete")
+                .allowsHitTesting(sync.canEditOpenProject)
             }
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -2422,6 +2435,9 @@ private struct StoryEntitiesList: View {
 private struct SceneSummaryTextEditor: NSViewRepresentable {
     @Binding var text: String
     var onActivate: () -> Void
+    /// When false the editor is VIEW-ONLY: text is selectable and
+    /// scrollable but not editable (collaborator read-only mode).
+    var isEditable: Bool = true
 
     func makeCoordinator() -> Coordinator {
         Coordinator(text: $text, onActivate: onActivate)
@@ -2443,7 +2459,7 @@ private struct SceneSummaryTextEditor: NSViewRepresentable {
         textView.delegate = context.coordinator
         textView.isRichText = false
         textView.importsGraphics = false
-        textView.isEditable = true
+        textView.isEditable = isEditable
         textView.isSelectable = true
         textView.allowsUndo = true
         textView.isVerticallyResizable = true
@@ -2475,6 +2491,7 @@ private struct SceneSummaryTextEditor: NSViewRepresentable {
         if textView.string != text {
             textView.string = text
         }
+        textView.isEditable = isEditable
         textView.backgroundColor = .textBackgroundColor
     }
 
@@ -2503,6 +2520,8 @@ private struct SceneSummaryTextEditor: NSViewRepresentable {
 private struct SceneTitleTextField: NSViewRepresentable {
     @Binding var text: String
     var onActivate: () -> Void
+    /// When false the field is VIEW-ONLY (collaborator read-only mode).
+    var isEditable: Bool = true
 
     func makeCoordinator() -> Coordinator {
         Coordinator(text: $text, onActivate: onActivate)
@@ -2512,7 +2531,7 @@ private struct SceneTitleTextField: NSViewRepresentable {
         let field = SceneTitleField()
         field.onActivate = onActivate
         field.delegate = context.coordinator
-        field.isEditable = true
+        field.isEditable = isEditable
         field.isSelectable = true
         field.isBordered = false
         field.drawsBackground = false
@@ -2528,6 +2547,7 @@ private struct SceneTitleTextField: NSViewRepresentable {
         if nsView.stringValue != text {
             nsView.stringValue = text
         }
+        nsView.isEditable = isEditable
     }
 
     final class Coordinator: NSObject, NSTextFieldDelegate {

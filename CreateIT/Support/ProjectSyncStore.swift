@@ -41,6 +41,37 @@ final class ProjectSyncStore: ObservableObject {
     /// Content is NOT applied — the user presses Refresh to pull it.
     @Published private(set) var updateAvailable = false
 
+    /// Whether the OPEN project is locked read-only for the signed-in
+    /// user (a collaborated project owned by someone else, and we're not
+    /// in Edit mode). Single source of truth so every page can gate EDITS
+    /// while still allowing full VIEWING — clicking cards, opening scenes,
+    /// scrolling all work; only mutations are blocked.
+    ///
+    /// FAILS OPEN: unknown owner (list not loaded) = unlocked, so the
+    /// creator is never locked out of their own project.
+    var openProjectReadOnly: Bool {
+        guard let remoteID = openProjectRemoteID else { return false }
+        guard let me = account?.user else { return false }
+        if let owner = remoteProjects.first(where: { $0.id == remoteID })?.owner {
+            return owner.id != me.id
+        }
+        return false
+    }
+
+    /// True when the open project's content should be EDITABLE by the
+    /// signed-in user: not a collaborated project, or edit mode is on.
+    var canEditOpenProject: Bool {
+        !openProjectReadOnly || editModeActive
+    }
+
+    /// Mirrors AppSettings.collabEditMode — set by ContentView's footer
+    /// controls. Views read this instead of reaching into settings so the
+    /// gate logic lives in one place.
+    var editModeActive: Bool {
+        get { defaults.bool(forKey: "collab.editMode") }
+        set { defaults.set(newValue, forKey: "collab.editMode") }
+    }
+
     weak var library: TemplateLibraryStore?
     weak var account: AccountStore?
     /// The live wizard, so a pull can reload the currently-open project.
