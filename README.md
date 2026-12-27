@@ -3,20 +3,22 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b110**
+> **CreateIT v4.0b111**
 >
 > *Published December 27, 2026*
 >
-> > Collaborator view-only mode:
+> > Edit handoff between collaborators:
 > 
-> - Collaborators can now CLICK and VIEW everything — scene cards, scene windows, characters, locations
-> - Scene cards open in read-only mode: all fields readable/scrollable, Save hidden, 'Read-only' hint in footer
-> - Only mutations are gated: Add/Remove/Move scenes, AI draft, entity add/edit/delete require pressing Edit
-> - Text is selectable in read-only mode (copy works)
-> - Builds on b109's timestamp-based update signal (orange dot on Refresh)
+> - Green EDIT button when the lock is free; red READ label while someone else edits
+> - 'Request Edit' button asks the current editor for the lock (never steals it)
+> - The editor sees an Accept / Decline prompt — Decline can include a note ('still working on this')
+> - The requester sees the decline note as a quiet overlay card
+> - Accept hands over the lock instantly; the previous editor's changes are saved first
+> - 20s lock heartbeat keeps the lock alive mid-edit; Save & Done releases it
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b110)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b111)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
