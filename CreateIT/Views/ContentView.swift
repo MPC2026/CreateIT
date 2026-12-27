@@ -589,26 +589,28 @@ struct ContentView: View {
     /// creator". We only lock when we can positively identify the owner
     /// as SOMEONE ELSE; unknown owner = unlocked (fail open).
     private var readOnlyLocked: Bool {
-        guard let remoteID = sync.openProjectRemoteID else { return false }
-        guard let me = sync.account?.user else { return false }
-        // Owner positively known and it's not me → collaborator → lock.
-        if let owner = sync.remoteProjects.first(where: { $0.id == remoteID })?.owner {
-            return owner.id != me.id
-        }
-        // Owner unknown (list not loaded / field missing) → fail OPEN so
-        // the creator is never locked out.
-        return false
+        sync.openProjectReadOnly
     }
 
     @ViewBuilder
     private var stepContent: some View {
-        // v3: content is READ-ONLY until the user clicks Edit — EXCEPT
-        // for the project's originator, who edits freely.
-        // The Edit/Save & Done controls live in the footer so they're
-        // always reachable, even while the content is locked.
+        // v4: content is VIEWABLE by everyone — collaborators can click
+        // cards, open scenes, navigate steps. Only EDITS are gated behind
+        // the Edit button (Save & Done returns to view-only). The owner
+        // and local-only projects skip the gate entirely.
+        //
+        // Edit gating happens at the SOURCE: text fields are disabled and
+        // mutation buttons hidden while locked (see the onChange below),
+        // so viewing/scrolling/clicking-through works normally.
         stepBody
-            .allowsHitTesting(!readOnlyLocked || settings.collabEditMode)
-            .opacity((!readOnlyLocked || settings.collabEditMode) ? 1 : 0.85)
+            .opacity((!readOnlyLocked || settings.collabEditMode) ? 1 : 0.92)
+            .onChange(of: settings.collabEditMode) { _, _ in
+                // Entering/leaving edit mode: flush pending edits first so
+                // nothing is lost when the lock state flips.
+                if wizard.hasUnsavedChanges {
+                    templateLibrary.saveCurrent(from: wizard)
+                }
+            }
     }
 
     @ViewBuilder
