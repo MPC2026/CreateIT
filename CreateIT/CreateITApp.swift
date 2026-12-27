@@ -45,12 +45,16 @@ struct CreateITApp: App {
                     notes.sync = sync
                     notes.library = templateLibrary
                     notes.account = account
-                    // NO background polling — the auto-pull kept reloading
-                    // the wizard mid-edit ("goes to scene page while I'm
-                    // working on beats"). Sync is now MANUAL: the user
-                    // presses the Refresh button to pull collaborator
-                    // changes. Pushes still auto-fire on save.
-                    // (sync.startPolling() — deliberately disabled.)
+                    // QUIET background check (60s): fetches ONLY the remote
+                    // project list (id + updated_at — no payloads) and flips
+                    // the orange dot on the header Refresh button when a
+                    // collaborator's save is newer than what we've accepted.
+                    // It NEVER downloads or applies content — pressing
+                    // Refresh is the only way content changes. This replaces
+                    // the old auto-pull, which reloaded the wizard mid-edit
+                    // and was killed in b103.
+                    Task { await sync.checkForUpdates() }
+                    sync.startPolling(interval: 60)
                     // NO background update checks — the update announcement
                     // banners were causing major problems. Release notes
                     // remain available on demand via the Updates icon.

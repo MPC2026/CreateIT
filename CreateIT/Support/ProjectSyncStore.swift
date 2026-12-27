@@ -35,6 +35,12 @@ final class ProjectSyncStore: ObservableObject {
     /// Whether a background poll is currently running.
     @Published private(set) var isPolling = false
 
+    /// True when the quiet background check found a collaborated project
+    /// whose server `updated_at` is newer than the stamp we last accepted.
+    /// Drives the "update waiting" highlight on the header Refresh button.
+    /// Content is NOT applied — the user presses Refresh to pull it.
+    @Published private(set) var updateAvailable = false
+
     weak var library: TemplateLibraryStore?
     weak var account: AccountStore?
     /// The live wizard, so a pull can reload the currently-open project.
@@ -49,6 +55,23 @@ final class ProjectSyncStore: ObservableObject {
 
     private func remoteIDKey(_ localID: UUID) -> String { "sync.remoteID.\(localID.uuidString)" }
     private func lastPulledKey(_ localID: UUID) -> String { "sync.lastPulledAt.\(localID.uuidString)" }
+
+    /// The server `updated_at` string we last ACCEPTED for a remote project.
+    /// One scalar per project — the whole change-detection state. If the
+    /// server's `updated_at` differs from this, an update is waiting.
+    func seenStampKey(_ remoteID: Int) -> String { "sync.seenStamp.\(remoteID)" }
+
+    func seenStamp(_ remoteID: Int) -> String? {
+        defaults.string(forKey: seenStampKey(remoteID))
+    }
+
+    func recordSeenStamp(_ stamp: String?, remoteID: Int) {
+        if let stamp {
+            defaults.set(stamp, forKey: seenStampKey(remoteID))
+        } else {
+            defaults.removeObject(forKey: seenStampKey(remoteID))
+        }
+    }
 
     /// The API id linked to a local project, if any.
     /// The remote id for the currently open project, if it's collaborated.
@@ -244,6 +267,9 @@ final class ProjectSyncStore: ObservableObject {
         // the next poll doesn't re-flag OUR OWN push as a collaborator
         // change.
         recordLastSeenHash(localContentHash(template), remoteID: result.id)
+        // Adopt the server's updated_at as our accepted stamp — our own
+        // push must not light up the "update waiting" flag.
+        recordSeenStamp(result.updatedAt, remoteID: result.id)
         return result
     }
 
@@ -298,10 +324,58 @@ final class ProjectSyncStore: ObservableObject {
     /// set immediately, without waiting for the 30s poll.
     @Published private(set) var isRefreshing = false
 
+    /// Manual Refresh: pulls the latest content for the OPEN project (if
+    /// collaborated) and clears the "update waiting" flag. Unlike the old
+    /// auto-poll, this only runs when the user presses the button — the
+    /// background check never touches content.
     func refreshNow() async {
         isRefreshing = true
         defer { isRefreshing = false }
-        await checkForRemoteChanges()
+        guard let token = account?.token else { return }
+
+        // Pull the open project directly — the user explicitly asked for
+        // the latest, so applying content here is expected, not intrusive.
+        if let remoteID = openProjectRemoteID {
+            await pull(remoteID: remoteID)
+        }
+        // Re-run the quiet check so the flag reflects reality afterwards.
+        await checkForUpdates()
+    }
+
+    // MARK: - Quiet update check (timestamp only)
+
+    /// Lightweight background check: fetches ONLY the remote project list
+    /// (id + updated_at — no payloads) and compares each linked project's
+    /// server `updated_at` against the stamp we last accepted. If any
+    /// differ, `updateAvailable` flips to true and the header Refresh
+    /// button highlights. NOTHING is downloaded or applied — content only
+    /// changes when the user presses Refresh.
+    @discardableResult
+    func checkForUpdates() async -> Bool {
+        guard account?.isSignedIn == true, let token = account?.token else {
+            updateAvailable = false
+            return false
+        }
+        isPolling = true
+        defer { isPolling = false }
+        do {
+            let remotes = try await client.projects(token: token)
+            remoteProjects = remotes
+            var waiting = false
+            for remote in remotes {
+                guard localIDForRemote(remote.id) != nil else { continue }
+                guard let stamp = remote.updatedAt else { continue }
+                if seenStamp(remote.id) != stamp {
+                    waiting = true
+                    break
+                }
+            }
+            updateAvailable = waiting
+            return waiting
+        } catch {
+            // Non-fatal — the flag just stays as-is.
+            return updateAvailable
+        }
     }
 
     // MARK: - Content-hash fallback detection
@@ -542,6 +616,8 @@ final class ProjectSyncStore: ObservableObject {
             pendingRemoteContent[remoteID] = nil
             recordContentHash(localContentHash(payload.template), remoteID: remoteID)
             recordLastSeenHash(localContentHash(payload.template), remoteID: remoteID)
+            // Accept the server's current stamp — we've now seen this content.
+            recordSeenStamp(remote.updatedAt, remoteID: remoteID)
         }
     }
 
@@ -674,16 +750,17 @@ final class ProjectSyncStore: ObservableObject {
         }
     }
 
-    /// Starts a repeating background poll (every `interval` seconds) that
-    /// checks for collaborator changes and new invitations. Call once from
-    /// the app; stops automatically when the store is deinited or signed out.
-    /// 20s interval — fast enough for teamwork, light enough that the app
-    /// doesn't feel like it's "constantly loading".
-    func startPolling(interval: TimeInterval = 20) {
+    /// Starts the QUIET background check: every `interval` seconds it
+    /// fetches only the remote project LIST (id + updated_at — no
+    /// payloads) and flips `updateAvailable` when a stamp differs. It
+    /// NEVER downloads or applies content — that only happens when the
+    /// user presses Refresh. This replaces the old auto-pull, which
+    /// reloaded the wizard mid-edit and was killed in b103.
+    func startPolling(interval: TimeInterval = 60) {
         stopPolling()
         pollTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
             Task { @MainActor in
-                await self?.checkForRemoteChanges()
+                await self?.checkForUpdates()
             }
         }
     }
