@@ -33,6 +33,19 @@ struct CollabRefreshButton: View {
         .buttonStyle(.bordered)
         .controlSize(.small)
         .disabled(sync.isRefreshing)
-        .help("Check for collaborator changes now")
+        .tint(sync.updateAvailable ? .orange : nil)
+        .overlay(alignment: .topTrailing) {
+            // Quiet "update waiting" dot — the background check found a
+            // newer server timestamp. Pressing Refresh pulls the content.
+            if sync.updateAvailable && !sync.isRefreshing {
+                Circle()
+                    .fill(.orange)
+                    .frame(width: 8, height: 8)
+                    .offset(x: 4, y: -4)
+            }
+        }
+        .help(sync.updateAvailable
+              ? "Update available — press Refresh to load the latest version"
+              : "Check for collaborator changes now")
     }
 }
