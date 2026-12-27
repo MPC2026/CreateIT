@@ -104,6 +104,36 @@ struct ContentView: View {
         .sheet(isPresented: $showStoryEntities) {
             StoryEntitiesView()
         }
+        .sheet(isPresented: $showDeclineSheet) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Decline edit request")
+                    .font(.system(size: 16, weight: .bold))
+                Text("Add a short note so they know why the lock isn't available yet (optional).")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                TextField("e.g. Still working on the beats — give me 10 minutes", text: $declineNote)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 340)
+                HStack {
+                    Spacer()
+                    Button("Cancel") {
+                        showDeclineSheet = false
+                    }
+                    .keyboardShortcut(.cancelAction)
+                    Button("Decline & Send Note") {
+                        if let remoteID = declineRemoteID {
+                            sync.declineEditRequest(remoteID: remoteID,
+                                                    note: declineNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : declineNote)
+                        }
+                        showDeclineSheet = false
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.red)
+                    .keyboardShortcut(.defaultAction)
+                }
+            }
+            .padding(20)
+        }
         .overlay(alignment: .bottom) {
             bottomOverlayContent
         }
@@ -146,6 +176,50 @@ struct ContentView: View {
         .onChange(of: wizard.step) { _, _ in
             if wizard.hasUnsavedChanges {
                 templateLibrary.saveCurrent(from: wizard)
+            }
+        }
+        // Heartbeat: while I hold the edit lock, refresh it every 20s so
+        // the 60s staleness window never expires mid-edit.
+        .onReceive(Timer.publish(every: 20, on: .main, in: .common).autoconnect()) { _ in
+            if settings.collabEditMode, let remoteID = sync.openProjectRemoteID {
+                sync.refreshEditLock(remoteID: remoteID)
+            }
+        }
+        // Decline-note notice: when someone declines MY edit request with
+        // a note, surface it once (bottom overlay) and clear it.
+        .overlay(alignment: .bottom) {
+            if let remoteID = sync.openProjectRemoteID, sync.hasDeclineNote(remoteID: remoteID),
+               let note = sync.loadVersionInfo(remoteID: remoteID).editRequestNote, !note.isEmpty {
+                HStack(spacing: 10) {
+                    Image(systemName: "text.bubble.fill")
+                        .foregroundStyle(.orange)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Edit request declined")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text(note)
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button {
+                        sync.clearDeclineNote(remoteID: remoteID)
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(12)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(.regularMaterial)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .strokeBorder(Color.orange.opacity(0.4), lineWidth: 1)))
+                .padding(.horizontal, 24)
+                .padding(.bottom, 16)
+                .shadow(radius: 8, y: 3)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
     }
@@ -691,50 +765,104 @@ struct ContentView: View {
     private var editModeControls: some View {
         let remoteID = sync.openProjectRemoteID
         let lockedByOther = remoteID.map { sync.editLockedByOther(remoteID: $0) } ?? false
+        let requestForMe = remoteID.map { sync.editRequestPendingForMe(remoteID: $0) } ?? false
         let info = remoteID.flatMap { sync.loadVersionInfo(remoteID: $0) }
 
         if settings.collabEditMode {
-            HStack(spacing: 6) {
-                if let info {
-                    Text("v\(info.version) b\(info.build)")
-                        .font(.system(size: settings.scaled(9), weight: .bold, design: .rounded))
-                        .foregroundStyle(.secondary)
-                }
-                Label("EDITING", systemImage: "pencil")
-                    .font(.system(size: settings.scaled(9), weight: .medium))
-                    .foregroundStyle(.green)
-                Button {
-                    settings.collabEditMode = false
-                    if let remoteID {
-                        sync.releaseEditLock(remoteID: remoteID)
+            // I HOLD the lock — green EDITING state.
+            VStack(alignment: .trailing, spacing: 6) {
+                if requestForMe, let remoteID,
+                   let requester = sync.editRequesterName(remoteID: remoteID) {
+                    // Someone asked to take the lock — Accept / Decline.
+                    HStack(spacing: 8) {
+                        Label("\(requester) wants to edit", systemImage: "hand.raised.fill")
+                            .font(.system(size: settings.scaled(10), weight: .semibold))
+                            .foregroundStyle(.orange)
+                        Button {
+                            sync.acceptEditRequest(remoteID: remoteID)
+                        } label: {
+                            Label("Accept", systemImage: "checkmark.circle.fill")
+                                .font(.system(size: settings.scaled(10)))
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                        .tint(.green)
+                        .help("Hand over the edit lock to \(requester)")
+
+                        Button {
+                            declineEditRequestWithNote(remoteID: remoteID, holderName: requester)
+                        } label: {
+                            Label("Decline", systemImage: "xmark.circle.fill")
+                                .font(.system(size: settings.scaled(10)))
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .tint(.red)
+                        .help("Stay in edit mode — \(requester) will see your note")
                     }
-                    templateLibrary.saveCurrent(from: wizard)
-                } label: {
-                    Label("Save & Done", systemImage: "checkmark.circle.fill")
-                        .font(.system(size: settings.scaled(10)))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(Color.orange.opacity(0.12))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .strokeBorder(Color.orange.opacity(0.4), lineWidth: 1)))
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.small)
-                .help("Save your changes and return to read-only — the build bumps")
+
+                HStack(spacing: 6) {
+                    if let info {
+                        Text("v\(info.version) b\(info.build)")
+                            .font(.system(size: settings.scaled(9), weight: .bold, design: .rounded))
+                            .foregroundStyle(.secondary)
+                    }
+                    Label("EDITING", systemImage: "pencil")
+                        .font(.system(size: settings.scaled(9), weight: .medium))
+                        .foregroundStyle(.green)
+                    Button {
+                        settings.collabEditMode = false
+                        if let remoteID {
+                            sync.releaseEditLock(remoteID: remoteID)
+                        }
+                        templateLibrary.saveCurrent(from: wizard)
+                    } label: {
+                        Label("Save & Done", systemImage: "checkmark.circle.fill")
+                            .font(.system(size: settings.scaled(10)))
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                    .help("Save your changes and return to read-only — the build bumps")
+                }
             }
         } else if let remoteID, lockedByOther, let info {
+            // Someone else holds the lock — red READ state + Request.
             HStack(spacing: 6) {
-                Label("Read-only — \(info.editLockByName ?? "collaborator") is editing",
+                Label("READ — \(info.editLockByName ?? "collaborator") is editing",
                       systemImage: "lock.fill")
                     .font(.system(size: settings.scaled(9), weight: .medium))
-                    .foregroundStyle(.orange)
-                Text("Wait for \(info.editLockByName ?? "them") to finish")
-                    .font(.system(size: settings.scaled(9)))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.red)
+                Button {
+                    if sync.requestEditLock(remoteID: remoteID) {
+                        sync.statusMessage = "Edit request sent to \(info.editLockByName ?? "them")"
+                    }
+                } label: {
+                    Label("Request Edit", systemImage: "hand.raised")
+                        .font(.system(size: settings.scaled(10)))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .tint(.green)
+                .help("Ask \(info.editLockByName ?? "them") to hand over the edit lock")
             }
         } else {
+            // Lock free — green EDIT button.
             HStack(spacing: 6) {
                 if let info {
                     Text("v\(info.version) b\(info.build)")
                         .font(.system(size: settings.scaled(9), weight: .bold, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
-                Label("Read-only", systemImage: "lock.open")
+                Label("READ", systemImage: "book.closed")
                     .font(.system(size: settings.scaled(9)))
                     .foregroundStyle(.secondary)
                 Button {
@@ -743,14 +871,29 @@ struct ContentView: View {
                         sync.claimEditLock(remoteID: remoteID)
                     }
                 } label: {
-                    Label("Edit", systemImage: "pencil.circle")
-                        .font(.system(size: settings.scaled(10)))
+                    Label("Edit", systemImage: "pencil.circle.fill")
+                        .font(.system(size: settings.scaled(10), weight: .semibold))
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 2)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedProminent)
+                .tint(.green)
                 .controlSize(.small)
                 .help("Make changes — Save & Done returns to read-only")
             }
         }
+    }
+
+    /// Decline sheet: the holder can attach a short note ("still working
+    /// on this") that the requester sees on their next quiet check.
+    @State private var showDeclineSheet = false
+    @State private var declineNote = ""
+    @State private var declineRemoteID: Int?
+
+    private func declineEditRequestWithNote(remoteID: Int, holderName: String) {
+        declineNote = ""
+        declineRemoteID = remoteID
+        showDeclineSheet = true
     }
 
     @ViewBuilder
