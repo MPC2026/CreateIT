@@ -3,14 +3,20 @@ Create your story with templates.
 
 ## Latest Release
 <!-- RELEASE_PREVIEW_START -->
-> **CreateIT v4.0b108 — Updates card restored**
+> **CreateIT v4.0b109**
 >
-> *Published December 21, 2026*
+> *Published December 27, 2026*
 >
-> > Restores the Updates card at the bottom of the left sidebar panel (removed in b106). It is now STATIC: no NEW badge, no auto-announcement banners — purely an on-demand entry point to release notes and the update center.
+> > Collaboration updates, simplified:
+> 
+> - Quiet background check (60s): fetches only timestamps, never content — no more mid-edit reloads
+> - Orange dot appears on the header Refresh button when a collaborator has saved a newer version
+> - Press Refresh to pull the latest — the only way content changes
+> - Single accepted-timestamp per project replaces the old hash/review state (nothing to go stale)
 >
-> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b108)
+> [View the full release on GitHub Releases](https://github.com/MPC2026/CreateIT/releases/tag/v4.0b109)
 <!-- RELEASE_PREVIEW_END -->
+
 
 
 
